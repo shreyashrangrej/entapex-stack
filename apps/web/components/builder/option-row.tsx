@@ -6,9 +6,10 @@ import {
   type StackConfig,
   visibleChoices,
 } from "@entapex/stack-config";
-import { Check, Lock, Plus } from "lucide-react";
+import { Check, Lock } from "lucide-react";
 import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
+import { ChoiceLogo } from "./choice-logo";
 
 /** One question as a single row: label and flag on the left, choices as chips on the right. */
 export function OptionRow({
@@ -43,7 +44,7 @@ export function OptionRow({
               aria-disabled={state.disabled || undefined}
               onClick={() => onPick(question.field, choice.id)}
               className={cn(
-                "inline-flex h-8 items-center gap-1.5 rounded-full border border-transparent px-3 text-[13px] font-medium whitespace-nowrap transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/50",
+                "inline-flex h-8 items-center gap-2 rounded-full border border-transparent px-3 text-[13px] font-medium whitespace-nowrap transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/50",
                 state.selected
                   ? fixed
                     ? "cursor-default bg-foreground/10 text-foreground"
@@ -53,11 +54,12 @@ export function OptionRow({
                   "cursor-not-allowed border-dashed border-foreground/15 bg-transparent text-muted-foreground/60 hover:text-muted-foreground/60",
               )}
             >
-              {multi && !choice.soon && <ChipIcon selected={state.selected} fixed={fixed} />}
+              <ChoiceLogo field={question.field} id={choice.id} />
               {choice.label}
               {choice.soon && (
                 <span className="font-mono text-[10px] tracking-wider uppercase">soon</span>
               )}
+              {multi && !choice.soon && <ChipState selected={state.selected} fixed={fixed} />}
             </button>
           );
         })}
@@ -66,10 +68,11 @@ export function OptionRow({
   );
 }
 
-function ChipIcon({ selected, fixed }: { selected: boolean; fixed: boolean }) {
-  if (fixed) return <Lock className="size-3 text-muted-foreground" aria-hidden="true" />;
-  if (selected) return <Check className="size-3.5" strokeWidth={2.5} aria-hidden="true" />;
-  return <Plus className="size-3.5 opacity-60" aria-hidden="true" />;
+/** Multi-select chips end with their state: a check when on, a lock when it can't be turned off. */
+function ChipState({ selected, fixed }: { selected: boolean; fixed: boolean }) {
+  if (fixed) return <Lock className="-mr-0.5 size-3 opacity-60" aria-hidden="true" />;
+  if (selected) return <Check className="-mr-0.5 size-3.5" strokeWidth={2.5} aria-hidden="true" />;
+  return null;
 }
 
 export function Row({
