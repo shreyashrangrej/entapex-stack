@@ -76,9 +76,8 @@ export function StackBuilder() {
   const nameQuestion = QUESTIONS.find((q) => q.field === "name");
 
   return (
-    // overflow-clip (not hidden) keeps the rounded corners without breaking the sticky panel.
-    <div className="grid grid-cols-[minmax(0,1fr)] overflow-clip rounded-xl border lg:grid-cols-[minmax(0,1fr)_25rem]">
-      <div className="divide-y">
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-[minmax(0,1fr)_26rem] lg:items-start">
+      <div className="divide-y-2 divide-background rounded-2xl bg-surface">
         <Row
           label={nameQuestion?.title ?? "Project name"}
           htmlFor="project-name"
@@ -92,7 +91,7 @@ export function StackBuilder() {
             )
           }
         >
-          <div className="flex h-8 max-w-xs items-center rounded-md border bg-background font-mono text-[13px] focus-within:border-ring focus-within:ring-3 focus-within:ring-ring/50">
+          <div className="flex h-9 max-w-xs items-center rounded-full bg-background px-1 font-mono text-[13px] focus-within:ring-3 focus-within:ring-ring/50">
             <span className="pl-2.5 text-muted-foreground select-none">~/</span>
             <input
               id="project-name"
@@ -112,13 +111,13 @@ export function StackBuilder() {
           );
         })}
         {/* On phones the full command sits below every option, so keep a copy bar in reach. */}
-        <div className="sticky bottom-3 z-10 mx-3 mb-3 flex items-center gap-2 rounded-lg border !border-zinc-800 bg-zinc-950 py-1.5 pr-1.5 pl-3 font-mono text-xs text-zinc-300 shadow-lg lg:hidden">
+        <div className="sticky bottom-3 z-10 mx-3 mb-3 flex items-center gap-2 rounded-full !border-t-0 bg-zinc-950 py-1.5 pr-1.5 pl-4 font-mono text-xs text-zinc-300 shadow-xl lg:hidden">
           <span className="select-none text-zinc-600">$</span>
           <code className="min-w-0 flex-1 truncate">{command}</code>
           <button
             type="button"
             onClick={() => copyText(command, "Command copied")}
-            className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-md bg-zinc-100 px-3 font-sans text-xs font-medium text-zinc-950"
+            className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full bg-zinc-100 px-3.5 font-sans text-xs font-medium text-zinc-950"
           >
             <Copy className="size-3.5" /> Copy
           </button>
@@ -127,9 +126,9 @@ export function StackBuilder() {
 
       <aside
         aria-label="Your command"
-        className="border-t border-zinc-800 bg-zinc-950 lg:border-t-0 lg:border-l"
+        className="overflow-hidden rounded-2xl bg-zinc-950 ring-zinc-800 dark:ring-1 lg:sticky lg:top-20"
       >
-        <div className="lg:sticky lg:top-16">
+        <div>
           <CommandPanel
             config={config}
             short={short}

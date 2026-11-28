@@ -43,14 +43,14 @@ export function OptionRow({
               aria-disabled={state.disabled || undefined}
               onClick={() => onPick(question.field, choice.id)}
               className={cn(
-                "inline-flex h-8 items-center gap-1.5 rounded-md border px-2.5 text-[13px] font-medium whitespace-nowrap transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/50",
+                "inline-flex h-8 items-center gap-1.5 rounded-full border border-transparent px-3 text-[13px] font-medium whitespace-nowrap transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/50",
                 state.selected
                   ? fixed
-                    ? "cursor-default border-transparent bg-muted text-foreground"
-                    : "border-foreground bg-foreground text-background"
-                  : "bg-background text-muted-foreground hover:border-foreground/30 hover:text-foreground",
+                    ? "cursor-default bg-foreground/10 text-foreground"
+                    : "bg-foreground text-background"
+                  : "bg-background text-muted-foreground hover:text-foreground",
                 choice.soon &&
-                  "cursor-not-allowed border-dashed text-muted-foreground/60 hover:border-border hover:text-muted-foreground/60",
+                  "cursor-not-allowed border-dashed border-foreground/15 bg-transparent text-muted-foreground/60 hover:text-muted-foreground/60",
               )}
             >
               {multi && !choice.soon && <ChipIcon selected={state.selected} fixed={fixed} />}
@@ -86,7 +86,7 @@ export function Row({
   children: ReactNode;
 }) {
   return (
-    <div className="grid grid-cols-[minmax(0,1fr)] gap-2.5 px-4 py-4 animate-in fade-in duration-300 sm:grid-cols-[9.5rem_minmax(0,1fr)] sm:gap-5 sm:px-6">
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-2.5 px-5 py-5 animate-in fade-in duration-300 sm:grid-cols-[10rem_minmax(0,1fr)] sm:gap-6 sm:px-7">
       <div className="flex items-baseline justify-between gap-3 sm:grid sm:content-start sm:gap-0.5 sm:pt-1.5">
         {htmlFor ? (
           <label htmlFor={htmlFor} className="text-sm font-medium">

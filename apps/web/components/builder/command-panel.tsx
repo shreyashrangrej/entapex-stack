@@ -37,9 +37,9 @@ export function CommandPanel({
 
   return (
     <div className="flex flex-col text-zinc-100">
-      <div className="flex items-center justify-between gap-3 border-b border-zinc-800 px-4 py-2.5">
+      <div className="flex items-center justify-between gap-3 px-5 pt-4 pb-1">
         <span className="font-mono text-[11px] text-zinc-500">~/projects</span>
-        <fieldset className="m-0 inline-flex gap-0.5 rounded-md border border-zinc-800 p-0.5">
+        <fieldset className="m-0 inline-flex gap-0.5 rounded-full bg-zinc-900 p-0.5">
           <legend className="sr-only">Which flags to show</legend>
           {[
             { value: false, label: "All flags" },
@@ -51,7 +51,7 @@ export function CommandPanel({
               aria-pressed={short === option.value}
               onClick={() => onShortChange(option.value)}
               className={cn(
-                "rounded px-2 py-0.5 font-mono text-[11px] text-zinc-500 transition-colors hover:text-zinc-200",
+                "rounded-full px-2.5 py-0.5 font-mono text-[11px] text-zinc-500 transition-colors hover:text-zinc-200",
                 short === option.value && "bg-zinc-800 text-zinc-100",
               )}
             >
@@ -63,7 +63,7 @@ export function CommandPanel({
 
       {/* Long lines wrap with a hanging indent; <wbr> marks where a list may break. */}
       <pre className="py-4 font-mono text-[12.5px] leading-6 whitespace-normal">
-        <div className="pr-4 pl-[calc(1rem+4ch)] -indent-[4ch]">
+        <div className="pr-5 pl-[calc(1.25rem+4ch)] -indent-[4ch]">
           <span className="select-none text-zinc-600">$&nbsp;</span>
           {CREATE_COMMAND} <span className="text-white">{config.name}</span>
           <span className="text-zinc-600"> \</span>
@@ -72,7 +72,7 @@ export function CommandPanel({
           <div
             key={`${flag}=${value}`}
             className={cn(
-              "pr-4 pl-[calc(1rem+8ch)] -indent-[4ch]",
+              "pr-5 pl-[calc(1.25rem+8ch)] -indent-[4ch]",
               live && "animate-[builder-flash_1.4s_ease-out]",
             )}
           >
@@ -92,16 +92,16 @@ export function CommandPanel({
             <span className="text-zinc-600"> \</span>
           </div>
         ))}
-        <div className="pr-4 pl-[calc(1rem+8ch)] -indent-[4ch]">
+        <div className="pr-5 pl-[calc(1.25rem+8ch)] -indent-[4ch]">
           <span className="text-violet-400">--yes</span>
         </div>
       </pre>
 
-      <div className="flex items-center gap-2 px-4 pb-4">
+      <div className="flex items-center gap-2 px-5 pb-5">
         <button
           type="button"
           onClick={copy}
-          className="inline-flex h-9 flex-1 items-center justify-center gap-2 rounded-md bg-zinc-100 px-4 text-sm font-medium text-zinc-950 transition-opacity hover:opacity-85"
+          className="inline-flex h-10 flex-1 items-center justify-center gap-2 rounded-full bg-zinc-100 px-4 text-sm font-medium text-zinc-950 transition-opacity hover:opacity-85"
         >
           {copied ? <Check className="size-4" /> : <Copy className="size-4" />}
           {copied ? "Copied" : "Copy command"}
@@ -114,11 +114,11 @@ export function CommandPanel({
         </IconButton>
       </div>
 
-      <div className="border-t border-zinc-800 px-4 py-4">
+      <div className="mx-3 mb-3 rounded-xl bg-zinc-900/60 px-4 py-4">
         <ProjectTree config={config} />
       </div>
 
-      <p className="border-t border-zinc-800 px-4 py-2.5 font-mono text-[11px] text-zinc-500">
+      <p className="px-5 pb-4 font-mono text-[11px] text-zinc-500">
         Node 22+ · pnpm 12+ · runs locally, no accounts
       </p>
     </div>
@@ -140,7 +140,7 @@ function IconButton({
       title={label}
       aria-label={label}
       onClick={onClick}
-      className="inline-flex size-9 shrink-0 items-center justify-center rounded-md border border-zinc-800 text-zinc-400 transition-colors hover:border-zinc-700 hover:text-zinc-100"
+      className="inline-flex size-10 shrink-0 items-center justify-center rounded-full bg-zinc-900 text-zinc-400 transition-colors hover:bg-zinc-800 hover:text-zinc-100"
     >
       {children}
     </button>

@@ -19,8 +19,8 @@ const LINES: { kind: "cmd" | "prompt" | "ok" | "dim"; text: string }[] = [
 
 export function HeroTerminal() {
   return (
-    <figure className="overflow-hidden rounded-xl border border-zinc-800 bg-zinc-950">
-      <div className="flex items-center justify-between border-b border-zinc-800 px-4 py-2.5">
+    <figure className="overflow-hidden rounded-2xl bg-zinc-950 shadow-2xl shadow-zinc-950/20 ring-1 ring-zinc-900 dark:shadow-none dark:ring-white/10">
+      <div className="flex items-center justify-between px-5 pt-4 pb-1">
         <div className="flex gap-1.5">
           <span className="size-2.5 rounded-full bg-zinc-800" />
           <span className="size-2.5 rounded-full bg-zinc-800" />
@@ -28,7 +28,7 @@ export function HeroTerminal() {
         </div>
         <span className="font-mono text-[11px] text-zinc-500">~/habits</span>
       </div>
-      <pre className="overflow-x-auto px-5 py-4 font-mono text-[12.5px] leading-6 sm:text-[13px]">
+      <pre className="overflow-x-auto px-5 py-4 font-mono text-[12.5px] leading-6 sm:text-[13px] xl:text-sm xl:leading-7">
         {LINES.map((line) => (
           <div key={line.text} className="whitespace-pre">
             {line.kind === "cmd" && (
@@ -53,7 +53,7 @@ export function HeroTerminal() {
           </div>
         ))}
       </pre>
-      <figcaption className="flex flex-wrap items-center gap-x-3 gap-y-1 border-t border-zinc-800 px-5 py-2.5 font-mono text-[11px] text-zinc-500">
+      <figcaption className="flex flex-wrap items-center gap-x-3 gap-y-1 bg-zinc-900/60 px-5 py-3 font-mono text-[11px] text-zinc-500">
         <span className="text-violet-400">entapex</span>
         <span>habit-tracker 8/8</span>
         <span className="text-emerald-400">check ✓</span>

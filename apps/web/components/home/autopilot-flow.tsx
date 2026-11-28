@@ -61,7 +61,7 @@ export function AutopilotFlow() {
   return (
     <div className="grid gap-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
-        <fieldset className="inline-flex flex-wrap gap-1 rounded-lg border p-1">
+        <fieldset className="inline-flex flex-wrap gap-1 rounded-full bg-surface p-1">
           <legend className="sr-only">Autonomy level</legend>
           {LEVELS.map((choice) => (
             <button
@@ -70,7 +70,7 @@ export function AutopilotFlow() {
               aria-pressed={choice.id === level}
               onClick={() => setLevel(choice.id as AutonomyLevel)}
               className={cn(
-                "rounded-md px-3.5 py-1.5 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground",
+                "rounded-full px-4 py-1.5 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground",
                 choice.id === level && "bg-foreground text-background hover:text-background",
               )}
             >
@@ -88,15 +88,15 @@ export function AutopilotFlow() {
         </p>
       </div>
 
-      <ol className="grid grid-cols-[minmax(0,1fr)] gap-px overflow-hidden rounded-xl border bg-border sm:grid-cols-2 lg:grid-cols-4">
+      <ol className="grid grid-cols-[minmax(0,1fr)] gap-3 sm:grid-cols-2 lg:grid-cols-4">
         {STAGES.map((stage, i) => {
           const person = human.includes(i);
           return (
             <li
               key={stage.name}
               className={cn(
-                "flex flex-col gap-2 p-5 transition-colors",
-                person ? "bg-muted" : "bg-background",
+                "flex flex-col gap-2 rounded-2xl p-6 transition-colors",
+                person ? "bg-brand-soft" : "bg-surface",
               )}
             >
               <div className="flex items-center justify-between gap-2">
@@ -106,7 +106,7 @@ export function AutopilotFlow() {
                 <span
                   className={cn(
                     "inline-flex items-center gap-1 rounded px-1.5 py-0.5 font-mono text-[10px] font-medium tracking-wider uppercase",
-                    person ? "bg-foreground text-background" : "text-muted-foreground",
+                    person ? "bg-brand text-brand-foreground" : "text-muted-foreground",
                   )}
                 >
                   {person ? <UserRound className="size-3" /> : <Bot className="size-3" />}
