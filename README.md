@@ -180,7 +180,7 @@ pnpm --filter create-entapex-stack test:e2e "web-convex-*"   # generate and test
 | `templates`                     | The layers the CLI copies into new projects                        |
 | `plugins`                       | The Claude Code plugins and their marketplace                      |
 
-Agents working on this repo: start with [AGENTS.md](AGENTS.md). Humans: [contributing](apps/web/content/docs/contributing.mdx).
+Read the [contributing guide](CONTRIBUTING.md) and the [code of conduct](CODE_OF_CONDUCT.md). Agents working on this repo start with [AGENTS.md](AGENTS.md).
 
 ## Roadmap
 
