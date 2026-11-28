@@ -1,4 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="entapex-stack">
-  <rect width="64" height="64" rx="14" fill="#7c3aed"/>
-  <text x="32" y="32" dy="0.35em" text-anchor="middle" font-family="ui-sans-serif, system-ui, -apple-system, sans-serif" font-size="26" font-weight="600" fill="#ffffff">ES</text>
+  <rect width="64" height="64" rx="16" fill="#6d4aff"/>
+  <g transform="translate(10 9) scale(2)">
+    <path d="M11 2 20.5 19.5h-19z" fill="#ffffff"/>
+    <path d="M11 10.5 15.2 18H6.8z" fill="#6d4aff"/>
+  </g>
 </svg>
