@@ -23,7 +23,7 @@
     "lint": "biome check .",
     "format": "biome check --write .",
     "check": "biome check . && turbo run typecheck test",
-    "create-local": "turbo run build --filter=create-entapex-stack --output-logs=errors-only && node packages/create-entapex-stack/dist/index.mjs --cwd \"$INIT_CWD\""
+    "create-local": "turbo run build --filter=create-entapex-stack --output-logs=errors-only && node packages/create-entapex-stack/dist/index.mjs --cwd \"$INIT_CWD\" --marketplace \"$PWD\""
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.9",

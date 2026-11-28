@@ -23,7 +23,7 @@ export const AGENTS = ["claude-code", "codex", "cursor", "gemini", "copilot", "o
 export const HOSTING = ["vercel"] as const;
 export const SOON_HOSTING = ["cloudflare-workers", "docker"] as const;
 
-/** Plugins the user can turn on or off. entapex-core and the project skills are always installed. */
+/** Plugins the user can turn on or off. entapex (the core workflow) and the project skills are always installed. */
 export const PLUGINS = [
   "web",
   "android",

@@ -67,7 +67,7 @@ export async function askMissing(given: StackInput): Promise<StackInput | null> 
     } else {
       const message =
         field === "plugins"
-          ? `${question.title} ${dim("entapex-core and project skills are always installed")}`
+          ? `${question.title} ${dim("entapex and the project skills are always installed")}`
           : `${question.title} ${dim(question.hint)}`;
       const value = await p.multiselect({
         message,

@@ -1,0 +1,78 @@
+---
+title: Plugins
+description: The entapex plugins, how they install in Claude Code and other agents, and how to change them later.
+---
+
+Plugins carry the parts of the workflow that are the same in every project. The project's own
+skills (`add-feature`, `test-api`, …) stay in the project, because they follow its backend.
+
+## The build workflow (entapex)
+
+Always installed. Each step writes to `docs/features/<slug>/`, so the next step, or the next
+agent, picks up where the last one stopped.
+
+| Step | Claude Code | What it does |
+| --- | --- | --- |
+| Spec | `/entapex:spec <idea or #issue>` | Writes `spec.md`: stories, testable acceptance criteria, data in generator syntax, screens, assumptions |
+| Plan | `/entapex:plan <slug>` | Writes `plan.md`: ordered tasks that start from `pnpm gen`, each with an owner and a done check |
+| Build | `/entapex:build <slug>` | Does the tasks one by one through subagents, keeps `pnpm check` green, ticks and commits each task |
+| Verify | `/entapex:verify <slug>` | Checks every acceptance criterion with evidence in `verify.md`, and loops back to fix failures |
+| Review | `/entapex:review <slug>` | Reviews the change against the spec and `AGENTS.md`, fixes clear problems, writes a PR summary |
+
+Six subagents do the work: `planner`, `backend`, `web-ui`, `mobile-ui`, `qa` and `reviewer`. The
+`backend` agent reads `entapex.json`, so it writes Drizzle, Supabase or Convex code to match the
+project.
+
+## entapex-web
+
+| Command | What it does |
+| --- | --- |
+| `/entapex-web:design` | Design rules for shadcn/ui pages: layout, theme tokens, loading, empty and error states, accessibility |
+| `/entapex-web:check [paths]` | Opens pages in Chromium with Playwright, signs up a test user if needed, and reports console errors, failed requests and screenshots |
+| `/entapex-web:deploy` | Preview or production deploys to Vercel (production only with your yes) |
+
+## entapex-android
+
+| Command | What it does |
+| --- | --- |
+| `/entapex-android:check` | Bundles the app, runs it on an emulator or phone, drives it with Maestro flows |
+| `/entapex-android:build` | EAS builds: a preview APK or a Play Store bundle |
+| `/entapex-android:release` | Uploads to a Google Play track |
+| `/entapex-android:ota` | Over-the-air updates for JavaScript-only fixes |
+
+The git, test, release and autopilot plugins come with the next phase. You can pick them now;
+they're saved in `entapex.json` and added when they ship. **ponytail**, a community plugin that
+keeps changes small, installs from its own marketplace (`DietrichGebert/ponytail`).
+
+## How they install
+
+**Claude Code** installs them as real plugins from the entapex marketplace (this repo's
+`.claude-plugin/marketplace.json`). The project's `.claude/settings.json` lists the marketplace
+and the enabled plugins, and `pnpm create entapex-stack` installs them for the project when
+Claude Code is on your computer. Claude Code doesn't download a project's plugins on its own, so
+after cloning a project, run once:
+
+```bash
+pnpm agents:install
+```
+
+The project also gets a status line: the feature being built and its plan progress, the last
+`pnpm check`, the git branch and the session's cost.
+
+**Other agents** (Codex, Cursor, Gemini CLI, OpenCode, Copilot) get the same steps as plain skills,
+copied into the folders they read: `entapex-spec`, `entapex-plan`, `entapex-build`,
+`entapex-verify`, `entapex-review`, `entapex-web-check` and so on. The subagents' instructions go to
+`.agents/entapex/agents/`, and an agent that can't start subagents follows them itself.
+
+## Changing plugins later
+
+Run in the project:
+
+```bash
+pnpm dlx create-entapex-stack@latest plugins             # list
+pnpm dlx create-entapex-stack@latest plugins add android
+pnpm dlx create-entapex-stack@latest plugins remove ponytail
+```
+
+It updates `entapex.json`, the Claude Code settings and the copied skills, then installs or
+uninstalls the Claude Code plugins.

@@ -4,11 +4,21 @@ import { dirname, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 import type { StackConfig } from "@entapex/stack-config";
 import { generatedFiles } from "./generated";
+import {
+  DEFAULT_MARKETPLACE,
+  findPluginsDir,
+  marketplaceSource,
+  vendoredPluginFiles,
+  withPluginSettings,
+} from "./plugins";
 
 export interface ScaffoldContext {
   pnpmVersion: string;
   cliVersion: string;
   templatesDir?: string;
+  /** Where Claude Code installs entapex plugins from: "owner/repo" or a local folder. */
+  marketplace?: string;
+  pluginsDir?: string;
 }
 
 /**
@@ -40,6 +50,7 @@ export function findTemplatesDir(): string {
  *   auth-ui/hosted/<p>         "continue in the browser" screens (Clerk, WorkOS)
  *   auth-ui/<auth>/<p>         lib/session, lib/auth-provider and sign-in routes for the provider
  *   stacks/<backend>/<auth>/…  what joins that backend to that provider, server and apps
+ *   plugin-web                 Playwright, for the entapex-web plugin's page checks
  *   agents/<agent>             settings and hooks for coding agents
  */
 export function layersFor(config: StackConfig): string[] {
@@ -58,6 +69,8 @@ export function layersFor(config: StackConfig): string[] {
   }
   layers.push(`stacks/${backend}/${auth}/server`);
   layers.push(...platforms.map((p) => `stacks/${backend}/${auth}/${p}`));
+  // entapex-web's page checks run Playwright from the project.
+  if (config.plugins.includes("web")) layers.push("plugin-web");
   // One hook script (scripts/agent-hooks.mjs) shared by every agent that supports hooks.
   if (config.agents.some((a) => HOOK_AGENTS.includes(a))) layers.push("agents/_hooks");
   for (const agent of config.agents) layers.push(`agents/${agent}`);
@@ -177,7 +190,21 @@ export async function scaffold(
     await copyLayer(join(templates, layer), target, tokens, written, target);
   }
 
-  for (const [path, content] of generatedFiles(config, ctx.cliVersion)) {
+  const extra = new Map(generatedFiles(config, ctx.cliVersion));
+  for (const [path, content] of vendoredPluginFiles(config, ctx.pluginsDir ?? findPluginsDir()))
+    extra.set(path, content);
+  if (config.agents.includes("claude-code")) {
+    // Claude Code installs the plugins itself; declare them in the project's settings.
+    const settingsFile = join(target, ".claude/settings.json");
+    const settings = JSON.parse(await readFile(settingsFile, "utf8"));
+    const source = marketplaceSource(ctx.marketplace ?? DEFAULT_MARKETPLACE);
+    extra.set(
+      ".claude/settings.json",
+      `${JSON.stringify(withPluginSettings(settings, config, source), null, 2)}\n`,
+    );
+  }
+
+  for (const [path, content] of extra) {
     const file = join(target, path);
     await mkdir(dirname(file), { recursive: true });
     await writeFile(file, content);

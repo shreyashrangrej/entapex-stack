@@ -1,0 +1,22 @@
+{
+  "name": "entapex",
+  "owner": { "name": "entapex-stack contributors" },
+  "description": "Plugins for entapex-stack projects: the build workflow, plus web and Android skills.",
+  "plugins": [
+    {
+      "name": "entapex",
+      "source": "./plugins/entapex",
+      "description": "Spec, plan, build, verify and review, with six subagents."
+    },
+    {
+      "name": "entapex-web",
+      "source": "./plugins/entapex-web",
+      "description": "Design rules, Playwright page checks and Vercel deploys."
+    },
+    {
+      "name": "entapex-android",
+      "source": "./plugins/entapex-android",
+      "description": "Emulator and Maestro checks, EAS builds, Play Store releases, over-the-air updates."
+    }
+  ]
+}

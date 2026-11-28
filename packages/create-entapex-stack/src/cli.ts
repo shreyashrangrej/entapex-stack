@@ -5,6 +5,8 @@ import { resolveConfig, type StackConfig, stackSummary } from "@entapex/stack-co
 import pc from "picocolors";
 import pkg from "../package.json" with { type: "json" };
 import { ArgsError, parseCliArgs, usage } from "./args";
+import { pendingPlugins } from "./plugins";
+import { pluginsCommand } from "./plugins-command";
 import { askMissing } from "./prompts";
 import { pnpmVersion, run, tail } from "./run";
 import { scaffold } from "./scaffold";
@@ -26,6 +28,12 @@ function isEmptyOrMissing(dir: string): boolean {
 
 /** Runs the CLI. Returns the process exit code. */
 export async function main(argv: string[]): Promise<number> {
+  // `plugins …` changes an existing project's plugins instead of creating one.
+  const command = argv.find(
+    (arg, i) => !arg.startsWith("-") && !/^--(cwd|marketplace)$/.test(argv[i - 1] ?? ""),
+  );
+  if (command === "plugins") return pluginsCommand(argv.filter((arg) => arg !== "plugins"));
+
   let args: ReturnType<typeof parseCliArgs>;
   try {
     args = parseCliArgs(argv);
@@ -103,6 +111,7 @@ export async function main(argv: string[]): Promise<number> {
   const files = await scaffold(config, target, {
     pnpmVersion: installedPnpm ?? FALLBACK_PNPM,
     cliVersion: pkg.version,
+    marketplace: args.marketplace,
   });
   spin.stop(`Created ${files.length} files in ${pc.cyan(target)}`);
 
@@ -118,6 +127,25 @@ export async function main(argv: string[]): Promise<number> {
       return 1;
     }
     spin.stop("Installed dependencies");
+
+    // Claude Code doesn't download plugins a project enables, so install them for this project.
+    // Skipped in CI, where nobody uses them and installing would change the machine's Claude setup.
+    if (config.agents.includes("claude-code") && !process.env.CI) {
+      if (await hasClaude()) {
+        spin.start("Installing the Claude Code plugins for this project");
+        const plugins = await run("pnpm", ["agents:install"], target);
+        if (plugins.ok) spin.stop("Installed the Claude Code plugins");
+        else {
+          spin.error("Couldn't install the Claude Code plugins");
+          p.log.message(tail(plugins.output));
+          p.log.info(`Try again later with ${pc.cyan("pnpm agents:install")} in the project.`);
+        }
+      } else {
+        p.log.info(
+          `Claude Code isn't installed here. After installing it, run ${pc.cyan("pnpm agents:install")}.`,
+        );
+      }
+    }
 
     // Generated files follow the project's own Biome style, so `pnpm check` passes from the start.
     const format = await run("pnpm", ["exec", "biome", "check", "--write", "."], target);
@@ -137,9 +165,11 @@ export async function main(argv: string[]): Promise<number> {
     else p.log.warn("Couldn't run git init. Skipped git.");
   }
 
-  p.log.info(
-    "Plugins and skills will be installed by a later release; your picks are saved in entapex.json.",
-  );
+  const later = pendingPlugins(config);
+  if (later.length)
+    p.log.info(
+      `${later.map((x) => `entapex-${x}`).join(", ")} arrive in the autopilot release; your pick is saved in entapex.json.`,
+    );
 
   const steps = [`cd ${config.name}`];
   if (!args.install) steps.push("pnpm install");
@@ -150,4 +180,8 @@ export async function main(argv: string[]): Promise<number> {
   );
   p.outro("Happy building!");
   return 0;
+}
+
+async function hasClaude(): Promise<boolean> {
+  return (await run("claude", ["--version"], process.cwd())).ok;
 }

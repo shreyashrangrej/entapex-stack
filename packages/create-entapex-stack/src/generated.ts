@@ -1,5 +1,6 @@
 import { type StackConfig, stackSummary } from "@entapex/stack-config";
 import { envFiles, exampleFile, localFile, missingValues } from "./env";
+import { pluginDirsFor, vendorDirs } from "./plugins";
 import { skillFiles, skillsDirs } from "./skills";
 
 /** Files whose content depends on the answers, written after the template layers. */
@@ -314,6 +315,58 @@ pnpm api notes.create '{"title":"Hi"}' notes.list as:other notes.list as:nobody 
 `;
 }
 
+const PLUGIN_STEPS: Record<string, [string, string][]> = {
+  entapex: [
+    ["spec", "turn an idea or `#issue` into `docs/features/<slug>/spec.md`"],
+    ["plan", "turn the spec into tasks in `plan.md`"],
+    ["build", "do the tasks with the backend, web-ui and mobile-ui subagents"],
+    ["verify", "check every acceptance criterion, with evidence in `verify.md`"],
+    ["review", "review the change against the spec and these rules"],
+  ],
+  "entapex-web": [
+    ["design", "design rules for web pages"],
+    ["check", "open pages in a browser: console errors and screenshots"],
+    ["deploy", "deploy to Vercel"],
+  ],
+  "entapex-android": [
+    ["check", "bundle, run on an emulator, Maestro flows"],
+    ["build", "EAS builds"],
+    ["release", "Google Play tracks"],
+    ["ota", "over-the-air updates"],
+  ],
+};
+
+function workflowSection(config: StackConfig): string {
+  const claude = config.agents.includes("claude-code");
+  const others = vendorDirs(config).length > 0;
+  const rows = pluginDirsFor(config).flatMap((plugin) =>
+    (PLUGIN_STEPS[plugin] ?? []).map(([step, what]): [string, string] => {
+      const names = [claude && `\`/${plugin}:${step}\``, others && `\`${plugin}-${step}\``].filter(
+        Boolean,
+      );
+      return [names.join(" or "), what];
+    }),
+  );
+  const where = [
+    claude &&
+      "Claude Code runs them as plugin commands (`pnpm agents:install` installs the plugins once per clone)",
+    others &&
+      `other agents have the same steps as skills in ${vendorDirs(config)
+        .map((d) => `\`${d}/\``)
+        .join(" and ")}`,
+  ]
+    .filter(Boolean)
+    .join("; ");
+  return `
+## Workflow
+
+Build features in steps: spec → plan → build → verify → review. Each step writes to
+\`docs/features/<slug>/\`, so the next one (or the next agent) can pick it up. ${where.charAt(0).toUpperCase()}${where.slice(1)}.
+
+${table(rows, ["Step", "What it does"])}
+`;
+}
+
 function agentsMd(config: StackConfig): string {
   const rules = [
     "- **pnpm only.** Never run npm, yarn or bun. Add dependencies with `pnpm add --filter <package> <dep>`.",
@@ -342,7 +395,7 @@ ${table(mapRows(config), ["Path", "What it is"])}
 ## Commands
 
 ${table(commands(config), ["Command", "What it does"])}
-${howItWorks(config)}${toolsSection(config)}
+${workflowSection(config)}${howItWorks(config)}${toolsSection(config)}
 
 ## Before you finish
 

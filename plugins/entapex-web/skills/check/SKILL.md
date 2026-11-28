@@ -1,0 +1,37 @@
+---
+
+name: check
+description: Open web pages in a real browser (Playwright), sign in when needed, and report console errors, failed requests and screenshots. Use to verify web pages after building them, or with /entapex-web:check [paths].
+argument-hint: "[/path ...]"
+---
+
+# Check web pages in a browser
+
+## Setup
+
+Projects created with entapex-web already have Playwright; the script downloads Chromium the first
+time it runs. In an older project, add it with `pnpm add -D -w playwright`.
+
+## Steps
+
+1. Start the app if it isn't running: `pnpm dev` in the background, then wait until
+   http://localhost:3000 answers.
+2. Run the check on the pages to look at (default: `/`). Pages that need a signed-in user work
+   with `--sign-up`, which creates a fresh test account through the app's own sign-up page
+   (email and password providers: Better Auth, Supabase Auth, Convex Auth):
+
+   ```bash
+   node ${CLAUDE_SKILL_DIR}/scripts/check-web.mjs --sign-up / /todos $ARGUMENTS
+   ```
+
+   Hosted sign-in (Clerk, WorkOS) can't be automated this way: check signed-out pages, and say
+   that signed-in pages need a person.
+3. Read the report. It lists each page's final URL and title, console errors, failed requests,
+   and a screenshot path in `.entapex/screenshots/`. Open the screenshots and look at them.
+4. Fix what's wrong and run it again. Exit code 1 means at least one page had errors.
+
+## Options
+
+- `--base <url>`: another address (default http://localhost:3000).
+- `--sign-up`: create a test account first.
+- `--mobile`: use a phone-sized window too.

@@ -5,6 +5,7 @@ import { join } from "node:path";
 import { authOptionsFor, normalizeConfig, type StackInput } from "@entapex/stack-config";
 import { afterAll, describe, expect, it } from "vitest";
 import { ArgsError, parseCliArgs, usage } from "./args";
+import { pluginsCommand } from "./plugins-command";
 import { layersFor, mergeJson, scaffold } from "./scaffold";
 
 const dirs: string[] = [];
@@ -23,7 +24,7 @@ async function generate(input: StackInput) {
   });
   const read = (path: string) => readFile(join(target, path), "utf8");
   const has = (path: string) => existsSync(join(target, path));
-  return { config, files, read, has };
+  return { config, files, read, has, target };
 }
 
 describe("parseCliArgs", () => {
@@ -74,6 +75,7 @@ describe("layersFor", () => {
       "auth-ui/better-auth/web",
       "stacks/drizzle/better-auth/server",
       "stacks/drizzle/better-auth/web",
+      "plugin-web",
       "agents/_hooks",
       "agents/claude-code",
     ]);
@@ -271,5 +273,78 @@ describe("scaffold", () => {
     expect(await read(".gemini/settings.json")).toContain("AfterAgent");
     expect(await read(".cursor/hooks.json")).toContain("cursor check");
     expect(await read("AGENTS.md")).toContain("(the same files; change them together)");
+  });
+
+  it("declares the entapex plugins for Claude Code, with ponytail from its own marketplace", async () => {
+    const { read } = await generate({ name: "plug", plugins: "web,ponytail" });
+    const settings = JSON.parse(await read(".claude/settings.json"));
+    expect(settings.extraKnownMarketplaces.entapex.source).toEqual({
+      source: "github",
+      repo: "ShreyashRangrej/entapex-stack",
+    });
+    expect(settings.extraKnownMarketplaces.ponytail.source.repo).toBe("DietrichGebert/ponytail");
+    expect(Object.keys(settings.enabledPlugins).sort()).toEqual([
+      "entapex-web@entapex",
+      "entapex@entapex",
+      "ponytail@ponytail",
+    ]);
+    expect(settings.statusLine.command).toContain("statusline.mjs");
+    expect(settings.hooks.Stop).toBeDefined();
+    expect(JSON.parse(await read("package.json")).scripts["agents:install"]).toBeDefined();
+    expect(await read("AGENTS.md")).toContain("`/entapex:spec`");
+  });
+
+  it("copies the plugin skills for agents without plugins", async () => {
+    const { has, read } = await generate({
+      name: "codex-plug",
+      agents: "codex",
+      plugins: "android",
+    });
+    expect(has(".claude")).toBe(false);
+    const spec = await read(".agents/skills/entapex-spec/SKILL.md");
+    expect(spec).toContain("name: entapex-spec");
+    expect(spec).toContain("`entapex-plan <slug>`");
+    expect(spec).not.toContain("/entapex:");
+    expect(has(".agents/skills/entapex-android-check/SKILL.md")).toBe(true);
+    expect(has(".agents/skills/entapex-web-check")).toBe(false);
+    expect(await read(".agents/skills/entapex-build/SKILL.md")).toContain(
+      ".agents/entapex/agents/",
+    );
+    expect(has(".agents/entapex/agents/backend.md")).toBe(true);
+    expect(await read("AGENTS.md")).toContain("`entapex-spec`");
+  });
+});
+
+describe("plugins command", () => {
+  it("adds and removes plugins in an existing project", async () => {
+    const { target, read, has } = await generate({
+      name: "change",
+      agents: "claude-code,codex",
+      platforms: "web",
+      plugins: "none",
+    });
+    process.env.CI = "1";
+    expect(await pluginsCommand(["add", "web,ponytail", "--cwd", target])).toBe(0);
+    expect(JSON.parse(await read("entapex.json")).stack.plugins).toEqual(["web", "ponytail"]);
+    expect(JSON.parse(await read(".claude/settings.json")).enabledPlugins).toMatchObject({
+      "entapex-web@entapex": true,
+      "ponytail@ponytail": true,
+    });
+    expect(has(".agents/skills/entapex-web-check/scripts/check-web.mjs")).toBe(true);
+
+    expect(await pluginsCommand(["remove", "entapex-web", "--cwd", target])).toBe(0);
+    expect(JSON.parse(await read("entapex.json")).stack.plugins).toEqual(["ponytail"]);
+    expect(has(".agents/skills/entapex-web-check")).toBe(false);
+    expect(has(".agents/skills/entapex-spec")).toBe(true);
+    expect(has(".agents/skills/add-feature")).toBe(true);
+    expect(
+      JSON.parse(await read(".claude/settings.json")).enabledPlugins["entapex-web@entapex"],
+    ).toBeUndefined();
+  });
+
+  it("refuses unknown plugins and folders without entapex.json", async () => {
+    const { target } = await generate({ name: "refuse" });
+    expect(await pluginsCommand(["add", "nope", "--cwd", target])).toBe(1);
+    expect(await pluginsCommand(["list", "--cwd", tmpdir()])).toBe(1);
   });
 });

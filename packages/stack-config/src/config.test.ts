@@ -238,7 +238,7 @@ describe("stackSummary", () => {
       ["Hosting", "Vercel"],
       [
         "Plugins",
-        "entapex-core, Project skills, entapex-web, entapex-android, entapex-git, entapex-test, entapex-release, entapex-autopilot, ponytail",
+        "entapex, Project skills, entapex-web, entapex-android, entapex-git, entapex-test, entapex-release, entapex-autopilot, ponytail",
       ],
       ["Autonomy", "Autopilot with gates"],
     ]);

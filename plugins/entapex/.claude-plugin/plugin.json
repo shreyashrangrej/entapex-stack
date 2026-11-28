@@ -1,0 +1,11 @@
+{
+  "name": "entapex",
+  "displayName": "entapex",
+  "version": "0.1.0",
+  "description": "The build workflow for entapex-stack projects: spec, plan, build, verify and review, with planner, backend, web UI, mobile UI, QA and reviewer subagents.",
+  "author": { "name": "entapex-stack contributors" },
+  "homepage": "https://github.com/ShreyashRangrej/entapex-stack",
+  "repository": "https://github.com/ShreyashRangrej/entapex-stack",
+  "license": "MIT",
+  "keywords": ["entapex-stack", "workflow", "spec", "turborepo", "expo", "nextjs"]
+}

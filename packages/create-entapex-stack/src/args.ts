@@ -11,6 +11,8 @@ export interface CliArgs {
   version: boolean;
   /** Folder the project is created in. Defaults to the current folder. */
   cwd?: string;
+  /** Where Claude Code installs entapex plugins from: "owner/repo" or a local folder. */
+  marketplace?: string;
 }
 
 export class ArgsError extends Error {}
@@ -33,6 +35,7 @@ export function parseCliArgs(argv: string[]): CliArgs {
         help: { type: "boolean", short: "h", default: false },
         version: { type: "boolean", short: "v", default: false },
         cwd: { type: "string" },
+        marketplace: { type: "string" },
       },
     });
   } catch (error) {
@@ -61,6 +64,7 @@ export function parseCliArgs(argv: string[]): CliArgs {
     help: values.help === true,
     version: values.version === true,
     cwd: typeof values.cwd === "string" ? values.cwd : undefined,
+    marketplace: typeof values.marketplace === "string" ? values.marketplace : undefined,
   };
 }
 
@@ -85,11 +89,15 @@ export function usage(): string {
     "  -y, --yes      Use defaults for every question not answered by a flag",
     "  --no-install   Skip pnpm install",
     "  --no-git       Skip git init and the first commit",
+    "  --marketplace  Where Claude Code gets entapex plugins: owner/repo or a local folder",
     "  -h, --help     Show this help",
     "  -v, --version  Show the version",
     "",
     "Example:",
     "  pnpm create entapex-stack@latest notes --platforms android --backend convex --yes",
+    "",
+    "Change plugins in an existing project (run inside it):",
+    "  pnpm dlx create-entapex-stack@latest plugins [list | add <names> | remove <names>]",
   );
   return lines.join("\n");
 }

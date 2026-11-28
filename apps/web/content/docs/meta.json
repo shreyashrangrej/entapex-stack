@@ -1,4 +1,13 @@
 {
   "title": "Docs",
-  "pages": ["index", "quick-start", "cli-options", "stacks", "agents", "roadmap", "contributing"]
+  "pages": [
+    "index",
+    "quick-start",
+    "cli-options",
+    "stacks",
+    "agents",
+    "plugins",
+    "roadmap",
+    "contributing"
+  ]
 }

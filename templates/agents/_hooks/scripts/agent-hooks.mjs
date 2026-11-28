@@ -9,7 +9,7 @@
 // Agents: claude (.claude/settings.json), codex (.codex/hooks.json),
 // gemini (.gemini/settings.json), cursor (.cursor/hooks.json).
 import { spawnSync } from "node:child_process";
-import { readFileSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, relative, resolve } from "node:path";
 
@@ -80,6 +80,14 @@ if (event === "check") {
 
   pnpm(["format"]);
   const check = pnpm(["check"]);
+  // Remembered for the Claude Code status line (scripts/statusline.mjs).
+  try {
+    mkdirSync(join(root, ".entapex"), { recursive: true });
+    writeFileSync(
+      join(root, ".entapex/check.json"),
+      JSON.stringify({ ok: check.status === 0, at: new Date().toISOString() }),
+    );
+  } catch {}
   if (check.status === 0) {
     if (agent === "gemini") resetAttempts();
     process.exit(0);

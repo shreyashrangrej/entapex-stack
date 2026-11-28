@@ -149,8 +149,8 @@ export const QUESTIONS: Question[] = [
     choices: [
       {
         id: "core",
-        label: "entapex-core",
-        description: "Spec, plan, build, verify, review",
+        label: "entapex",
+        description: "/entapex:spec, plan, build, verify, review",
         locked: true,
         group: "Always installed",
       },
@@ -374,9 +374,7 @@ export function stackSummary(config: StackConfig): [string, string][] {
     ["Hosting", config.hosting ? labelOf("hosting", config.hosting) : "Nothing to host"],
     [
       "Plugins",
-      ["entapex-core", "Project skills", ...config.plugins.map((p) => labelOf("plugins", p))].join(
-        ", ",
-      ),
+      ["entapex", "Project skills", ...config.plugins.map((p) => labelOf("plugins", p))].join(", "),
     ],
     [
       "Autonomy",
