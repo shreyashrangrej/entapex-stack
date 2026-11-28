@@ -1,0 +1,21 @@
+import type { ServerAuth } from "@{{name}}/auth";
+import type { Database } from "@{{name}}/db";
+
+/**
+ * Auth for `pnpm api` only (never used by the real server): users live in the hosted auth
+ * provider, so test users are fake ids sent as `Authorization: Bearer test:<name>`.
+ */
+export function testAuth(_db: Database) {
+  const auth: ServerAuth = {
+    authenticate: async (headers) => {
+      const name = headers.get("authorization")?.match(/^Bearer test:(.+)$/)?.[1];
+      return name ? { id: `test_${name}`, name } : null;
+    },
+  };
+  return {
+    auth,
+    headersFor: async (name: string, _request?: unknown) => ({
+      Authorization: `Bearer test:${name}`,
+    }),
+  };
+}

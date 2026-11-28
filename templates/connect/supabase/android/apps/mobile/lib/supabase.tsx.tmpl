@@ -1,0 +1,63 @@
+import type { Client } from "@{{name}}/api";
+import type { Database } from "@{{name}}/db";
+import AsyncStorage from "@react-native-async-storage/async-storage";
+import { createClient, processLock } from "@supabase/supabase-js";
+import { createContext, type ReactNode, useContext, useEffect, useRef, useState } from "react";
+import { AppState } from "react-native";
+import { devUrl } from "./dev-url";
+
+const rawUrl = process.env.EXPO_PUBLIC_SUPABASE_URL;
+const url = rawUrl ? devUrl(rawUrl) : undefined;
+const key = process.env.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
+export const supabaseConfigured = Boolean(url && key);
+
+const SupabaseContext = createContext<Client | null>(null);
+
+/**
+ * One Supabase client for the app. With Supabase Auth it keeps the session itself. With Clerk
+ * or WorkOS, `accessToken` hands it their token, and Supabase checks it (row-level security).
+ */
+export function SupabaseProvider({
+  accessToken,
+  children,
+}: {
+  accessToken?: () => Promise<string | null>;
+  children: ReactNode;
+}) {
+  const latest = useRef(accessToken);
+  latest.current = accessToken;
+  const [client] = useState(() =>
+    createClient<Database>(
+      url ?? "",
+      key ?? "",
+      accessToken
+        ? { accessToken: async () => (await latest.current?.()) ?? null }
+        : {
+            // Supabase Auth: keep the session on the phone and refresh it while the app is open.
+            auth: {
+              storage: AsyncStorage,
+              autoRefreshToken: true,
+              persistSession: true,
+              detectSessionInUrl: false,
+              lock: processLock,
+            },
+          },
+    ),
+  );
+  const ownsSession = !accessToken;
+  useEffect(() => {
+    if (!ownsSession) return;
+    const sub = AppState.addEventListener("change", (state) => {
+      if (state === "active") client.auth.startAutoRefresh();
+      else client.auth.stopAutoRefresh();
+    });
+    return () => sub.remove();
+  }, [client, ownsSession]);
+  return <SupabaseContext.Provider value={client}>{children}</SupabaseContext.Provider>;
+}
+
+export function useSupabase(): Client {
+  const client = useContext(SupabaseContext);
+  if (!client) throw new Error("useSupabase must be used inside <SupabaseProvider>.");
+  return client;
+}

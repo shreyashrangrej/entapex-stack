@@ -1,0 +1,140 @@
+import { appRouter } from "@{{name}}/api";
+import { connect } from "@{{name}}/db";
+import superjson from "superjson";
+import { createApp } from "./app";
+import { testAuth } from "./test-auth";
+
+// Calls the API the way the apps do, without starting a server or touching your database.
+// It boots the app on a throwaway in-memory database, signs in a test user, then runs each
+// procedure in order over real HTTP requests and prints the result.
+//
+//   pnpm api todos.create '{"title":"Hello"}' todos.list
+//   pnpm api todos.create '{"title":"Mine"}' as:other todos.list    another user sees nothing
+//   pnpm api as:nobody todos.list                                    signed out: UNAUTHORIZED
+//   pnpm api todos.create '{"title":"Hi"}' todos.remove '{"id":"$last.id"}'
+//
+// A procedure name may be followed by its input as JSON. Inside it, "$last.<field>" becomes
+// that field of the last result. `as:<name>` switches user (signing them up the first
+// time) and `as:nobody` signs out. Exits with 1 if any call fails.
+
+const WEB_URL = "http://localhost:3000";
+
+const steps = process.argv.slice(2).filter((arg) => arg !== "--");
+if (steps.length === 0) {
+  console.error(
+    'Usage: pnpm api <procedure> [json input] ... e.g. pnpm api todos.create \'{"title":"Hi"}\' todos.list',
+  );
+  process.exit(1);
+}
+
+// At runtime tRPC keeps a flat map of "router.procedure" paths (the type says otherwise).
+const procedures = appRouter._def.procedures as unknown as Record<
+  string,
+  { _def: { type: string } }
+>;
+
+const connection = connect(undefined, { memory: true });
+await connection.migrate();
+const { auth, headersFor } = testAuth(connection.db);
+const app = createApp({ db: connection.db, auth, webUrl: WEB_URL, log: false });
+
+let user = "";
+let userHeaders: Record<string, string> = {};
+let failed = 0;
+const results: unknown[] = [];
+
+/** Replaces "$last.field" with that field of the latest result that has it (lists: first item). */
+function withLast(json: string): string {
+  return json.replace(/"\$last\.(\w+)"/g, (_, field: string) => {
+    for (const result of [...results].reverse()) {
+      const item = (Array.isArray(result) ? result[0] : result) as Record<string, unknown> | null;
+      if (item && typeof item === "object" && field in item) return JSON.stringify(item[field]);
+    }
+    return "null";
+  });
+}
+
+/** zod errors arrive as a JSON list of issues: show one line per issue. */
+function readable(message: string): string {
+  try {
+    const issues = JSON.parse(message) as { path: (string | number)[]; message: string }[];
+    return issues.map((issue) => `${issue.path.join(".") || "input"}: ${issue.message}`).join("; ");
+  } catch {
+    return message;
+  }
+}
+
+async function signIn(name: string) {
+  user = name;
+  userHeaders =
+    name === "nobody"
+      ? {}
+      : await headersFor(name, async (path: string, init: RequestInit) => app.request(path, init));
+}
+
+async function call(path: string, input: unknown) {
+  const procedure = procedures[path];
+  if (!procedure) {
+    console.log(`✖ ${path}: no such procedure. Known: ${Object.keys(procedures).join(", ")}`);
+    failed++;
+    return;
+  }
+  const headers: Record<string, string> = { Origin: WEB_URL, ...userHeaders };
+  const encoded = JSON.stringify(superjson.serialize(input));
+
+  const res =
+    procedure._def.type === "query"
+      ? await app.request(`/api/trpc/${path}?input=${encodeURIComponent(encoded)}`, { headers })
+      : await app.request(`/api/trpc/${path}`, {
+          method: "POST",
+          headers: { ...headers, "Content-Type": "application/json" },
+          body: encoded,
+        });
+
+  const body = (await res.json()) as {
+    result?: { data: Parameters<typeof superjson.deserialize>[0] };
+    error?: { json: { message: string; data?: { code?: string } } };
+  };
+  const label = `${path}${input === undefined ? "" : ` ${JSON.stringify(input)}`} (as ${user})`;
+  if (body.error) {
+    failed++;
+    const { message, data } = body.error.json;
+    console.log(`✖ ${label}\n  ${data?.code ?? res.status}: ${readable(message)}\n`);
+    return;
+  }
+  const data = body.result ? superjson.deserialize(body.result.data) : undefined;
+  results.push(data);
+  console.log(`✔ ${label}\n${indent(JSON.stringify(data, null, 2) ?? "(no result)")}\n`);
+}
+
+const indent = (text: string) =>
+  text
+    .split("\n")
+    .map((line) => `  ${line}`)
+    .join("\n");
+
+await signIn("test");
+for (let i = 0; i < steps.length; i++) {
+  const step = steps[i] as string;
+  if (step.startsWith("as:")) {
+    await signIn(step.slice(3));
+    continue;
+  }
+  let input: unknown;
+  const next = steps[i + 1];
+  // Anything that looks like JSON is input; anything else is the next procedure.
+  if (next !== undefined && /^\s*([[{"\d-]|true$|false$|null$)/.test(next)) {
+    try {
+      input = JSON.parse(withLast(next));
+      i++;
+    } catch {
+      console.log(`✖ ${step}: its input is not valid JSON: ${next}`);
+      failed++;
+      i++;
+      continue;
+    }
+  }
+  await call(step, input);
+}
+
+process.exit(failed ? 1 : 0);

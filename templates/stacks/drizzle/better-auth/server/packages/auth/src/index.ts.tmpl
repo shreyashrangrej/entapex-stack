@@ -1,0 +1,53 @@
+import { expo } from "@better-auth/expo";
+import type { Database } from "@{{name}}/db";
+import * as schema from "@{{name}}/db/schema";
+import { betterAuth } from "better-auth";
+import { drizzleAdapter } from "better-auth/adapters/drizzle";
+import { z } from "zod";
+import type { ServerAuth } from "./types";
+
+export * from "./types";
+
+/** Settings this provider reads from apps/server/.env. */
+export const authEnv = {
+  /** At least 32 random characters. `pnpm create entapex-stack` writes one into .env. */
+  BETTER_AUTH_SECRET: z.string().min(32, "BETTER_AUTH_SECRET must be at least 32 characters"),
+  /** Public URL of this server. */
+  BETTER_AUTH_URL: z.url().default("http://localhost:4000"),
+};
+
+export interface AuthOptions {
+  db: Database;
+  env: { BETTER_AUTH_SECRET: string; BETTER_AUTH_URL: string };
+  /** Origins allowed to call the auth API, e.g. the web app's URL. */
+  trustedOrigins: string[];
+}
+
+/**
+ * Better Auth with email and password sign-in. Users and sessions live in your database
+ * (packages/db/src/schema/auth.ts). The Expo plugin lets the Android app keep its session in
+ * secure storage.
+ */
+export function createBetterAuth({ db, env, trustedOrigins }: AuthOptions) {
+  return betterAuth({
+    baseURL: env.BETTER_AUTH_URL,
+    secret: env.BETTER_AUTH_SECRET,
+    database: drizzleAdapter(db, { provider: "pg", schema }),
+    emailAndPassword: { enabled: true },
+    trustedOrigins: [...trustedOrigins, "{{name}}://"],
+    plugins: [expo()],
+  });
+}
+
+export function createAuth(options: AuthOptions): ServerAuth {
+  const auth = createBetterAuth(options);
+  return {
+    handler: (request) => auth.handler(request),
+    authenticate: async (headers) => {
+      const session = await auth.api.getSession({ headers });
+      return session
+        ? { id: session.user.id, email: session.user.email, name: session.user.name }
+        : null;
+    },
+  };
+}

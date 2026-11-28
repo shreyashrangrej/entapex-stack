@@ -1,0 +1,40 @@
+{
+  "hooks": {
+    "BeforeTool": [
+      {
+        "matcher": "write_file|replace",
+        "hooks": [
+          {
+            "type": "command",
+            "name": "protect-generated-files",
+            "command": "node \"$GEMINI_PROJECT_DIR/scripts/agent-hooks.mjs\" gemini protect"
+          }
+        ]
+      }
+    ],
+    "AfterTool": [
+      {
+        "matcher": "write_file|replace",
+        "hooks": [
+          {
+            "type": "command",
+            "name": "format",
+            "command": "node \"$GEMINI_PROJECT_DIR/scripts/agent-hooks.mjs\" gemini format"
+          }
+        ]
+      }
+    ],
+    "AfterAgent": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "name": "pnpm-check",
+            "command": "node \"$GEMINI_PROJECT_DIR/scripts/agent-hooks.mjs\" gemini check",
+            "timeout": 300000
+          }
+        ]
+      }
+    ]
+  }
+}

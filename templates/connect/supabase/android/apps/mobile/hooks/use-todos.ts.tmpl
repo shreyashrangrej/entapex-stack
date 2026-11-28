@@ -1,0 +1,32 @@
+import { todos } from "@{{name}}/api";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useSupabase } from "@/lib/supabase";
+
+const key = ["todos"];
+
+/** The sample feature's data, straight from Supabase (packages/api/src/todos.ts). */
+export function useTodos(enabled: boolean) {
+  const db = useSupabase();
+  const queryClient = useQueryClient();
+  const list = useQuery({ queryKey: key, queryFn: () => todos.list(db), enabled });
+  const refresh = () => queryClient.invalidateQueries({ queryKey: key });
+  const create = useMutation({ mutationFn: (title: string) => todos.create(db, title), onSuccess: refresh });
+  const setDone = useMutation({
+    mutationFn: ({ id, done }: { id: string; done: boolean }) => todos.setDone(db, id, done),
+    onSuccess: refresh,
+  });
+  const remove = useMutation({ mutationFn: (id: string) => todos.remove(db, id), onSuccess: refresh });
+
+  return {
+    items: list.data,
+    isLoading: list.isLoading,
+    isFetching: list.isFetching,
+    refetch: () => list.refetch(),
+    add: async (title: string) => {
+      await create.mutateAsync(title);
+    },
+    isAdding: create.isPending,
+    setDone: (id: string, done: boolean) => setDone.mutate({ id, done }),
+    remove: (id: string) => remove.mutate(id),
+  };
+}

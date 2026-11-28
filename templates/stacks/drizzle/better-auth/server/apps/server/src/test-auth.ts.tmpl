@@ -1,0 +1,41 @@
+import { createAuth } from "@{{name}}/auth";
+import type { Database } from "@{{name}}/db";
+
+const WEB_URL = "http://localhost:3000";
+
+/**
+ * Auth for `pnpm api`: real Better Auth on the throwaway database. Each test user is signed up
+ * once and calls the API with their session cookie, like the web app does.
+ */
+export function testAuth(db: Database) {
+  const auth = createAuth({
+    db,
+    env: {
+      BETTER_AUTH_SECRET: "throwaway-secret-for-pnpm-api-calls-only",
+      BETTER_AUTH_URL: "http://localhost:4000",
+    },
+    trustedOrigins: [WEB_URL],
+  });
+  const cookies = new Map<string, string>();
+
+  return {
+    auth,
+    async headersFor(name: string, request: (path: string, init: RequestInit) => Promise<Response>) {
+      let cookie = cookies.get(name);
+      if (!cookie) {
+        const res = await request("/api/auth/sign-up/email", {
+          method: "POST",
+          headers: { "Content-Type": "application/json", Origin: WEB_URL },
+          body: JSON.stringify({ name, email: `${name}@example.com`, password: "test-password-1" }),
+        });
+        if (!res.ok) throw new Error(`Sign-up failed for ${name}: ${res.status} ${await res.text()}`);
+        cookie = res.headers
+          .getSetCookie()
+          .map((c) => c.split(";")[0])
+          .join("; ");
+        cookies.set(name, cookie);
+      }
+      return { Cookie: cookie, Origin: WEB_URL };
+    },
+  };
+}

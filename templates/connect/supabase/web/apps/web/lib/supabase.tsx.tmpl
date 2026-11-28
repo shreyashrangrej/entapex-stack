@@ -1,0 +1,39 @@
+"use client";
+
+import type { Client } from "@{{name}}/api";
+import type { Database } from "@{{name}}/db";
+import { createClient } from "@supabase/supabase-js";
+import { createContext, type ReactNode, useContext, useRef, useState } from "react";
+
+const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+const key = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
+export const supabaseConfigured = Boolean(url && key);
+
+const SupabaseContext = createContext<Client | null>(null);
+
+/**
+ * One Supabase client for the app. With Supabase Auth it keeps the session itself. With Clerk
+ * or WorkOS, `accessToken` hands it their token, and Supabase checks it (row-level security).
+ */
+export function SupabaseProvider({
+  accessToken,
+  children,
+}: {
+  accessToken?: () => Promise<string | null>;
+  children: ReactNode;
+}) {
+  const latest = useRef(accessToken);
+  latest.current = accessToken;
+  const [client] = useState(() =>
+    createClient<Database>(url ?? "", key ?? "", {
+      ...(accessToken ? { accessToken: async () => (await latest.current?.()) ?? null } : {}),
+    }),
+  );
+  return <SupabaseContext.Provider value={client}>{children}</SupabaseContext.Provider>;
+}
+
+export function useSupabase(): Client {
+  const client = useContext(SupabaseContext);
+  if (!client) throw new Error("useSupabase must be used inside <SupabaseProvider>.");
+  return client;
+}

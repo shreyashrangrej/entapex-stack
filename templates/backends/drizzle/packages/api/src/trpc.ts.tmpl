@@ -1,0 +1,28 @@
+import type { AuthUser } from "@{{name}}/auth";
+import type { Database } from "@{{name}}/db";
+import { initTRPC, TRPCError } from "@trpc/server";
+import superjson from "superjson";
+
+export interface Context {
+  db: Database;
+  /** The signed-in user, or null. */
+  user: AuthUser | null;
+}
+
+/** Builds the context for one request: the database and the signed-in user, if any. */
+export function createContext({ db, user }: Context): Context {
+  return { db, user };
+}
+
+const t = initTRPC.context<Context>().create({ transformer: superjson });
+
+export const router = t.router;
+
+/** Anyone can call these. */
+export const publicProcedure = t.procedure;
+
+/** Only signed-in users. `ctx.user` is never null inside. */
+export const protectedProcedure = t.procedure.use(({ ctx, next }) => {
+  if (!ctx.user) throw new TRPCError({ code: "UNAUTHORIZED", message: "Sign in first." });
+  return next({ ctx: { ...ctx, user: ctx.user } });
+});

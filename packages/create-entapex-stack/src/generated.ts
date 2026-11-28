@@ -1,0 +1,422 @@
+import { type StackConfig, stackSummary } from "@entapex/stack-config";
+import { envFiles, exampleFile, localFile, missingValues } from "./env";
+import { skillFiles, skillsDirs } from "./skills";
+
+/** Files whose content depends on the answers, written after the template layers. */
+export function generatedFiles(config: StackConfig, cliVersion: string): Map<string, string> {
+  const files = new Map<string, string>();
+  const has = (agent: StackConfig["agents"][number]) => config.agents.includes(agent);
+  const web = config.platforms.includes("web");
+  const android = config.platforms.includes("android");
+
+  files.set(
+    "entapex.json",
+    `${JSON.stringify(
+      { createdWith: `create-entapex-stack@${cliVersion}`, stack: config },
+      null,
+      2,
+    )}\n`,
+  );
+
+  const stackModule = stackTs(config);
+  if (web) files.set("apps/web/lib/stack.ts", stackModule);
+  if (android) files.set("apps/mobile/lib/stack.ts", stackModule);
+
+  for (const file of envFiles(config)) {
+    files.set(`${file.dir}/.env.example`, exampleFile(file));
+    files.set(`${file.dir}/.env`, localFile(file));
+  }
+
+  files.set("README.md", readme(config));
+  files.set("AGENTS.md", agentsMd(config));
+  for (const [path, content] of skillFiles(config)) files.set(path, content);
+  if (has("claude-code")) files.set("CLAUDE.md", "@AGENTS.md\n");
+  if (has("gemini")) files.set("GEMINI.md", "@AGENTS.md\n");
+  if (has("copilot")) files.set(".github/copilot-instructions.md", pointerMd(config));
+  if (has("cursor")) {
+    files.set(
+      ".cursor/rules/project.mdc",
+      `---\ndescription: Project rules for ${config.name}\nalwaysApply: true\n---\n\n${pointerMd(config)}`,
+    );
+  }
+  return files;
+}
+
+function stackTs(config: StackConfig): string {
+  const rows = stackSummary(config)
+    .map(([label, value]) => `    [${JSON.stringify(label)}, ${JSON.stringify(value)}],`)
+    .join("\n");
+  return `// Written by create-entapex-stack from entapex.json. Safe to edit.
+export const stack = {
+  name: ${JSON.stringify(config.name)},
+  summary: [
+${rows}
+  ],
+} as const;
+`;
+}
+
+const AUTH_LABEL: Record<StackConfig["auth"], string> = {
+  "better-auth": "Better Auth",
+  clerk: "Clerk",
+  workos: "WorkOS",
+  "supabase-auth": "Supabase Auth",
+  "convex-auth": "Convex Auth",
+};
+
+function serverLine(config: StackConfig): string {
+  const auth = AUTH_LABEL[config.auth];
+  if (config.backend === "drizzle")
+    return `Hono API server on http://localhost:4000: tRPC at /api/trpc, sign-in with ${auth}${config.auth === "better-auth" ? " at /api/auth" : ""}`;
+  if (config.backend === "supabase")
+    return "The Supabase project: `supabase/migrations` (tables and row-level security), `supabase/config.toml`";
+  return `Convex functions in \`convex/\` (schema, queries, mutations) and ${auth} setup`;
+}
+
+function mapRows(config: StackConfig): [string, string][] {
+  const rows: [string, string][] = [];
+  if (config.platforms.includes("web"))
+    rows.push([
+      "`apps/web`",
+      "Next.js (App Router), Tailwind and shadcn/ui on http://localhost:3000",
+    ]);
+  if (config.platforms.includes("android"))
+    rows.push(["`apps/mobile`", "Expo (React Native) app for Android"]);
+  rows.push(["`apps/server`", serverLine(config)]);
+  if (config.backend === "drizzle") {
+    rows.push(
+      [
+        "`packages/db`",
+        "Drizzle schema (`src/schema`), migrations (`drizzle/`), Postgres or local PGlite",
+      ],
+      ["`packages/auth`", `${AUTH_LABEL[config.auth]} on the server: who is calling the API`],
+      ["`packages/api`", "tRPC routers. Apps import only the `AppRouter` type"],
+    );
+  }
+  if (config.backend === "supabase") {
+    rows.push(
+      ["`packages/db`", "Database types (`src/database.types.ts`, from `supabase gen types`)"],
+      ["`packages/api`", "Typed queries both apps share, e.g. `todos.list(supabase)`"],
+    );
+  }
+  rows.push(["`packages/tsconfig`", "Shared TypeScript settings"]);
+  rows.push(["`entapex.json`", "The stack you picked when the project was created"]);
+  return rows;
+}
+
+/** Where the signed-in user and the data come from in the apps. Same files for every stack. */
+function appSeams(config: StackConfig): string {
+  const apps = [
+    config.platforms.includes("web") && "`apps/web`",
+    config.platforms.includes("android") && "`apps/mobile`",
+  ]
+    .filter(Boolean)
+    .join(" and ");
+  return `Screens in ${apps} never talk to the auth provider or the backend directly. They use:
+
+- \`useSession()\` from \`lib/session\`: the signed-in user and \`signOut\` (${AUTH_LABEL[config.auth]}).
+- a data hook per feature, like \`useTodos()\` in \`hooks/use-todos.ts\`.
+`;
+}
+
+function howItWorks(config: StackConfig): string {
+  const screens = `${config.platforms.includes("web") ? "   - web: `apps/web/app/todos/page.tsx`\n" : ""}${config.platforms.includes("android") ? "   - Android: `apps/mobile/app/todos.tsx`\n" : ""}`;
+  const name = config.name;
+  if (config.backend === "drizzle")
+    return `
+## How a feature flows
+
+The sample feature is a todo list. Follow it when you add your own:
+
+1. **Table** in \`packages/db/src/schema/\`, exported from \`schema/index.ts\`. Then run
+   \`pnpm --filter @${name}/db db:generate\` to create the migration. The server applies it on start.
+2. **Procedures** in \`packages/api/src/routers/\`, added to \`appRouter\` in \`src/index.ts\`.
+   Use \`protectedProcedure\` and always filter by \`ctx.user.id\`.
+3. **A data hook** in each app's \`hooks/\` calls them with \`useTRPC()\` and TanStack Query.
+4. **Screens** use the hook and \`useSession()\`:
+${screens}
+${appSeams(config)}
+Settings for the server live in \`apps/server/.env\` (see \`.env.example\`). Without \`DATABASE_URL\`
+the server uses a local PGlite database, so \`pnpm dev\` works with no setup.
+`;
+  if (config.backend === "supabase")
+    return `
+## How a feature flows
+
+The sample feature is a todo list. Follow it when you add your own:
+
+1. **Table and policies**: \`pnpm --filter @${name}/server db:new <name>\` creates a migration in
+   \`apps/server/supabase/migrations/\`. Create the table, enable row-level security and add
+   policies like the todos migration does. Never edit a migration that has already run.
+2. **Types**: \`pnpm --filter @${name}/server db:types\` regenerates \`packages/db/src/database.types.ts\`
+   (needs the local stack running). Without Docker, edit that file by hand to match the migration.
+3. **Queries** in \`packages/api/src/\`, like \`todos.ts\`. Row-level security already limits rows
+   to the signed-in user, so queries don't filter by user.
+4. **A data hook** in each app's \`hooks/\` wraps the queries with TanStack Query.
+5. **Screens** use the hook and \`useSession()\`:
+${screens}
+${appSeams(config)}`;
+  return `
+## How a feature flows
+
+The sample feature is a todo list. Follow it when you add your own:
+
+1. **Table** in \`apps/server/convex/schema.ts\`, with a \`userId\` field and a \`by_user\` index.
+2. **Functions** in \`apps/server/convex/<name>.ts\` (queries and mutations). Start each one with
+   \`const userId = await requireUserId(ctx)\` (from \`convex/lib/auth.ts\`) and only touch that
+   user's documents. \`pnpm dev\` pushes them and regenerates \`convex/_generated\`.
+3. **A data hook** in each app's \`hooks/\` calls them with \`useQuery(api.<name>.list)\` and
+   \`useMutation\` from \`convex/react\`. Data updates live; there is nothing to refetch.
+4. **Screens** use the hook and \`useSession()\`:
+${screens}
+${appSeams(config)}
+\`pnpm dev\` runs a local Convex deployment (no account needed). Settings for it live in
+\`apps/server/.env\`; \`pnpm dev\` copies them into Convex.
+`;
+}
+
+/** Steps only the user can do (dashboards, keys), for the README. */
+function setupSteps(config: StackConfig): string[] {
+  const steps: string[] = [];
+  const { backend, auth } = config;
+  if (backend === "supabase")
+    steps.push(
+      "Local Supabase runs in Docker: start Docker before `pnpm dev`. Or create a project at https://supabase.com/dashboard, run `pnpm --filter @" +
+        config.name +
+        "/server exec supabase link` and `db:push`, and put its URL and publishable key in the apps' `.env` files.",
+    );
+  if (auth === "clerk") {
+    steps.push("Create an application at https://dashboard.clerk.com.");
+    if (backend === "supabase")
+      steps.push(
+        "In Clerk, open Integrations → Supabase and turn it on. Then, in Supabase, add Clerk under Authentication → Sign In / Providers → Third-party auth.",
+      );
+    if (backend === "convex")
+      steps.push(
+        "In Clerk, open Integrations → Convex and turn it on. It shows the Frontend API URL for `CLERK_JWT_ISSUER_DOMAIN`.",
+      );
+  }
+  if (auth === "workos") {
+    steps.push(
+      "Create an application at https://dashboard.workos.com and turn on AuthKit. Under Redirects, add `http://localhost:3000/callback`" +
+        (config.platforms.includes("android")
+          ? " and the Android app's redirect (Expo Go prints it as `exp://…/--/callback`; builds use `" +
+            config.name +
+            "://callback`)"
+          : "") +
+        ".",
+    );
+    if (backend === "supabase")
+      steps.push(
+        'In WorkOS, add a JWT template with `"role": "authenticated"`. Then, in Supabase, add WorkOS under Authentication → Third-party auth.',
+      );
+  }
+  for (const value of missingValues(config))
+    steps.push(`Set \`${value.name}\` in \`${value.file}\` (${value.from}).`);
+  return steps;
+}
+
+function table(rows: [string, string][], head: [string, string]): string {
+  return [
+    `| ${head[0]} | ${head[1]} |`,
+    "| --- | --- |",
+    ...rows.map(([a, b]) => `| ${a} | ${b} |`),
+  ].join("\n");
+}
+
+function commands(config: StackConfig): [string, string][] {
+  const rows: [string, string][] = [
+    ["`pnpm dev`", "Run every app"],
+    ["`pnpm check`", "Lint and type check everything"],
+    ["`pnpm format`", "Format and fix lint issues with Biome"],
+    ["`pnpm build`", "Production build"],
+  ];
+  rows.push(["`pnpm gen <generator>`", "Generate a feature, table, endpoint, page or screen"]);
+  if (config.backend === "drizzle")
+    rows.push(["`pnpm api <procedure> [json]`", "Call API procedures on a throwaway database"]);
+  if (config.backend === "convex")
+    rows.push(["`pnpm api <module.function> [json]`", "Call Convex functions as a test user"]);
+  if (config.platforms.includes("android"))
+    rows.push([
+      `\`pnpm --filter @${config.name}/mobile android\``,
+      "Open the app on an Android emulator",
+    ]);
+  return rows;
+}
+
+function toolsSection(config: StackConfig): string {
+  const dirs = skillsDirs(config);
+  const skills = [
+    ["add-feature", "a whole feature: table, API and screens"],
+    ["add-table", "new tables, columns and migrations"],
+    ["add-endpoint", "API procedures"],
+    ...(config.platforms.includes("web") ? [["add-page", "web pages"]] : []),
+    ...(config.platforms.includes("android") ? [["add-screen", "Android screens"]] : []),
+    [
+      "test-api",
+      config.backend === "supabase"
+        ? "proving row-level security keeps data private"
+        : "proving a change works by calling the API with `pnpm api`",
+    ],
+  ];
+  const hookFiles = (
+    [
+      ["claude-code", "`.claude/settings.json`"],
+      ["codex", "`.codex/hooks.json`"],
+      ["gemini", "`.gemini/settings.json`"],
+      ["cursor", "`.cursor/hooks.json`"],
+    ] as const
+  )
+    .filter(([agent]) => config.agents.includes(agent))
+    .map(([, file]) => file);
+  const hooks = hookFiles.length
+    ? `
+Hooks in ${hookFiles.join(", ")} run \`scripts/agent-hooks.mjs\`: edits to generated files
+(migrations, the lockfile) are blocked, edited files are formatted, and \`pnpm check\` runs before
+you finish, with any errors sent back to you.
+`
+    : "";
+  return `
+## Generators
+
+Start new code from a generator so it matches the rest of the project:
+
+\`\`\`bash
+pnpm gen feature --args <name> "<fields>"   # table + API + ${[config.platforms.includes("web") && "page", config.platforms.includes("android") && "screen"].filter(Boolean).join(" + ")}
+pnpm gen table|endpoint|page|screen --args <name> "<fields>"
+\`\`\`
+
+Fields look like \`title:text,body:text?,pinned:boolean\` (types: text, integer, boolean, timestamp).
+
+${proveIt(config)}
+## Skills
+
+Step-by-step recipes live in ${dirs.map((d) => `\`${d}/\``).join(" and ")}${dirs.length > 1 ? " (the same files; change them together)" : ""}. Read the matching one before you start:
+
+${skills.map(([name, what]) => `- \`${name}\`: ${what}`).join("\n")}
+${hooks}`;
+}
+
+function proveIt(config: StackConfig): string {
+  if (config.backend === "supabase")
+    return `Then prove the data stays private: the \`test-api\` skill runs SQL as test users against the
+local database (row-level security is what protects each user's rows).
+`;
+  const where =
+    config.backend === "drizzle"
+      ? "on a throwaway database as a signed-in test user, with no server to start"
+      : "as signed-in test users, against your local Convex deployment (run `pnpm dev` once first)";
+  return `Then prove the API works. \`pnpm api\` calls ${config.backend === "drizzle" ? "procedures" : "functions"} ${where}:
+
+\`\`\`bash
+pnpm api notes.create '{"title":"Hi"}' notes.list as:other notes.list as:nobody notes.list
+\`\`\`
+`;
+}
+
+function agentsMd(config: StackConfig): string {
+  const rules = [
+    "- **pnpm only.** Never run npm, yarn or bun. Add dependencies with `pnpm add --filter <package> <dep>`.",
+  ];
+  if (config.platforms.includes("web"))
+    rules.push(
+      "- **shadcn/ui for web UI.** Add components with `pnpm dlx shadcn@latest add <name>` inside `apps/web`. Don't hand-write primitives that shadcn provides.",
+    );
+  rules.push(
+    "- Lint and format with Biome (`pnpm format`). Don't add ESLint or Prettier.",
+    "- Put code that more than one app needs in `packages/*` instead of copying it.",
+  );
+  return `# ${config.name}: notes for coding agents
+
+${config.name} is a Turborepo created with entapex-stack. The stack choices are recorded in
+\`entapex.json\`.
+
+## Rules
+
+${rules.join("\n")}
+
+## Map
+
+${table(mapRows(config), ["Path", "What it is"])}
+
+## Commands
+
+${table(commands(config), ["Command", "What it does"])}
+${howItWorks(config)}${toolsSection(config)}
+
+## Before you finish
+
+Run \`pnpm check\`. It must pass.
+`;
+}
+
+function pointerMd(config: StackConfig): string {
+  return `Read and follow AGENTS.md at the root of this repository before making changes.
+It explains how ${config.name} is organized, the rules (pnpm only, Biome, shadcn/ui on web)
+and the command that checks your work: \`pnpm check\`.
+`;
+}
+
+function readme(config: StackConfig): string {
+  const devLines = ["pnpm install", "pnpm dev"];
+  return `# ${config.name}
+
+Created with [entapex-stack](https://github.com/ShreyashRangrej/entapex-stack).
+
+## Stack
+
+${table(stackSummary(config), ["Part", "Choice"])}
+
+## Develop
+
+Requires Node 22+ and pnpm 12+. This project is pnpm only.
+
+\`\`\`bash
+${devLines.join("\n")}
+\`\`\`
+
+${table(commands(config), ["Command", "What it does"])}
+
+## Layout
+
+${table(mapRows(config), ["Path", "What it is"])}
+${setupSection(config)}${databaseSection(config)}`;
+}
+
+function setupSection(config: StackConfig): string {
+  const steps = setupSteps(config);
+  if (!steps.length) return "";
+  return `
+## Setup
+
+Everything runs locally without accounts except these steps. Until they are done, the apps show
+what is missing instead of crashing.
+
+${steps.map((step, i) => `${i + 1}. ${step}`).join("\n")}
+`;
+}
+
+function databaseSection(config: StackConfig): string {
+  if (config.backend === "drizzle")
+    return `
+## Database
+
+\`pnpm dev\` uses a local PGlite database stored in \`apps/server/.data/pglite\`; nothing to install.
+
+To use ${config.dbHost === "supabase" ? "Supabase" : "Neon"}, create a database, copy its Postgres connection string into
+\`apps/server/.env\` as \`DATABASE_URL\`, and restart \`pnpm dev\`. The server applies migrations on start.
+`;
+  if (config.backend === "convex")
+    return `
+## Backend
+
+\`pnpm dev\` runs a local Convex deployment on this computer: no account needed. To move it to the
+cloud, run \`pnpm --filter @${config.name}/server exec convex login\`, then \`convex deploy\` when you ship.
+`;
+  return `
+## Backend
+
+\`pnpm dev\` starts the local Supabase stack (Docker) and applies \`apps/server/supabase/migrations\`.
+Studio runs on http://localhost:54323. Stop it with \`pnpm --filter @${config.name}/server stop\`.
+`;
+}

@@ -1,0 +1,37 @@
+import type { Row } from "@{{name}}/db";
+import { type Client, check } from "./client";
+
+/** A todo as the apps use it. */
+export interface Todo {
+  id: string;
+  title: string;
+  done: boolean;
+  createdAt: Date;
+}
+
+const toTodo = (row: Row<"todos">): Todo => ({
+  id: row.id,
+  title: row.title,
+  done: row.done,
+  createdAt: new Date(row.created_at),
+});
+
+/**
+ * The sample feature. Row-level security (supabase/migrations) limits every query to the
+ * signed-in user's rows and fills in user_id, so nothing here filters by user.
+ */
+export const todos = {
+  list: async (db: Client) =>
+    check(await db.from("todos").select().order("created_at", { ascending: false })).map(toTodo),
+
+  create: async (db: Client, title: string) =>
+    toTodo(check(await db.from("todos").insert({ title: title.trim() }).select().single())),
+
+  setDone: async (db: Client, id: string, done: boolean) => {
+    check(await db.from("todos").update({ done }).eq("id", id));
+  },
+
+  remove: async (db: Client, id: string) => {
+    check(await db.from("todos").delete().eq("id", id));
+  },
+};

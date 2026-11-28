@@ -1,0 +1,17 @@
+{
+  "name": "@{{name}}/server",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node scripts/dev.mjs",
+    "db:new": "supabase migration new",
+    "db:reset": "supabase db reset",
+    "db:types": "supabase gen types typescript --local --schema public > ../../packages/db/src/database.types.ts",
+    "db:push": "supabase db push",
+    "stop": "supabase stop"
+  },
+  "devDependencies": {
+    "supabase": "3.4.0"
+  }
+}

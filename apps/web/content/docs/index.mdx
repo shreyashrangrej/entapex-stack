@@ -1,0 +1,38 @@
+---
+title: Introduction
+description: An opinionated Turborepo starter for web and Android apps, built to be worked on by coding agents.
+---
+
+entapex-stack creates a Turborepo project for web, Android, or both. It also installs the
+instructions, skills and plugins that coding agents need to build, test and ship the product
+with as little human help as you choose.
+
+<Callout title="Early preview">
+  The website, the stack picker, these docs and the CLI all work. The CLI isn't on npm yet, so
+  [run it from source](/docs/quick-start#try-it-before-its-on-npm). The templates grow phase by
+  phase; see the [roadmap](/docs/roadmap).
+</Callout>
+
+## What you choose
+
+- **Platforms:** web, Android, or both. iOS and Desktop are coming soon.
+- **Backend:** Drizzle + Postgres (on Neon or Supabase), Supabase, or Convex. It always lives in `apps/server`.
+- **Auth:** Better Auth, Clerk or WorkOS. Supabase Auth and Convex Auth appear with their own backend.
+- **Coding agents:** Claude Code by default, plus Codex, Cursor, Gemini CLI, GitHub Copilot or OpenCode.
+- **Hosting:** Vercel. Cloudflare Workers and Docker are coming soon.
+- **Plugins:** build, test, release and autopilot plugins, plus ponytail.
+
+## What is always the same
+
+- pnpm only, in this repo and in every project it creates
+- Turborepo, TypeScript and Biome
+- Next.js and [shadcn/ui](https://ui.shadcn.com) for web
+- Expo and React Native for Android, with shadcn-style components
+- `AGENTS.md` and project skills, so every agent knows where code goes
+
+<Cards>
+  <Card title="Quick start" href="/docs/quick-start" />
+  <Card title="CLI options" href="/docs/cli-options" />
+  <Card title="Roadmap" href="/docs/roadmap" />
+  <Card title="Contributing" href="/docs/contributing" />
+</Cards>

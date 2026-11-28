@@ -1,0 +1,275 @@
+import { existsSync } from "node:fs";
+import { mkdtemp, readFile, rm } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { authOptionsFor, normalizeConfig, type StackInput } from "@entapex/stack-config";
+import { afterAll, describe, expect, it } from "vitest";
+import { ArgsError, parseCliArgs, usage } from "./args";
+import { layersFor, mergeJson, scaffold } from "./scaffold";
+
+const dirs: string[] = [];
+afterAll(async () => {
+  await Promise.all(dirs.map((d) => rm(d, { recursive: true, force: true })));
+});
+
+async function generate(input: StackInput) {
+  const config = normalizeConfig(input);
+  const dir = await mkdtemp(join(tmpdir(), "entapex-cli-"));
+  dirs.push(dir);
+  const target = join(dir, config.name);
+  const files = await scaffold(config, target, {
+    pnpmVersion: "12.21.0",
+    cliVersion: "0.0.0-test",
+  });
+  const read = (path: string) => readFile(join(target, path), "utf8");
+  const has = (path: string) => existsSync(join(target, path));
+  return { config, files, read, has };
+}
+
+describe("parseCliArgs", () => {
+  it("reads the name and stack flags", () => {
+    const args = parseCliArgs(["notes", "--backend", "convex", "--agents", "codex,cursor", "-y"]);
+    expect(args.input).toEqual({ name: "notes", backend: "convex", agents: "codex,cursor" });
+    expect(args.yes).toBe(true);
+    expect(args.install).toBe(true);
+  });
+
+  it("supports --no-install and --no-git", () => {
+    const args = parseCliArgs(["--no-install", "--no-git"]);
+    expect(args.install).toBe(false);
+    expect(args.git).toBe(false);
+  });
+
+  it("rejects unknown flags and extra names", () => {
+    expect(() => parseCliArgs(["--colour", "red"])).toThrow(ArgsError);
+    expect(() => parseCliArgs(["one", "two"])).toThrow(/one project name/);
+  });
+
+  it("lists every stack flag in --help", () => {
+    for (const flag of [
+      "--platforms",
+      "--backend",
+      "--db-host",
+      "--auth",
+      "--agents",
+      "--hosting",
+      "--plugins",
+      "--autonomy",
+    ]) {
+      expect(usage()).toContain(flag);
+    }
+  });
+});
+
+describe("layersFor", () => {
+  it("stacks the app, backend, auth and agent layers in order", () => {
+    expect(layersFor(normalizeConfig({ platforms: "web" }))).toEqual([
+      "base",
+      "platforms/web",
+      "app/web",
+      "backends/drizzle",
+      "generators",
+      "connect/drizzle/web",
+      "auth-ui/password/web",
+      "auth-ui/better-auth/web",
+      "stacks/drizzle/better-auth/server",
+      "stacks/drizzle/better-auth/web",
+      "agents/_hooks",
+      "agents/claude-code",
+    ]);
+  });
+
+  it("adds the hosted sign-in screens and the shared Drizzle setup for Clerk and WorkOS", () => {
+    const layers = layersFor(normalizeConfig({ platforms: "android", auth: "workos" }));
+    expect(layers).toContain("auth-ui/hosted/android");
+    expect(layers).toContain("stacks/drizzle/_external/server");
+    expect(layers).not.toContain("auth-ui/password/android");
+  });
+
+  it("uses each backend's own layers", () => {
+    const layers = layersFor(
+      normalizeConfig({ platforms: "android", backend: "convex", agents: "codex" }),
+    );
+    expect(layers).toContain("connect/convex/android");
+    expect(layers).toContain("stacks/convex/convex-auth/server");
+    expect(layers.at(-1)).toBe("agents/codex");
+  });
+});
+
+describe("mergeJson", () => {
+  it("merges nested objects, lets the later layer win and joins lists", () => {
+    expect(
+      mergeJson(
+        { name: "a", dependencies: { next: "1", react: "1" }, files: ["x"] },
+        { dependencies: { react: "2", zod: "4" }, files: ["y", "x"] },
+      ),
+    ).toEqual({ name: "a", dependencies: { next: "1", react: "2", zod: "4" }, files: ["x", "y"] });
+  });
+});
+
+describe("scaffold", () => {
+  it("creates the default project with every app", async () => {
+    const { files, read, has } = await generate({ name: "habit-app" });
+    expect(has("apps/web/app/page.tsx")).toBe(true);
+    expect(has("apps/web/components/ui/button.tsx")).toBe(true);
+    expect(has("apps/mobile/app/index.tsx")).toBe(true);
+    expect(has("apps/server/src/index.ts")).toBe(true);
+    expect(has("apps/server/.env.example")).toBe(true);
+    expect(await read("apps/server/.env")).toMatch(/BETTER_AUTH_SECRET=[\w-]{40,}/);
+    expect(has("packages/db/drizzle/0000_initial.sql")).toBe(true);
+    expect(has("apps/web/app/todos/page.tsx")).toBe(true);
+    expect(has("apps/mobile/app/todos.tsx")).toBe(true);
+    expect(has(".gitignore")).toBe(true);
+    expect(has("CLAUDE.md")).toBe(true);
+    expect(files.some((f) => f.endsWith(".tmpl") || f.endsWith("_gitignore"))).toBe(false);
+
+    const root = JSON.parse(await read("package.json"));
+    expect(root.name).toBe("habit-app");
+    expect(root.packageManager).toBe("pnpm@12.21.0");
+    expect(root.scripts.preinstall).toBe("node scripts/only-pnpm.mjs");
+    const web = JSON.parse(await read("apps/web/package.json"));
+    expect(web.name).toBe("@habit-app/web");
+    expect(web.dependencies.next).toBeDefined();
+    expect(web.dependencies["@habit-app/api"]).toBe("workspace:*");
+    expect(JSON.parse(await read("apps/mobile/package.json")).name).toBe("@habit-app/mobile");
+  });
+
+  it("leaves no template tokens behind", async () => {
+    const { files, read } = await generate({ name: "token-check", agents: "claude-code,gemini" });
+    for (const file of files.filter((f) => !/\.(png|ico)$/.test(f))) {
+      expect(await read(file), file).not.toMatch(/\{\{\w+\}\}/);
+    }
+  });
+
+  it("creates only the platforms that were picked", async () => {
+    const android = await generate({ name: "droid", platforms: "android", backend: "convex" });
+    expect(android.has("apps/web")).toBe(false);
+    expect(android.has("apps/mobile/app/index.tsx")).toBe(true);
+    expect(android.has("apps/mobile/app/todos.tsx")).toBe(true);
+    expect(android.has("apps/server/convex/todos.ts")).toBe(true);
+    expect(android.has("apps/server/src")).toBe(false);
+
+    const web = await generate({ name: "site", platforms: "web" });
+    expect(web.has("apps/mobile")).toBe(false);
+    expect(await web.read("AGENTS.md")).not.toContain("apps/mobile");
+  });
+
+  it("connects every backend to every auth provider it offers", async () => {
+    for (const backend of ["drizzle", "supabase", "convex"] as const) {
+      for (const auth of authOptionsFor(backend)) {
+        const { has, read } = await generate({ name: `${backend}-${auth}`, backend, auth });
+        const label = `${backend} + ${auth}`;
+        for (const file of [
+          "apps/web/lib/session.tsx",
+          "apps/web/lib/auth-provider.tsx",
+          "apps/web/app/providers.tsx",
+          "apps/web/hooks/use-todos.ts",
+          "apps/mobile/lib/session.tsx",
+          "apps/mobile/lib/auth-provider.tsx",
+          "apps/mobile/components/providers.tsx",
+          "apps/mobile/hooks/use-todos.ts",
+          "apps/mobile/app/sign-in.tsx",
+        ]) {
+          expect(has(file), `${label}: ${file}`).toBe(true);
+        }
+        const signIn =
+          has("apps/web/app/sign-in/page.tsx") ||
+          has("apps/web/app/sign-in/route.ts") ||
+          has("apps/web/app/sign-in/[[...sign-in]]/page.tsx");
+        expect(signIn, `${label}: web sign-in`).toBe(true);
+        expect(await read("README.md"), label).toContain("## Layout");
+      }
+    }
+  });
+
+  it("writes .env files with generated secrets and blanks for dashboard values", async () => {
+    const clerk = await generate({ name: "keys", backend: "convex", auth: "clerk" });
+    expect(await clerk.read("apps/server/.env")).toMatch(/^CLERK_JWT_ISSUER_DOMAIN=$/m);
+    expect(await clerk.read("apps/web/.env")).toContain(
+      "NEXT_PUBLIC_CONVEX_URL=http://127.0.0.1:3210",
+    );
+    expect(await clerk.read("README.md")).toContain("Integrations → Convex");
+
+    const workos = await generate({ name: "keys2", auth: "workos", platforms: "web" });
+    expect(await workos.read("apps/web/.env")).toMatch(/WORKOS_COOKIE_PASSWORD=[\w-]{30,}/);
+    expect(await workos.read("apps/web/.env.example")).toMatch(/^WORKOS_COOKIE_PASSWORD=$/m);
+  });
+
+  it("writes the config to entapex.json and the welcome pages", async () => {
+    const { config, read } = await generate({ name: "shop", backend: "supabase", auth: "clerk" });
+    const saved = JSON.parse(await read("entapex.json"));
+    expect(saved.stack).toEqual(config);
+    expect(await read("apps/web/lib/stack.ts")).toContain('["Auth", "Clerk"]');
+    expect(await read("apps/mobile/lib/stack.ts")).toContain('["Backend", "Supabase"]');
+  });
+
+  it("writes instruction files for each coding agent", async () => {
+    const { has, read } = await generate({
+      name: "agents",
+      agents: "codex,cursor,gemini,copilot",
+    });
+    expect(has("AGENTS.md")).toBe(true);
+    expect(has("CLAUDE.md")).toBe(false);
+    expect(await read("GEMINI.md")).toBe("@AGENTS.md\n");
+    expect(await read(".github/copilot-instructions.md")).toContain("AGENTS.md");
+    expect(await read(".cursor/rules/project.mdc")).toContain("alwaysApply: true");
+  });
+
+  it("adds generators, skills and Claude Code hooks", async () => {
+    const { has, read } = await generate({ name: "tools" });
+    expect(has("turbo/generators/config.ts")).toBe(true);
+    const scripts = JSON.parse(await read("package.json")).scripts;
+    expect(scripts.gen).toBe("turbo gen");
+    expect(scripts.api).toContain("apps/server api");
+    expect(await read("apps/server/src/call.ts")).toContain('from "@tools/api"');
+    expect(await read(".claude/settings.json")).toContain("Bash(pnpm api:*)");
+    expect(has(".claude/settings.json")).toBe(true);
+    expect(has("scripts/agent-hooks.mjs")).toBe(true);
+    for (const skill of [
+      "add-feature",
+      "add-table",
+      "add-endpoint",
+      "add-page",
+      "add-screen",
+      "test-api",
+    ]) {
+      expect(await read(`.claude/skills/${skill}/SKILL.md`)).toContain(`name: ${skill}`);
+    }
+    expect(await read("AGENTS.md")).toContain("pnpm gen feature");
+    expect(await read("AGENTS.md")).toContain("pnpm api");
+  });
+
+  it("puts skills in .agents/skills when Claude Code isn't picked", async () => {
+    const { has } = await generate({ name: "no-claude", agents: "codex", platforms: "web" });
+    expect(has(".claude")).toBe(false);
+    expect(has(".agents/skills/add-feature/SKILL.md")).toBe(true);
+    expect(has(".agents/skills/add-screen")).toBe(false);
+  });
+
+  it("adds generators and skills for every backend", async () => {
+    for (const backend of ["supabase", "convex"] as const) {
+      const { has, read } = await generate({ name: `${backend}-tools`, backend });
+      expect(has("turbo/generators/config.ts")).toBe(true);
+      expect(has("turbo/generators/backend.ts")).toBe(true);
+      expect(await read("turbo/generators/backend.ts")).toContain(
+        backend === "convex" ? "convex/schema.ts" : "row-level security",
+      );
+      expect(await read(".claude/skills/add-feature/SKILL.md")).toContain("pnpm gen feature");
+      expect(await read("AGENTS.md")).toContain("pnpm gen feature");
+    }
+  });
+
+  it("writes skills where each agent reads them, and hooks for agents that have them", async () => {
+    const { has, read } = await generate({
+      name: "many",
+      agents: "claude-code,codex,cursor,gemini",
+    });
+    expect(has(".claude/skills/add-feature/SKILL.md")).toBe(true);
+    expect(has(".agents/skills/add-feature/SKILL.md")).toBe(true);
+    expect(has("scripts/agent-hooks.mjs")).toBe(true);
+    expect(await read(".codex/hooks.json")).toContain("agent-hooks.mjs");
+    expect(await read(".gemini/settings.json")).toContain("AfterAgent");
+    expect(await read(".cursor/hooks.json")).toContain("cursor check");
+    expect(await read("AGENTS.md")).toContain("(the same files; change them together)");
+  });
+});

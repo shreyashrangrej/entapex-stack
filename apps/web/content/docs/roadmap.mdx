@@ -1,0 +1,17 @@
+---
+title: Roadmap
+description: The phases entapex-stack is built in. Each one ends with something to look at and something to test.
+---
+
+| Phase | What ships | Look at | Test |
+| --- | --- | --- | --- |
+| **1. Foundation** ✅ | Monorepo, website, stack picker, docs, `@entapex/stack-config` | Home page, picker, these docs | `pnpm check`; change options and copy the command |
+| **2. CLI** ✅ | `create-entapex-stack` asks the questions, reads flags, creates the base project | A generated project folder | Run the CLI locally, then `pnpm install && pnpm dev` in the result |
+| **3. Golden path** ✅ | Web (Next.js + shadcn/ui) + Android (Expo + shadcn-style components) + Hono server, Drizzle on Neon, Better Auth | The web app and the Android app running | Sign in and use the sample feature on both |
+| **4. Agent-ready** ✅ | `AGENTS.md`, `turbo gen` generators, project skills, hooks | The generators and skills inside a project | Ask Claude Code to add a feature; `pnpm check` passes |
+| **5. Every option** ✅ | Layers for Supabase, Convex, Clerk, WorkOS, native auth, every agent; generators and skills for every backend | Any picker setup generates | CI builds all 39 setups |
+| **6. Build plugins** | entapex-core, -web, -android; marketplace; plugin choice in the CLI | `/entapex:spec`, `plan`, `build`, `verify` | Run the flow in a fresh project |
+| **7. Autopilot** | entapex-git, -test, -release, -autopilot; GitHub Actions bots | Pull requests opened and merged by agents | Label an issue `agent` and watch it ship |
+| **8. Evals** | Nightly agent runs and a scorecard page | The scorecard on this site | Re-run an eval |
+| **9. Launch** | npm publish, website deploy, `entapex upgrade` and `doctor` | The public site | `pnpm create entapex-stack@latest` from npm |
+| **10. Coming soon** | iOS, Desktop, Cloudflare Workers, Docker | New options in the picker | Same evals as the defaults |

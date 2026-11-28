@@ -1,0 +1,14 @@
+import type { AppRouter } from "@{{name}}/api";
+import { createTRPCClient, httpBatchLink } from "@trpc/client";
+import { createTRPCContext } from "@trpc/tanstack-react-query";
+import superjson from "superjson";
+
+/** `useTRPC()` gives typed query and mutation options for every procedure in packages/api. */
+export const { TRPCProvider, useTRPC } = createTRPCContext<AppRouter>();
+
+/** Calls /api/trpc on this site, which Next.js forwards to the API server. */
+export function createApiClient(authHeaders: () => Promise<Record<string, string>>) {
+  return createTRPCClient<AppRouter>({
+    links: [httpBatchLink({ url: "/api/trpc", transformer: superjson, headers: authHeaders })],
+  });
+}

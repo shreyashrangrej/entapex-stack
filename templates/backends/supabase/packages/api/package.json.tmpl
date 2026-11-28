@@ -1,0 +1,19 @@
+{
+  "name": "@{{name}}/api",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@{{name}}/db": "workspace:*",
+    "@supabase/supabase-js": "2.119.2"
+  },
+  "devDependencies": {
+    "typescript": "6.0.3"
+  }
+}

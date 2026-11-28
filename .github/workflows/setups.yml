@@ -1,0 +1,58 @@
+name: Setups
+
+# Creates every project the CLI can make (each platform, backend, Postgres host and auth
+# provider, plus one with every coding agent), then installs, checks and builds it.
+# The list comes from packages/create-entapex-stack/src/setups.ts.
+
+on:
+  pull_request:
+    paths:
+      - "templates/**"
+      - "packages/create-entapex-stack/**"
+      - "packages/stack-config/**"
+      - ".github/workflows/setups.yml"
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: setups-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  list:
+    runs-on: ubuntu-latest
+    outputs:
+      setups: ${{ steps.list.outputs.setups }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter create-entapex-stack build
+      - id: list
+        working-directory: packages/create-entapex-stack
+        run: |
+          names=$(node --input-type=module -e 'import { setups } from "./dist/setups.mjs"; console.log(JSON.stringify(setups().map((s) => s.name)))')
+          echo "setups=$names" >> "$GITHUB_OUTPUT"
+
+  setup:
+    needs: list
+    name: ${{ matrix.setup }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        setup: ${{ fromJSON(needs.list.outputs.setups) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter create-entapex-stack test:e2e ${{ matrix.setup }}

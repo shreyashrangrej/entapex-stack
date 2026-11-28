@@ -1,0 +1,59 @@
+import { appRouter, createContext } from "@{{name}}/api";
+import type { ServerAuth } from "@{{name}}/auth";
+import type { Database } from "@{{name}}/db";
+import { trpcServer } from "@hono/trpc-server";
+import { Hono } from "hono";
+import { cors } from "hono/cors";
+import { logger } from "hono/logger";
+
+/**
+ * The HTTP API:
+ *   /api/auth/*  the auth provider's own routes (Better Auth only)
+ *   /api/trpc/*  the typed API in packages/api
+ *   /health      liveness check
+ */
+export function createApp({
+  db,
+  auth,
+  webUrl,
+  log = true,
+}: {
+  db: Database;
+  auth: ServerAuth;
+  webUrl: string;
+  /** Log each request. `pnpm api` turns this off. */
+  log?: boolean;
+}) {
+  const app = new Hono();
+
+  if (log) app.use(logger());
+  app.use(
+    "/api/*",
+    cors({
+      origin: webUrl,
+      credentials: true,
+      allowHeaders: ["Content-Type", "Authorization"],
+      allowMethods: ["GET", "POST", "OPTIONS"],
+    }),
+  );
+
+  const { handler } = auth;
+  if (handler) app.on(["GET", "POST"], "/api/auth/*", (c) => handler(c.req.raw));
+
+  app.use(
+    "/api/trpc/*",
+    trpcServer({
+      endpoint: "/api/trpc",
+      router: appRouter,
+      createContext: async (_opts, c) =>
+        createContext({
+          db,
+          user: await auth.authenticate(c.req.raw.headers),
+        }) as unknown as Record<string, unknown>,
+    }),
+  );
+
+  app.get("/health", (c) => c.json({ ok: true }));
+
+  return app;
+}

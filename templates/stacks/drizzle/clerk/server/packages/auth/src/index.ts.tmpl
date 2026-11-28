@@ -1,0 +1,42 @@
+import { verifyToken } from "@clerk/backend";
+import type { Database } from "@{{name}}/db";
+import { z } from "zod";
+import { bearerToken, type ServerAuth } from "./types";
+
+export * from "./types";
+
+/** Settings this provider reads from apps/server/.env. */
+export const authEnv = {
+  /** From the Clerk dashboard → API keys. Starts with sk_. */
+  CLERK_SECRET_KEY: z.string().optional(),
+};
+
+export interface AuthOptions {
+  db: Database;
+  env: { CLERK_SECRET_KEY?: string };
+  trustedOrigins: string[];
+}
+
+/**
+ * Clerk signs users in on its own servers. The apps send Clerk's session token as
+ * `Authorization: Bearer <token>`, and this checks it. Users live in Clerk, so tables store
+ * the Clerk user id (`user_...`) in their userId column.
+ */
+export function createAuth({ env }: AuthOptions): ServerAuth {
+  const secretKey = env.CLERK_SECRET_KEY;
+  if (!secretKey) {
+    console.warn("CLERK_SECRET_KEY is missing from apps/server/.env, so nobody can sign in.");
+  }
+  return {
+    authenticate: async (headers) => {
+      const token = bearerToken(headers);
+      if (!token || !secretKey) return null;
+      try {
+        const claims = await verifyToken(token, { secretKey });
+        return { id: claims.sub };
+      } catch {
+        return null;
+      }
+    },
+  };
+}

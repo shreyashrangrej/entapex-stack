@@ -1,0 +1,24 @@
+# Local Supabase settings (`supabase start`). Hosted projects are configured in the dashboard;
+# `supabase config push` copies these settings there.
+project_id = "{{name}}"
+
+[api]
+port = 54321
+schemas = ["public"]
+
+[db]
+port = 54322
+major_version = 17
+
+[studio]
+port = 54323
+
+[auth]
+site_url = "http://localhost:3000"
+additional_redirect_urls = ["http://localhost:3000", "{{name}}://"]
+# Users sign in with WorkOS; Supabase trusts WorkOS access tokens and reads the user id from them.
+# In the WorkOS dashboard, add a JWT template with "role": "authenticated", then set
+# WORKOS_ISSUER_URL in apps/server/.env.
+[auth.third_party.workos]
+enabled = true
+issuer_url = "env(WORKOS_ISSUER_URL)"

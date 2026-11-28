@@ -1,0 +1,14 @@
+import type { Database } from "@{{name}}/db";
+import type { SupabaseClient } from "@supabase/supabase-js";
+
+/** The Supabase client both apps create, typed with the database. */
+export type Client = SupabaseClient<Database>;
+
+/**
+ * Throws Supabase's error so TanStack Query (and the screens) see it, and returns the data.
+ * Queries that select rows always have data when there is no error.
+ */
+export function check<T>(result: { data: T | null; error: { message: string } | null }): T {
+  if (result.error) throw new Error(result.error.message);
+  return result.data as T;
+}

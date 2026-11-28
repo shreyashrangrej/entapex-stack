@@ -1,0 +1,33 @@
+import { expo } from "@better-auth/expo";
+import { createClient, type GenericCtx } from "@convex-dev/better-auth";
+import { convex } from "@convex-dev/better-auth/plugins";
+import { betterAuth } from "better-auth";
+import { components } from "./_generated/api";
+import type { DataModel } from "./_generated/dataModel";
+import { query } from "./_generated/server";
+import authConfig from "./auth.config";
+
+/** The web app's URL (SITE_URL in apps/server/.env, copied into Convex by `pnpm dev`). */
+const siteUrl = process.env.SITE_URL ?? "http://localhost:3000";
+const developing = siteUrl.startsWith("http://localhost");
+
+export const authComponent = createClient<DataModel>(components.betterAuth);
+
+/** Better Auth with email and password sign-in, running inside Convex. */
+export function createAuth(ctx: GenericCtx<DataModel>) {
+  return betterAuth({
+    baseURL: siteUrl,
+    secret: process.env.BETTER_AUTH_SECRET,
+    database: authComponent.adapter(ctx),
+    emailAndPassword: { enabled: true, requireEmailVerification: false },
+    // The Android app signs in from its own scheme; Expo Go uses exp:// while developing.
+    trustedOrigins: [siteUrl, "{{name}}://", ...(developing ? ["exp://", "exp://**"] : [])],
+    plugins: [expo(), convex({ authConfig })],
+  });
+}
+
+/** The signed-in user, or null. */
+export const getCurrentUser = query({
+  args: {},
+  handler: (ctx) => authComponent.safeGetAuthUser(ctx),
+});

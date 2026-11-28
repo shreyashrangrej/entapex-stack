@@ -1,0 +1,23 @@
+# Local Supabase settings (`supabase start`). Hosted projects are configured in the dashboard;
+# `supabase config push` copies these settings there.
+project_id = "{{name}}"
+
+[api]
+port = 54321
+schemas = ["public"]
+
+[db]
+port = 54322
+major_version = 17
+
+[studio]
+port = 54323
+
+[auth]
+site_url = "http://localhost:3000"
+additional_redirect_urls = ["http://localhost:3000", "{{name}}://"]
+# Users sign in with Clerk; Supabase trusts Clerk's tokens and reads the user id from them.
+# Turn on the Supabase integration in the Clerk dashboard, then set CLERK_DOMAIN in apps/server/.env.
+[auth.third_party.clerk]
+enabled = true
+domain = "env(CLERK_DOMAIN)"

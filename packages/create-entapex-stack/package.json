@@ -1,0 +1,36 @@
+{
+  "name": "create-entapex-stack",
+  "version": "0.1.0",
+  "description": "Create an entapex-stack project: a Turborepo for web and Android apps, ready for coding agents.",
+  "license": "MIT",
+  "type": "module",
+  "bin": {
+    "create-entapex-stack": "./dist/index.mjs"
+  },
+  "files": [
+    "dist",
+    "templates"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build": "tsdown",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "prepack": "node scripts/copy-templates.mjs",
+    "test:e2e": "pnpm build && node scripts/e2e.mjs"
+  },
+  "dependencies": {
+    "@clack/prompts": "1.9.0",
+    "picocolors": "1.1.1"
+  },
+  "devDependencies": {
+    "@entapex/stack-config": "workspace:*",
+    "@entapex/tsconfig": "workspace:*",
+    "@types/node": "^22",
+    "tsdown": "0.23.7",
+    "typescript": "7.0.2",
+    "vitest": "5.1.2"
+  }
+}

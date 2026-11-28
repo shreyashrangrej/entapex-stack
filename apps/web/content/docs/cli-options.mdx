@@ -1,0 +1,17 @@
+---
+title: CLI options
+description: Every question the CLI asks, and the flag that answers it.
+---
+
+Every option below has a flag, so agents and CI can create projects without answering questions.
+Add `--yes` to accept the defaults for anything you leave out.
+
+```bash
+pnpm create entapex-stack@latest <name> [flags] --yes
+```
+
+Some questions depend on earlier answers. The CLI and the [stack picker](/#builder) apply the
+same rules, because both read them from one package, `@entapex/stack-config`. This page is
+generated from it too.
+
+<OptionsReference />

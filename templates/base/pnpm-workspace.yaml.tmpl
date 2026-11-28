@@ -1,0 +1,16 @@
+packages:
+  - apps/*
+  - packages/*
+
+engineStrict: true
+
+# pnpm only runs install scripts for packages listed here (true runs it, false skips it).
+# None of the skipped ones need their script to work.
+allowBuilds:
+  esbuild: true
+  supabase: true
+  sharp: false
+  unrs-resolver: false
+  browser-tabs-lock: false
+  core-js: false
+  protobufjs: false

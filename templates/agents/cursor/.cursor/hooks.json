@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "hooks": {
+    "preToolUse": [
+      { "matcher": "Write", "command": "node scripts/agent-hooks.mjs cursor protect" }
+    ],
+    "afterFileEdit": [{ "command": "node scripts/agent-hooks.mjs cursor format" }],
+    "stop": [
+      { "command": "node scripts/agent-hooks.mjs cursor check", "loop_limit": 3, "timeout": 300 }
+    ]
+  }
+}

@@ -1,0 +1,37 @@
+import { api } from "@{{name}}/server/api";
+import type { Id } from "@{{name}}/server/data-model";
+import { useMutation, useQuery } from "convex/react";
+import { useState } from "react";
+
+/** The sample feature's data, live from Convex (apps/server/convex/todos.ts). */
+export function useTodos(enabled: boolean) {
+  const list = useQuery(api.todos.list, enabled ? {} : "skip");
+  const create = useMutation(api.todos.create);
+  const setDone = useMutation(api.todos.setDone);
+  const remove = useMutation(api.todos.remove);
+  const [isAdding, setAdding] = useState(false);
+
+  return {
+    items: list?.map((todo) => ({
+      id: todo._id as string,
+      title: todo.title,
+      done: todo.done,
+      createdAt: new Date(todo._creationTime),
+    })),
+    isLoading: enabled && list === undefined,
+    // Convex pushes changes as they happen, so there is nothing to refetch.
+    isFetching: false,
+    refetch: async () => {},
+    add: async (title: string) => {
+      setAdding(true);
+      try {
+        await create({ title });
+      } finally {
+        setAdding(false);
+      }
+    },
+    isAdding,
+    setDone: (id: string, done: boolean) => void setDone({ id: id as Id<"todos">, done }),
+    remove: (id: string) => void remove({ id: id as Id<"todos"> }),
+  };
+}
