@@ -1,7 +1,9 @@
 {
   "name": "entapex",
-  "owner": { "name": "entapex-stack contributors" },
-  "description": "Plugins for entapex-stack projects: the build workflow, plus web and Android skills.",
+  "owner": {
+    "name": "entapex-stack contributors"
+  },
+  "description": "Plugins for entapex-stack projects: the build workflow, web and Android skills, and autopilot (git, tests, releases).",
   "plugins": [
     {
       "name": "entapex",
@@ -17,6 +19,26 @@
       "name": "entapex-android",
       "source": "./plugins/entapex-android",
       "description": "Emulator and Maestro checks, EAS builds, Play Store releases, over-the-air updates."
+    },
+    {
+      "name": "entapex-git",
+      "source": "./plugins/entapex-git",
+      "description": "Pull requests: open, review, answer comments, fix CI, merge."
+    },
+    {
+      "name": "entapex-test",
+      "source": "./plugins/entapex-test",
+      "description": "Unit and end-to-end tests, coverage, flaky tests."
+    },
+    {
+      "name": "entapex-release",
+      "source": "./plugins/entapex-release",
+      "description": "Versions, changelogs, releases that deploy, monitoring and rollback."
+    },
+    {
+      "name": "entapex-autopilot",
+      "source": "./plugins/entapex-autopilot",
+      "description": "Issue to release within the autonomy level, triage, dependency and security updates."
     }
   ]
 }

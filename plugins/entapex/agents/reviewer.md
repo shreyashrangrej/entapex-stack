@@ -1,5 +1,4 @@
 ---
-
 name: reviewer
 description: Reviews a diff in an entapex-stack project against its spec and AGENTS.md rules, and lists problems by severity with file and line. Read-only. Use for /entapex:review and before pull requests.
 tools: Read, Grep, Glob, Bash

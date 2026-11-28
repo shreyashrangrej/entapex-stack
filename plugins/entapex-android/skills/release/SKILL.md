@@ -1,5 +1,4 @@
 ---
-
 name: release
 description: Send a production Android build to Google Play (internal, closed, open testing or production track) with EAS Submit. Use with /entapex-android:release [track].
 argument-hint: "[internal|alpha|beta|production]"

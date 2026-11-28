@@ -1,5 +1,4 @@
 ---
-
 name: deploy
 description: Deploy the web app (and, with Drizzle, the API server) to Vercel, as a preview or to production. Use with /entapex-web:deploy [preview|production].
 argument-hint: "[preview|production]"

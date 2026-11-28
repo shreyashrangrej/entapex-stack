@@ -1,5 +1,4 @@
 ---
-
 name: check
 description: Check the Android app: bundle it, run it on an emulator or device, and drive it with Maestro flows (screenshots included). Use to verify Android screens after building them, or with /entapex-android:check [flow].
 argument-hint: "[.maestro/flow.yaml]"

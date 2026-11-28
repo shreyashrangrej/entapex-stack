@@ -1,5 +1,4 @@
 ---
-
 name: mobile-ui
 description: Builds and changes screens in the Expo Android app (apps/mobile) of an entapex-stack project, using React Native Reusables and the feature's data hook. Use for plan tasks owned by "mobile-ui".
 tools: Read, Grep, Glob, Write, Edit, Bash

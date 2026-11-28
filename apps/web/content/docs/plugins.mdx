@@ -40,9 +40,20 @@ project.
 | `/entapex-android:release` | Uploads to a Google Play track |
 | `/entapex-android:ota` | Over-the-air updates for JavaScript-only fixes |
 
-The git, test, release and autopilot plugins come with the next phase. You can pick them now;
-they're saved in `entapex.json` and added when they ship. **ponytail**, a community plugin that
-keeps changes small, installs from its own marketplace (`DietrichGebert/ponytail`).
+## Autopilot plugins
+
+| Plugin | Commands |
+| --- | --- |
+| entapex-git | `/entapex-git:pr`, `review`, `fix` (answer review comments), `ci-fix`, `merge` |
+| entapex-test | `/entapex-test:test` (unit tests for your backend), `e2e` (Playwright, Maestro), `coverage`, `flaky` |
+| entapex-release | `/entapex-release:release`, `changelog`, `monitor`, `rollback` |
+| entapex-autopilot | `/entapex-autopilot:run <issue>` (issue to release), `triage`, `deps`, `audit` |
+
+They follow the project's autonomy level, and come with GitHub Actions bots: see
+[Autopilot](/docs/autopilot).
+
+**ponytail**, a community plugin that keeps changes small, installs from its own marketplace
+(`DietrichGebert/ponytail`).
 
 ## How they install
 

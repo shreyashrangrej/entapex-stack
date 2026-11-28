@@ -1,0 +1,28 @@
+name: CI
+
+# Lint, type check, unit tests and build. Branch protection requires this to pass before a
+# pull request can merge (entapex connect github sets that up).
+on:
+  pull_request:
+  push:
+    # agent/* too: agents push their branches as the Claude GitHub App, so the checks show up on
+    # their pull requests.
+    branches: [main, "agent/**"]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm check
+      - run: pnpm build

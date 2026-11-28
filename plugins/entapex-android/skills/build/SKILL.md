@@ -1,5 +1,4 @@
 ---
-
 name: build
 description: Build the Android app with EAS (Expo Application Services): a preview APK to install on phones, or a production App Bundle for Google Play. Use with /entapex-android:build [preview|production].
 argument-hint: "[preview|production]"

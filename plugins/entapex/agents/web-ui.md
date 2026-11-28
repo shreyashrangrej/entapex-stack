@@ -1,5 +1,4 @@
 ---
-
 name: web-ui
 description: Builds and changes pages in the Next.js web app (apps/web) of an entapex-stack project, using shadcn/ui and the feature's data hook. Use for plan tasks owned by "web-ui".
 tools: Read, Grep, Glob, Write, Edit, Bash

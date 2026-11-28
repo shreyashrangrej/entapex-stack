@@ -1,5 +1,4 @@
 ---
-
 name: design
 description: Design rules for pages in an entapex-stack web app (Next.js + shadcn/ui): layout, spacing, type, states, forms and accessibility. Use when building or changing anything someone sees in apps/web.
 ---

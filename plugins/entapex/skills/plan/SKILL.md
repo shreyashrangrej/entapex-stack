@@ -1,5 +1,4 @@
 ---
-
 name: plan
 description: Turn a feature spec into an ordered task list (docs/features/<slug>/plan.md) that uses the project's generators and skills, with an owner and a done check per task. Use after /entapex:spec, or with /entapex:plan <slug>.
 argument-hint: <slug>

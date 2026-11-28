@@ -1,5 +1,4 @@
 ---
-
 name: verify
 description: Check a built feature against every acceptance criterion in its spec, with evidence, and loop back to fix failures. Writes docs/features/<slug>/verify.md. Use after /entapex:build, or with /entapex:verify <slug>.
 argument-hint: <slug>

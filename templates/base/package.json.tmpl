@@ -15,12 +15,15 @@
   },
   "scripts": {
     "preinstall": "node scripts/only-pnpm.mjs",
+    "env:setup": "node scripts/setup-env.mjs",
     "dev": "turbo run dev",
     "build": "turbo run build",
     "typecheck": "turbo run typecheck",
+    "test": "turbo run test",
+    "e2e": "turbo run e2e",
     "lint": "biome check .",
     "format": "biome check --write .",
-    "check": "biome check . && turbo run typecheck"
+    "check": "biome check . && turbo run typecheck test"
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.9",

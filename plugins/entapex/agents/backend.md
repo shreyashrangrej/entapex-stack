@@ -1,5 +1,4 @@
 ---
-
 name: backend
 description: Builds the data side of a feature in an entapex-stack project, for whichever backend it uses: tables, migrations, API procedures or functions, and the apps' data hooks. Use for plan tasks owned by "backend".
 tools: Read, Grep, Glob, Write, Edit, Bash

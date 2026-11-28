@@ -16,14 +16,18 @@
     "dev": "node scripts/dev.mjs",
     "codegen": "convex codegen",
     "deploy": "convex deploy",
-    "typecheck": "tsc --noEmit -p convex",
-    "api": "node scripts/call.mjs"
+    "typecheck": "tsc --noEmit -p convex && tsc --noEmit -p test",
+    "api": "node scripts/call.mjs",
+    "test": "vitest run"
   },
   "dependencies": {
     "convex": "1.51.0"
   },
   "devDependencies": {
     "typescript": "6.0.3",
-    "@types/node": "^22"
+    "@types/node": "^22",
+    "@edge-runtime/vm": "5.0.0",
+    "convex-test": "0.0.75",
+    "vitest": "5.1.2"
   }
 }

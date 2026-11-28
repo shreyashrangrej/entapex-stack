@@ -1,5 +1,4 @@
 ---
-
 name: spec
 description: Turn an idea or a GitHub issue into a feature spec with testable acceptance criteria, saved in docs/features/<slug>/spec.md. Use when someone asks for a new feature, or with /entapex:spec <idea or #issue>.
 argument-hint: <idea, or #123 for a GitHub issue>

@@ -1,0 +1,22 @@
+import { connect, user } from "@{{name}}/db";
+import { appRouter } from "./index";
+
+/**
+ * For tests: a fresh in-memory Postgres with every migration applied, and a way to call the API
+ * as a test user (created in the user table on first use) or signed out (null).
+ */
+export async function testApi() {
+  const { db, migrate } = connect(undefined, { memory: true });
+  await migrate();
+  const users = new Set<string>();
+  return {
+    db,
+    as: async (id: string | null) => {
+      if (id && !users.has(id)) {
+        await db.insert(user).values({ id, name: id, email: `${id}@example.com` });
+        users.add(id);
+      }
+      return appRouter.createCaller({ db, user: id ? { id } : null });
+    },
+  };
+}

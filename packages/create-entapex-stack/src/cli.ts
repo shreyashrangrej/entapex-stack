@@ -5,6 +5,7 @@ import { resolveConfig, type StackConfig, stackSummary } from "@entapex/stack-co
 import pc from "picocolors";
 import pkg from "../package.json" with { type: "json" };
 import { ArgsError, parseCliArgs, usage } from "./args";
+import { connectCommand } from "./connect-command";
 import { pendingPlugins } from "./plugins";
 import { pluginsCommand } from "./plugins-command";
 import { askMissing } from "./prompts";
@@ -33,6 +34,7 @@ export async function main(argv: string[]): Promise<number> {
     (arg, i) => !arg.startsWith("-") && !/^--(cwd|marketplace)$/.test(argv[i - 1] ?? ""),
   );
   if (command === "plugins") return pluginsCommand(argv.filter((arg) => arg !== "plugins"));
+  if (command === "connect") return connectCommand(argv.filter((arg) => arg !== "connect"));
 
   let args: ReturnType<typeof parseCliArgs>;
   try {

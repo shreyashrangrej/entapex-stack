@@ -1,5 +1,4 @@
 ---
-
 name: review
 description: Review the changes for a feature (or the current branch) against its spec and the project's rules, fix clear problems, and report the rest. Use after /entapex:verify, before opening a pull request, or with /entapex:review [slug].
 argument-hint: "[slug]"

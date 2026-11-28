@@ -1,0 +1,11 @@
+{
+  "name": "entapex-git",
+  "displayName": "entapex git",
+  "version": "0.1.0",
+  "description": "Pull requests for entapex-stack projects: open them, review them, answer review comments, fix failing CI and merge when the autonomy level allows.",
+  "author": { "name": "entapex-stack contributors" },
+  "homepage": "https://github.com/ShreyashRangrej/entapex-stack",
+  "repository": "https://github.com/ShreyashRangrej/entapex-stack",
+  "license": "MIT",
+  "keywords": ["entapex-stack", "git", "github", "pull-requests", "ci"]
+}

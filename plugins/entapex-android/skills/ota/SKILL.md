@@ -1,5 +1,4 @@
 ---
-
 name: ota
 description: Ship a JavaScript-only fix to installed Android apps without a store release, with EAS Update. Use with /entapex-android:ota [channel] when a change touches no native code.
 argument-hint: "[channel]"

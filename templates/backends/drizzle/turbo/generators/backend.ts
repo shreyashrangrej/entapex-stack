@@ -139,6 +139,71 @@ export function use${n.pascal}(enabled: boolean) {
 `;
 }
 
+// ---------- tests ----------
+
+/** Values that pass validation, for a generated test: `{ title: "Example", count: 1 }`. */
+function sampleValues(fields: Field[]): string {
+  const values = fields
+    .filter((f) => !f.optional && f.type !== "boolean" && f.type !== "timestamp")
+    .map((f) => `${f.name}: ${f.type === "integer" ? "1" : '"Example"'}`);
+  return `{ ${values.join(", ")} }`;
+}
+
+export function routerTestFile(n: Names, fields: Field[]): string {
+  const t = n.camel;
+  const sample = sampleValues(fields);
+  const emptyText = fields.find((f) => f.type === "text" && !f.optional);
+  const toggle = fields.find((f) => f.type === "boolean");
+  return `import { describe, expect, it } from "vitest";
+import { testApi } from "../testing";
+
+describe("${t}", () => {
+  it("creates, lists, updates and removes a user's ${n.title.toLowerCase()}", async () => {
+    const api = await testApi();
+    const alice = await api.as("alice");
+    const item = await alice.${t}.create(${sample});
+    if (!item) throw new Error("create returned nothing");
+    expect(await alice.${t}.list()).toMatchObject([{ id: item.id }]);
+${
+  toggle
+    ? `
+    await alice.${t}.update({ id: item.id, ${toggle.name}: true });
+    expect(await alice.${t}.list()).toMatchObject([{ id: item.id, ${toggle.name}: true }]);
+`
+    : ""
+}
+    await alice.${t}.remove({ id: item.id });
+    expect(await alice.${t}.list()).toEqual([]);
+  });
+
+  it("keeps each user's ${n.title.toLowerCase()} private", async () => {
+    const api = await testApi();
+    const alice = await api.as("alice");
+    const bob = await api.as("bob");
+    const item = await alice.${t}.create(${sample});
+    if (!item) throw new Error("create returned nothing");
+    expect(await bob.${t}.list()).toEqual([]);
+    await bob.${t}.remove({ id: item.id });
+    expect(await alice.${t}.list()).toMatchObject([{ id: item.id }]);
+  });
+
+  it("refuses signed-out callers${emptyText ? " and bad input" : ""}", async () => {
+    const api = await testApi();
+    const nobody = await api.as(null);
+    await expect(nobody.${t}.list()).rejects.toMatchObject({ code: "UNAUTHORIZED" });${
+      emptyText
+        ? `
+    const alice = await api.as("alice");
+    await expect(alice.${t}.create({ ...${sample}, ${emptyText.name}: "   " })).rejects.toMatchObject({
+      code: "BAD_REQUEST",
+    });`
+        : ""
+    }
+  });
+});
+`;
+}
+
 // ---------- the Drizzle + tRPC backend ----------
 
 export const backend: Backend = {
@@ -159,6 +224,7 @@ export const backend: Backend = {
 
   endpoint({ n, fields, scope, write, edit }) {
     write(`packages/api/src/routers/${n.kebab}.ts`, routerFile(n, fields, scope));
+    write(`packages/api/src/routers/${n.kebab}.test.ts`, routerTestFile(n, fields));
     const file = "packages/api/src/index.ts";
     edit(file, (text) => {
       const withRouter = insertBefore(

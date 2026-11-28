@@ -1,0 +1,23 @@
+name: Database
+
+# Applies the migrations to a fresh local Supabase and runs the row-level security tests in
+# apps/server/supabase/tests (pgTAP). GitHub's runners have Docker, which local Supabase needs.
+on:
+  pull_request:
+    paths: ["apps/server/supabase/**", ".github/workflows/db.yml"]
+  push:
+    branches: [main]
+
+jobs:
+  rls:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter ./apps/server exec supabase start
+      - run: pnpm --filter ./apps/server test:db

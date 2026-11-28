@@ -1,0 +1,30 @@
+name: Deploy Android
+
+# Publishing a GitHub release (/entapex-release:release) builds the Android app with EAS and sends
+# it to Google Play's internal testing track. The "production" environment is the gate: with
+# autonomy "gated" it needs a person's approval. Needs an EXPO_TOKEN secret, eas.json (see the
+# entapex-android plugin's build skill) and, for uploads, Google Play credentials in EAS.
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+
+jobs:
+  production:
+    runs-on: ubuntu-latest
+    environment: production
+    env:
+      EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+    defaults:
+      run:
+        working-directory: apps/mobile
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm dlx eas-cli@latest build --platform android --profile production --non-interactive --auto-submit

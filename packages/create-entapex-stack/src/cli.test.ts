@@ -76,6 +76,7 @@ describe("layersFor", () => {
       "stacks/drizzle/better-auth/server",
       "stacks/drizzle/better-auth/web",
       "plugin-web",
+      "plugin-release/web",
       "agents/_hooks",
       "agents/claude-code",
     ]);
@@ -312,6 +313,31 @@ describe("scaffold", () => {
     );
     expect(has(".agents/entapex/agents/backend.md")).toBe(true);
     expect(await read("AGENTS.md")).toContain("`entapex-spec`");
+  });
+});
+
+describe("autopilot", () => {
+  it("adds the agent bots, deploy workflows and CI to autopilot projects", async () => {
+    const { has, read } = await generate({ name: "auto" });
+    expect(has(".github/workflows/ci.yml")).toBe(true);
+    expect(has(".github/workflows/e2e.yml")).toBe(true);
+    expect(has(".github/workflows/deploy-web.yml")).toBe(true);
+    expect(has(".github/workflows/deploy-android.yml")).toBe(true);
+    const agent = await read(".github/workflows/agent.yml");
+    expect(agent).toContain("/entapex-autopilot:run ${{ github.event.issue.number }}");
+    expect(agent).toContain("entapex-git@entapex");
+    expect(agent).toContain("https://github.com/ShreyashRangrej/entapex-stack.git");
+    expect(await read(".github/workflows/nightly.yml")).toContain("/entapex-autopilot:deps");
+    expect(await read("AGENTS.md")).toContain("`/entapex-autopilot:run`");
+  });
+
+  it("leaves the bots out without autopilot, but keeps CI and tests", async () => {
+    const { has, read } = await generate({ name: "manual", plugins: "web", platforms: "web" });
+    expect(has(".github/workflows/agent.yml")).toBe(false);
+    expect(has(".github/workflows/deploy-web.yml")).toBe(false);
+    expect(has(".github/workflows/ci.yml")).toBe(true);
+    expect(JSON.parse(await read("package.json")).scripts.check).toContain("test");
+    expect(has("packages/api/src/routers/todos.test.ts")).toBe(true);
   });
 });
 

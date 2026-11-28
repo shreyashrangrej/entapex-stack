@@ -1,5 +1,4 @@
 ---
-
 name: check
 description: Open web pages in a real browser (Playwright), sign in when needed, and report console errors, failed requests and screenshots. Use to verify web pages after building them, or with /entapex-web:check [paths].
 argument-hint: "[/path ...]"

@@ -105,6 +105,58 @@ export const remove = mutation({
 `;
 }
 
+function testFile({ n, fields }: Context): string {
+  const t = n.camel;
+  const values = fields
+    .filter((f) => !f.optional && f.type !== "boolean" && f.type !== "timestamp")
+    .map((f) => `${f.name}: ${f.type === "integer" ? "1" : '"Example"'}`)
+    .join(", ");
+  const sample = `{ ${values} }`;
+  const toggle = fields.find((f) => f.type === "boolean");
+  return `import { describe, expect, it, vi } from "vitest";
+import { api } from "../convex/_generated/api";
+import { testConvex } from "./setup";
+
+// The signed-in user is the token's subject (the auth provider itself is tested by its makers).
+vi.mock("../convex/lib/auth", () => ({
+  requireUserId: async (ctx: {
+    auth: { getUserIdentity: () => Promise<{ subject: string } | null> };
+  }) => {
+    const identity = await ctx.auth.getUserIdentity();
+    if (!identity) throw new Error("Sign in first.");
+    return identity.subject;
+  },
+}));
+
+describe("${t}", () => {
+  it("creates, lists, updates and removes a user's ${n.title.toLowerCase()}", async () => {
+    const alice = testConvex().as("alice");
+    const id = await alice.mutation(api.${t}.create, ${sample});
+    expect(await alice.query(api.${t}.list, {})).toMatchObject([{ _id: id }]);
+${
+  toggle
+    ? `    await alice.mutation(api.${t}.update, { id, ${toggle.name}: true });
+    expect(await alice.query(api.${t}.list, {})).toMatchObject([{ _id: id, ${toggle.name}: true }]);
+`
+    : ""
+}    await alice.mutation(api.${t}.remove, { id });
+    expect(await alice.query(api.${t}.list, {})).toEqual([]);
+  });
+
+  it("keeps each user's ${n.title.toLowerCase()} private", async () => {
+    const { as } = testConvex();
+    const id = await as("alice").mutation(api.${t}.create, ${sample});
+    expect(await as("bob").query(api.${t}.list, {})).toEqual([]);
+    await expect(as("bob").mutation(api.${t}.remove, { id })).rejects.toThrow("Not found.");
+  });
+
+  it("refuses signed-out callers", async () => {
+    await expect(testConvex().as(null).query(api.${t}.list, {})).rejects.toThrow("Sign in first.");
+  });
+});
+`;
+}
+
 export const backend: Backend = {
   describe: {
     table: "Convex table owned by a user, in convex/schema.ts",
@@ -119,6 +171,7 @@ export const backend: Backend = {
   endpoint(ctx) {
     const { n } = ctx;
     ctx.write(`apps/server/convex/${n.camel}.ts`, functionsFile(ctx));
+    ctx.write(`apps/server/test/${n.camel}.test.ts`, testFile(ctx));
     // `convex dev` regenerates this file from convex/. Add the module now so the apps type
     // check before it runs, exactly as codegen would.
     ctx.edit("apps/server/convex/_generated/api.d.ts", (text) => {

@@ -1,5 +1,4 @@
 ---
-
 name: build
 description: Build a planned feature task by task (docs/features/<slug>/plan.md), handing each task to the right subagent and keeping pnpm check green. Use after /entapex:plan, or with /entapex:build <slug>.
 argument-hint: <slug>

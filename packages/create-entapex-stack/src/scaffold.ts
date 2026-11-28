@@ -51,6 +51,7 @@ export function findTemplatesDir(): string {
  *   auth-ui/<auth>/<p>         lib/session, lib/auth-provider and sign-in routes for the provider
  *   stacks/<backend>/<auth>/…  what joins that backend to that provider, server and apps
  *   plugin-web                 Playwright, for the entapex-web plugin's page checks
+ *   plugin-release/<p>         deploy workflows that run when a GitHub release is published
  *   agents/<agent>             settings and hooks for coding agents
  */
 export function layersFor(config: StackConfig): string[] {
@@ -71,6 +72,9 @@ export function layersFor(config: StackConfig): string[] {
   layers.push(...platforms.map((p) => `stacks/${backend}/${auth}/${p}`));
   // entapex-web's page checks run Playwright from the project.
   if (config.plugins.includes("web")) layers.push("plugin-web");
+  // entapex-release: GitHub releases deploy each app (behind the "production" environment gate).
+  if (config.plugins.includes("release"))
+    layers.push(...platforms.map((p) => `plugin-release/${p}`));
   // One hook script (scripts/agent-hooks.mjs) shared by every agent that supports hooks.
   if (config.agents.some((a) => HOOK_AGENTS.includes(a))) layers.push("agents/_hooks");
   for (const agent of config.agents) layers.push(`agents/${agent}`);

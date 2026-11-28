@@ -19,10 +19,14 @@ const PLUGIN_DIRS: Partial<Record<Plugin | "core", string>> = {
   core: "entapex",
   web: "entapex-web",
   android: "entapex-android",
+  git: "entapex-git",
+  test: "entapex-test",
+  release: "entapex-release",
+  autopilot: "entapex-autopilot",
 };
 
-/** Plugins you can pick that arrive with the autopilot phase. */
-const COMING_LATER: readonly Plugin[] = ["git", "test", "release", "autopilot"];
+/** Plugins you can pick that aren't built yet (none right now). */
+const COMING_LATER: readonly Plugin[] = [];
 
 /** Where projects install entapex plugins from, unless --marketplace says otherwise. */
 export const DEFAULT_MARKETPLACE = "ShreyashRangrej/entapex-stack";
@@ -143,7 +147,7 @@ export function vendoredPluginFiles(config: StackConfig, pluginsDir: string): Ma
           if (file === "SKILL.md") text = text.replace(/^name: .*$/m, `name: ${name}`);
           text = text
             .replaceAll("${CLAUDE_SKILL_DIR}", `${dir}/${name}`)
-            .replace(/\/(entapex(?:-web|-android)?):([\w-]+)/g, "$1-$2")
+            .replace(/\/(entapex(?:-[a-z]+)?):([\w-]+)/g, "$1-$2")
             .replaceAll("this plugin's `agents/` folder", `\`${VENDORED_AGENTS}/\``)
             .replace(/`agents\/([\w-]+\.md)`/g, `\`${VENDORED_AGENTS}/$1\``);
           files.set(`${dir}/${name}/${file}`, text);
@@ -163,6 +167,6 @@ export function isVendoredPath(path: string, config: StackConfig): boolean {
   if (path.startsWith(`${VENDORED_AGENTS}/`)) return true;
   return vendorDirs(config).some((dir) => {
     const rest = relative(dir, path);
-    return !rest.startsWith("..") && /^entapex(-web|-android)?-[\w-]+[\\/]/.test(rest);
+    return !rest.startsWith("..") && /^entapex(-[a-z]+)?-[\w-]+[\\/]/.test(rest);
   });
 }

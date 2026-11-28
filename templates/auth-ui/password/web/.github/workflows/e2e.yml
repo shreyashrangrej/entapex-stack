@@ -1,0 +1,33 @@
+name: E2E
+
+# Browser tests for the web app (apps/web/e2e), against the whole project running locally:
+# `pnpm dev` starts the web app and the backend.
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+concurrency:
+  group: e2e-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  web:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      # .env files aren't committed: create them from .env.example, with fresh secrets.
+      - run: pnpm env:setup
+      - run: pnpm --filter ./apps/web exec playwright install --with-deps chromium
+      - run: pnpm e2e
+      - if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-results
+          path: apps/web/test-results

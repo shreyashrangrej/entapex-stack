@@ -98,6 +98,9 @@ export function usage(): string {
     "",
     "Change plugins in an existing project (run inside it):",
     "  pnpm dlx create-entapex-stack@latest plugins [list | add <names> | remove <names>]",
+    "",
+    "Set up GitHub for CI and autopilot (run inside the project):",
+    "  pnpm dlx create-entapex-stack@latest connect github [--public] [--dry-run]",
   );
   return lines.join("\n");
 }

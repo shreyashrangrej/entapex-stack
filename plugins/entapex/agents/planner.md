@@ -1,5 +1,4 @@
 ---
-
 name: planner
 description: Reads an entapex-stack project and a feature request, then writes or improves the feature's spec and plan in docs/features/<slug>/. Use for scoping work before any code is written.
 tools: Read, Grep, Glob, Write, Edit, Bash

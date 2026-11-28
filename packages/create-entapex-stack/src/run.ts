@@ -5,19 +5,28 @@ export interface RunResult {
   output: string;
 }
 
-/** Runs a command and captures its output, so it can be shown only if something fails. */
-export function run(command: string, args: string[], cwd: string): Promise<RunResult> {
+/**
+ * Runs a command and captures its output, so it can be shown only if something fails.
+ * `input` is written to the command's stdin (secrets, JSON bodies).
+ */
+export function run(
+  command: string,
+  args: string[],
+  cwd: string,
+  input?: string,
+): Promise<RunResult> {
   return new Promise((resolve) => {
     const child = spawn(command, args, {
       cwd,
       env: process.env,
-      stdio: ["ignore", "pipe", "pipe"],
+      stdio: [input === undefined ? "ignore" : "pipe", "pipe", "pipe"],
     });
+    if (input !== undefined) child.stdin?.end(input);
     let output = "";
-    child.stdout.on("data", (chunk) => {
+    child.stdout?.on("data", (chunk) => {
       output += chunk;
     });
-    child.stderr.on("data", (chunk) => {
+    child.stderr?.on("data", (chunk) => {
       output += chunk;
     });
     child.on("error", (error) => resolve({ ok: false, output: `${output}\n${error.message}` }));

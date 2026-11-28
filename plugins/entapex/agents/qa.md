@@ -1,5 +1,4 @@
 ---
-
 name: qa
 description: Verifies a feature in an entapex-stack project against its acceptance criteria, running checks and collecting evidence. Use for plan tasks owned by "qa" and for /entapex:verify.
 tools: Read, Grep, Glob, Write, Edit, Bash

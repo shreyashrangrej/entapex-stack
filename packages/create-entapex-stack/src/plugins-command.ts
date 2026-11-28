@@ -120,7 +120,7 @@ export async function pluginsCommand(argv: string[]): Promise<number> {
     const full = join(dir, skillsDir);
     if (!existsSync(full)) continue;
     for (const entry of readdirSync(full))
-      if (/^entapex(-web|-android)?-/.test(entry)) rmSync(join(full, entry), { recursive: true });
+      if (/^entapex(-[a-z]+)?-/.test(entry)) rmSync(join(full, entry), { recursive: true });
   }
   rmSync(join(dir, ".agents/entapex"), { recursive: true, force: true });
   for (const [path, content] of vendoredPluginFiles(after, findPluginsDir())) {
