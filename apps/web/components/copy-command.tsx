@@ -3,8 +3,16 @@
 import { Check, Copy } from "lucide-react";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 
-export function CopyCommand({ command }: { command: string }) {
+export function CopyCommand({
+  command,
+  variant = "default",
+}: {
+  command: string;
+  /** "inverted" sits on a dark block in light mode (and a light one in dark mode). */
+  variant?: "default" | "inverted";
+}) {
   const [copied, setCopied] = useState(false);
 
   async function copy() {
@@ -18,15 +26,24 @@ export function CopyCommand({ command }: { command: string }) {
   }
 
   return (
-    <div className="flex w-full max-w-xl items-center gap-2 rounded-lg border bg-zinc-950 py-1.5 pr-1.5 pl-4 font-mono text-sm text-zinc-100">
-      <span className="select-none text-zinc-500">$</span>
+    <div
+      className={cn(
+        "flex w-full max-w-xl items-center gap-3 rounded-lg border py-1.5 pr-1.5 pl-4 font-mono text-sm",
+        variant === "inverted"
+          ? "border-background/15 bg-background/5 text-background"
+          : "bg-muted/60 text-foreground",
+      )}
+    >
+      <span className="select-none text-muted-foreground">$</span>
       <code className="min-w-0 flex-1 truncate">{command}</code>
       <Button
         size="icon-sm"
         variant="ghost"
         onClick={copy}
         aria-label={copied ? "Copied" : "Copy command"}
-        className="text-zinc-300 hover:bg-zinc-800 hover:text-white"
+        className={cn(
+          variant === "inverted" && "text-background hover:bg-background/10 hover:text-background",
+        )}
       >
         {copied ? <Check /> : <Copy />}
       </Button>

@@ -63,12 +63,12 @@ html > body[data-scroll-locked] {
 }
 
 :root {
-  /* entapex orange, used for selected choices and highlights */
-  --brand: oklch(0.64 0.19 42);
+  /* entapex violet: the one accent colour (selected choices, highlights) */
+  --brand: oklch(0.55 0.24 285);
   --brand-foreground: oklch(0.99 0 0);
-  --brand-soft: oklch(0.96 0.03 55);
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
+  --brand-soft: oklch(0.96 0.03 290);
+  --background: oklch(0.995 0.002 280);
+  --foreground: oklch(0.17 0.02 280);
   --card: oklch(1 0 0);
   --card-foreground: oklch(0.145 0 0);
   --popover: oklch(1 0 0);
@@ -77,13 +77,13 @@ html > body[data-scroll-locked] {
   --primary-foreground: oklch(0.985 0 0);
   --secondary: oklch(0.97 0 0);
   --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
+  --muted: oklch(0.97 0.005 280);
+  --muted-foreground: oklch(0.52 0.02 280);
   --accent: oklch(0.97 0 0);
   --accent-foreground: oklch(0.205 0 0);
   --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
+  --border: oklch(0.92 0.008 280);
+  --input: oklch(0.92 0.008 280);
   --ring: oklch(0.708 0 0);
   --chart-1: oklch(0.87 0 0);
   --chart-2: oklch(0.556 0 0);
@@ -102,12 +102,12 @@ html > body[data-scroll-locked] {
 }
 
 .dark {
-  --brand: oklch(0.72 0.17 48);
-  --brand-foreground: oklch(0.18 0.03 45);
-  --brand-soft: oklch(0.26 0.05 50);
-  --background: oklch(0.145 0 0);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.205 0 0);
+  --brand: oklch(0.72 0.17 290);
+  --brand-foreground: oklch(0.17 0.04 285);
+  --brand-soft: oklch(0.28 0.08 288);
+  --background: oklch(0.14 0.015 280);
+  --foreground: oklch(0.97 0.005 280);
+  --card: oklch(0.18 0.018 280);
   --card-foreground: oklch(0.985 0 0);
   --popover: oklch(0.205 0 0);
   --popover-foreground: oklch(0.985 0 0);
@@ -115,8 +115,8 @@ html > body[data-scroll-locked] {
   --primary-foreground: oklch(0.205 0 0);
   --secondary: oklch(0.269 0 0);
   --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.269 0 0);
-  --muted-foreground: oklch(0.708 0 0);
+  --muted: oklch(0.23 0.02 280);
+  --muted-foreground: oklch(0.72 0.02 280);
   --accent: oklch(0.269 0 0);
   --accent-foreground: oklch(0.985 0 0);
   --destructive: oklch(0.704 0.191 22.216);
@@ -147,5 +147,15 @@ html > body[data-scroll-locked] {
   }
   html {
     @apply font-sans;
+  }
+}
+
+/* The picker's command: a line that just changed lights up, then fades. */
+@keyframes builder-flash {
+  from {
+    background-color: oklch(0.55 0.24 285 / 0.35);
+  }
+  to {
+    background-color: transparent;
   }
 }

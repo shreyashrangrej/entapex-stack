@@ -12,23 +12,20 @@ import {
   toProjectName,
   toSearchParams,
 } from "@entapex/stack-config";
-import { Copy, Link2, RotateCcw } from "lucide-react";
+import { Copy } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Switch } from "@/components/ui/switch";
-import { QuestionCard } from "./question-card";
-import { StackSummary } from "./stack-summary";
+import { CommandPanel } from "./command-panel";
+import { OptionRow, Row } from "./option-row";
 
-async function copyText(text: string, message: string) {
+async function copyText(text: string, message: string): Promise<boolean> {
   try {
     await navigator.clipboard.writeText(text);
     toast.success(message);
+    return true;
   } catch {
     toast.error("Copy was blocked. Select the text and copy it yourself.");
+    return false;
   }
 }
 
@@ -76,89 +73,73 @@ export function StackBuilder() {
 
   const command = toCommand(config, { minimal: short });
   const nameChanged = nameDraft.trim() !== "" && nameDraft !== config.name;
+  const nameQuestion = QUESTIONS.find((q) => q.field === "name");
 
   return (
-    <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,26rem)] lg:items-start">
-      <div className="grid gap-4">
-        {QUESTIONS.map((question) => {
-          if (question.field === "name") {
-            return (
-              <Card key="name">
-                <CardHeader>
-                  <CardTitle className="text-base">
-                    <Label htmlFor="project-name">{question.title}</Label>
-                  </CardTitle>
-                  <CardDescription>{question.hint}</CardDescription>
-                </CardHeader>
-                <CardContent className="grid gap-2">
-                  <Input
-                    id="project-name"
-                    value={nameDraft}
-                    onChange={(e) => rename(e.target.value)}
-                    spellCheck={false}
-                    autoComplete="off"
-                    maxLength={60}
-                    className="font-mono"
-                  />
-                  {nameChanged && (
-                    <p className="text-xs text-muted-foreground">
-                      Will be created as <code className="font-mono">{config.name}</code>
-                    </p>
-                  )}
-                </CardContent>
-              </Card>
-            );
+    // overflow-clip (not hidden) keeps the rounded corners without breaking the sticky panel.
+    <div className="grid grid-cols-[minmax(0,1fr)] overflow-clip rounded-xl border lg:grid-cols-[minmax(0,1fr)_25rem]">
+      <div className="divide-y">
+        <Row
+          label={nameQuestion?.title ?? "Project name"}
+          htmlFor="project-name"
+          note={
+            nameChanged ? (
+              <>
+                Will be created as <code className="font-mono text-foreground">{config.name}</code>
+              </>
+            ) : (
+              nameQuestion?.hint
+            )
           }
-          if (!isQuestionVisible(question.field, config)) return null;
+        >
+          <div className="flex h-8 max-w-xs items-center rounded-md border bg-background font-mono text-[13px] focus-within:border-ring focus-within:ring-3 focus-within:ring-ring/50">
+            <span className="pl-2.5 text-muted-foreground select-none">~/</span>
+            <input
+              id="project-name"
+              value={nameDraft}
+              onChange={(e) => rename(e.target.value)}
+              spellCheck={false}
+              autoComplete="off"
+              maxLength={60}
+              className="h-full min-w-0 flex-1 bg-transparent pr-2.5 outline-none"
+            />
+          </div>
+        </Row>
+        {QUESTIONS.map((question) => {
+          if (question.field === "name" || !isQuestionVisible(question.field, config)) return null;
           return (
-            <QuestionCard key={question.field} question={question} config={config} onPick={pick} />
+            <OptionRow key={question.field} question={question} config={config} onPick={pick} />
           );
         })}
+        {/* On phones the full command sits below every option, so keep a copy bar in reach. */}
+        <div className="sticky bottom-3 z-10 mx-3 mb-3 flex items-center gap-2 rounded-lg border !border-zinc-800 bg-zinc-950 py-1.5 pr-1.5 pl-3 font-mono text-xs text-zinc-300 shadow-lg lg:hidden">
+          <span className="select-none text-zinc-600">$</span>
+          <code className="min-w-0 flex-1 truncate">{command}</code>
+          <button
+            type="button"
+            onClick={() => copyText(command, "Command copied")}
+            className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-md bg-zinc-100 px-3 font-sans text-xs font-medium text-zinc-950"
+          >
+            <Copy className="size-3.5" /> Copy
+          </button>
+        </div>
       </div>
 
-      <div className="grid gap-4 lg:sticky lg:top-20">
-        <Card>
-          <CardHeader>
-            <CardTitle className="text-base">Your command</CardTitle>
-            <CardDescription>
-              Run it where you keep your projects. Needs Node 22+ and pnpm 12+.
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="grid gap-3">
-            <pre className="overflow-x-auto rounded-lg bg-zinc-950 p-4 font-mono text-[13px] leading-relaxed whitespace-pre-wrap break-all text-zinc-100">
-              <span className="select-none text-zinc-500">$ </span>
-              {command}
-            </pre>
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <Label className="cursor-pointer gap-2 text-sm font-normal">
-                <Switch checked={short} onCheckedChange={(checked) => setShort(checked)} />
-                Only changed options
-              </Label>
-              <div className="flex gap-2">
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={() => copyText(window.location.href, "Link to this setup copied")}
-                >
-                  <Link2 /> Share
-                </Button>
-                <Button size="sm" onClick={() => copyText(command, "Command copied")}>
-                  <Copy /> Copy
-                </Button>
-              </div>
-            </div>
-            <div className="flex items-center justify-between gap-3 border-t pt-3">
-              <p className="text-xs text-muted-foreground">
-                The CLI runs from source today and goes on npm at launch.
-              </p>
-              <Button variant="ghost" size="sm" onClick={reset}>
-                <RotateCcw /> Reset
-              </Button>
-            </div>
-          </CardContent>
-        </Card>
-        <StackSummary config={config} />
-      </div>
+      <aside
+        aria-label="Your command"
+        className="border-t border-zinc-800 bg-zinc-950 lg:border-t-0 lg:border-l"
+      >
+        <div className="lg:sticky lg:top-16">
+          <CommandPanel
+            config={config}
+            short={short}
+            onShortChange={setShort}
+            onCopy={() => copyText(command, "Command copied")}
+            onShare={() => copyText(window.location.href, "Link to this setup copied")}
+            onReset={reset}
+          />
+        </div>
+      </aside>
     </div>
   );
 }
