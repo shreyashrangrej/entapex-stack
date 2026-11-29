@@ -28,7 +28,9 @@
   "files": [
     "dist",
     "templates",
-    "plugins"
+    "plugins",
+    "README.md",
+    "LICENSE"
   ],
   "engines": {
     "node": ">=22"
@@ -38,7 +40,8 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "prepack": "node scripts/copy-templates.mjs",
-    "test:e2e": "pnpm build && node scripts/e2e.mjs"
+    "test:e2e": "pnpm build && node scripts/e2e.mjs",
+    "prepublishOnly": "pnpm build"
   },
   "dependencies": {
     "@clack/prompts": "1.9.0",

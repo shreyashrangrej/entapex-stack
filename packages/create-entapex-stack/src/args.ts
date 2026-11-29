@@ -97,10 +97,16 @@ export function usage(): string {
     "  pnpm create entapex-stack@latest notes --platforms android --backend convex --yes",
     "",
     "Change plugins in an existing project (run inside it):",
-    "  pnpm dlx create-entapex-stack@latest plugins [list | add <names> | remove <names>]",
+    "  pnpm create entapex-stack@latest plugins [list | add <names> | remove <names>]",
     "",
     "Set up GitHub for CI and autopilot (run inside the project):",
-    "  pnpm dlx create-entapex-stack@latest connect github [--public] [--dry-run]",
+    "  pnpm create entapex-stack@latest connect github [--public] [--dry-run]",
+    "",
+    "Check that the project and this computer are ready (run inside the project):",
+    "  pnpm create entapex-stack@latest doctor",
+    "",
+    "Bring the project up to date with the latest templates (run inside the project):",
+    "  pnpm create entapex-stack@latest upgrade [--dry-run]",
   );
   return lines.join("\n");
 }

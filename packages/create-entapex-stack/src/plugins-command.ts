@@ -158,6 +158,11 @@ export async function pluginsCommand(argv: string[]): Promise<number> {
     }
   }
 
+  // Same style as the rest of the project, so `pnpm check` passes.
+  const biome = join(dir, "node_modules/.bin/biome");
+  if (existsSync(biome))
+    await run(biome, ["check", "--write", "entapex.json", ".claude", ".agents"], dir);
+
   const list = after.plugins.length ? after.plugins.join(", ") : "none";
   console.log(`${pc.green("✔")} Plugins: entapex, ${list}`);
   const later = pendingPlugins(after);

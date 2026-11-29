@@ -120,7 +120,7 @@ same workflows as skills.
 | `entapex-release`   | `release` · `changelog` · `monitor` · `rollback`                     |
 | `entapex-autopilot` | `run` · `triage` · `deps` · `audit`, plus GitHub Actions bots        |
 
-Add or remove them later, for example `pnpm dlx create-entapex-stack@latest plugins add android`.
+Add or remove them later, for example `pnpm create entapex-stack@latest plugins add android`.
 
 ### Autopilot
 
@@ -136,30 +136,23 @@ gets fixed automatically.
 
 At every level, agents stop and ask before dropping data, changing secrets or billing, or the first
 Play Store upload. Merges and deploys are held by GitHub, not by a prompt. Set it up with
-`pnpm dlx create-entapex-stack@latest connect github`.
+`pnpm create entapex-stack@latest connect github`.
 
 ## Quick start
 
 Requires **Node 22+** and **pnpm 12+**. entapex-stack is pnpm only: projects refuse `npm`, `yarn`
 and `bun`, so every developer and every agent uses the same lockfile.
 
-Until the CLI is on npm, run it from a clone:
-
 ```bash
-git clone https://github.com/shreyashrangrej/entapex-stack
-pnpm --dir entapex-stack install
-
-# from the folder you want the project in
-pnpm --dir path/to/entapex-stack create-local my-app
-```
-
-Then:
-
-```bash
+pnpm create entapex-stack@latest my-app
 cd my-app
 pnpm dev     # every app: web on :3000, Expo QR code for Android
 pnpm check   # lint, type check, unit tests
 ```
+
+Later, inside the project: `pnpm create entapex-stack@latest doctor` checks what's missing, and
+`pnpm create entapex-stack@latest upgrade` brings it up to date with the latest templates, leaving
+files you changed alone.
 
 See the [quick start](https://stack.entapex.com/docs/quick-start) and [every CLI option](https://stack.entapex.com/docs/cli-options).
 
@@ -191,8 +184,8 @@ Read the [contributing guide](CONTRIBUTING.md) and the [code of conduct](CODE_OF
 - [x] **Every option**: Supabase, Convex, Clerk, WorkOS, native auth, every agent
 - [x] **Build plugins**: spec, plan, build, verify; the marketplace
 - [x] **Autopilot**: git, test, release and autopilot plugins; GitHub bots
-- [ ] **Evals**: nightly agent runs and a public scorecard
-- [ ] **Launch**: npm publish, website deploy, `upgrade` and `doctor`
+- [x] **Evals**: nightly agent runs and a public scorecard
+- [x] **Launch**: npm publish, website deploy, `upgrade` and `doctor`
 - [ ] **Next**: iOS, Desktop, Cloudflare Workers, Docker
 
 Details in the [roadmap](https://stack.entapex.com/docs/roadmap).

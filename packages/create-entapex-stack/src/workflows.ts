@@ -70,7 +70,7 @@ ${pluginInputs(config, "          ")}
 #   - Mention @claude in an issue or pull request comment to ask for something.
 #   - When CI fails on an agent's branch (agent/*), an agent fixes it.
 # Needs the Claude GitHub App (https://github.com/apps/claude) and an ANTHROPIC_API_KEY or
-# CLAUDE_CODE_OAUTH_TOKEN secret. Run \`pnpm dlx create-entapex-stack@latest connect github\`.
+# CLAUDE_CODE_OAUTH_TOKEN secret. Run \`pnpm create entapex-stack@latest connect github\`.
 
 on:
   issues:

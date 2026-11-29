@@ -6,11 +6,14 @@ import pc from "picocolors";
 import pkg from "../package.json" with { type: "json" };
 import { ArgsError, parseCliArgs, usage } from "./args";
 import { connectCommand } from "./connect-command";
+import { doctorCommand } from "./doctor-command";
+import { fingerprints, writeLock } from "./lock";
 import { pendingPlugins } from "./plugins";
 import { pluginsCommand } from "./plugins-command";
 import { askMissing } from "./prompts";
 import { pnpmVersion, run, tail } from "./run";
 import { scaffold } from "./scaffold";
+import { upgradeCommand } from "./upgrade-command";
 
 const FALLBACK_PNPM = "12.21.0";
 
@@ -35,6 +38,8 @@ export async function main(argv: string[]): Promise<number> {
   );
   if (command === "plugins") return pluginsCommand(argv.filter((arg) => arg !== "plugins"));
   if (command === "connect") return connectCommand(argv.filter((arg) => arg !== "connect"));
+  if (command === "upgrade") return upgradeCommand(argv.filter((arg) => arg !== "upgrade"));
+  if (command === "doctor") return doctorCommand(argv.filter((arg) => arg !== "doctor"));
 
   let args: ReturnType<typeof parseCliArgs>;
   try {
@@ -153,6 +158,9 @@ export async function main(argv: string[]): Promise<number> {
     const format = await run("pnpm", ["exec", "biome", "check", "--write", "."], target);
     if (!format.ok) p.log.warn("Biome reported issues. Run pnpm check to see them.");
   }
+
+  // Fingerprint what was written (after formatting), so `upgrade` can tell your edits from ours.
+  writeLock(target, { version: pkg.version, files: fingerprints(target, files) });
 
   if (args.git) {
     const init = await run("git", ["init", "-b", "main"], target);

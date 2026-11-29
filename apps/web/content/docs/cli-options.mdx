@@ -15,3 +15,17 @@ same rules, because both read them from one package, `@entapex/stack-config`. Th
 generated from it too.
 
 <OptionsReference />
+
+## Commands for an existing project
+
+Run these inside a project made with entapex-stack:
+
+| Command | What it does |
+| --- | --- |
+| `pnpm create entapex-stack@latest doctor` | Checks Node, pnpm, git, dependencies, `.env` settings and the tools your stack needs |
+| `pnpm create entapex-stack@latest upgrade [--dry-run]` | Brings the project up to date with the latest templates, leaving files you changed alone |
+| `pnpm create entapex-stack@latest plugins [list \| add \| remove]` | Changes which plugins the project uses |
+| `pnpm create entapex-stack@latest connect github [--public]` | Creates the GitHub repo and sets up CI and autopilot |
+
+See [Keep a project healthy](/docs/quick-start#keep-a-project-healthy) for how `upgrade` decides
+what to change.

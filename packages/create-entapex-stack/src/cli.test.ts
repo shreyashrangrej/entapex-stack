@@ -1,12 +1,15 @@
 import { existsSync } from "node:fs";
-import { mkdtemp, readFile, rm } from "node:fs/promises";
+import { cp, mkdtemp, readFile, rm, unlink, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { authOptionsFor, normalizeConfig, type StackInput } from "@entapex/stack-config";
 import { afterAll, describe, expect, it } from "vitest";
 import { ArgsError, parseCliArgs, usage } from "./args";
+import { projectFindings, readEnv } from "./doctor-command";
+import { fingerprints, readLock, tracked, writeLock } from "./lock";
 import { pluginsCommand } from "./plugins-command";
 import { layersFor, mergeJson, scaffold } from "./scaffold";
+import { applyUpgrade, planUpgrade, upgradeCommand } from "./upgrade-command";
 
 const dirs: string[] = [];
 afterAll(async () => {
@@ -377,5 +380,92 @@ describe("plugins command", () => {
     const { target } = await generate({ name: "refuse" });
     expect(await pluginsCommand(["add", "nope", "--cwd", target])).toBe(1);
     expect(await pluginsCommand(["list", "--cwd", tmpdir()])).toBe(1);
+  });
+});
+
+describe("upgrade", () => {
+  /** A project as `create` leaves it: the files plus entapex.lock.json. */
+  async function created() {
+    const project = await generate({ name: "up", platforms: "web" });
+    writeLock(project.target, {
+      version: "0.0.0-test",
+      files: fingerprints(project.target, project.files),
+    });
+    return project;
+  }
+
+  it("records every generated file except local secrets", async () => {
+    const { target, files } = await created();
+    const lock = readLock(target);
+    expect(lock?.files["README.md"]).toMatch(/^[0-9a-f]{64}$/);
+    expect(lock?.files["apps/server/.env"]).toBeUndefined();
+    expect(lock?.files["apps/server/.env.example"]).toBeDefined();
+    expect(Object.keys(lock?.files ?? {}).length).toBe(files.filter(tracked).length);
+  });
+
+  it("updates untouched files, keeps edited ones, adds new ones and respects deletions", async () => {
+    const project = await created();
+    // The templates moved on: a fresh copy with three changed files and one new one.
+    const fresh = await mkdtemp(join(tmpdir(), "entapex-fresh-"));
+    dirs.push(fresh);
+    await cp(project.target, fresh, { recursive: true });
+    await writeFile(join(fresh, "README.md"), "new readme\n");
+    await writeFile(join(fresh, "AGENTS.md"), "new agents\n");
+    await writeFile(join(fresh, "biome.json"), "{}\n");
+    await writeFile(join(fresh, "NEW.md"), "new file\n");
+    // Meanwhile the user edited AGENTS.md and deleted biome.json.
+    await writeFile(join(project.target, "AGENTS.md"), "my agents\n");
+    await unlink(join(project.target, "biome.json"));
+    // And edited turbo.json, which the templates didn't change.
+    await writeFile(join(project.target, "turbo.json"), "{}\n");
+
+    const plan = planUpgrade(project.target, fresh, [...project.files, "NEW.md"]);
+    expect(plan.updated).toEqual(["README.md"]);
+    expect(plan.kept).toEqual(["AGENTS.md"]);
+    expect(plan.added).toEqual(["NEW.md"]);
+    expect(plan.skipped).toEqual(["biome.json"]);
+
+    applyUpgrade(project.target, fresh, plan);
+    expect(await project.read("README.md")).toBe("new readme\n");
+    expect(await project.read("AGENTS.md")).toBe("my agents\n");
+    expect(await project.read(".entapex/upgrade/AGENTS.md")).toBe("new agents\n");
+    expect(project.has("biome.json")).toBe(false);
+  });
+
+  it("finds nothing to do on a fresh project", async () => {
+    const { target } = await created();
+    const log: string[] = [];
+    const original = console.log;
+    console.log = (line: string) => log.push(line);
+    try {
+      expect(await upgradeCommand(["--cwd", target, "--dry-run"])).toBe(0);
+    } finally {
+      console.log = original;
+    }
+    expect(log.join("\n")).toContain("Up to date");
+  });
+});
+
+describe("doctor", () => {
+  it("reads .env values", () => {
+    const env = readEnv('# comment\nA=1\nB=\nC="quoted"\n');
+    expect(env.get("A")).toBe("1");
+    expect(env.get("B")).toBe("");
+    expect(env.get("C")).toBe("quoted");
+  });
+
+  it("lists the settings still to fill in, and the missing install", async () => {
+    const { target } = await generate({ name: "doc", platforms: "web", auth: "workos" });
+    const findings = projectFindings(target);
+    const text = findings.map((f) => `${f.level} ${f.message}`).join("\n");
+    expect(text).toContain("fail Dependencies aren't installed");
+    expect(text).toContain("warn apps/web/.env: WORKOS_CLIENT_ID is empty");
+    expect(text).not.toContain("WORKOS_COOKIE_PASSWORD is empty");
+  });
+
+  it("says when it's not in a project", async () => {
+    const dir = await mkdtemp(join(tmpdir(), "entapex-empty-"));
+    dirs.push(dir);
+    expect(projectFindings(dir)[0]?.level).toBe("fail");
   });
 });

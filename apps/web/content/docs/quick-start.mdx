@@ -3,11 +3,6 @@ title: Quick start
 description: Create a project with one command.
 ---
 
-<Callout type="warn" title="Not on npm yet">
-  `pnpm create entapex-stack` works once the CLI is published at launch. Until then,
-  [run it from source](#try-it-before-its-on-npm). Everything else on this page already works.
-</Callout>
-
 ## Requirements
 
 - Node.js 22 or newer
@@ -34,9 +29,10 @@ pnpm create entapex-stack@latest notes --platforms android --backend convex --ag
 
 See [CLI options](/docs/cli-options) for every flag.
 
-## Try it before it's on npm
+## Run it from source
 
-Clone this repo once, then create projects from any folder outside it:
+To try changes to entapex-stack itself, clone the repo once, then create projects from any folder
+outside it:
 
 ```bash
 git clone https://github.com/ShreyashRangrej/entapex-stack
@@ -49,11 +45,31 @@ pnpm --dir path/to/entapex-stack create-local my-app
 `create-local` takes the same flags as the published CLI, for example
 `pnpm --dir entapex-stack create-local notes --platforms android --yes`.
 
+## Keep a project healthy
+
+Run these inside a project:
+
+```bash
+pnpm create entapex-stack@latest doctor             # what's ready, what's missing, how to fix it
+pnpm create entapex-stack@latest upgrade --dry-run  # what the latest templates would change
+pnpm create entapex-stack@latest upgrade            # apply it
+```
+
+`doctor` checks Node, pnpm, git, installed dependencies, every setting in the `.env` files and the
+tools your stack needs, such as Docker for local Supabase.
+
+`upgrade` regenerates the project from the latest templates. Files you never changed are updated,
+new files are added, and files the templates dropped are removed. Files you changed are left as
+they are, with the new version saved in `.entapex/upgrade/` so you or your agent can merge it.
+`entapex.lock.json` is how it tells the two apart: it records each file as the CLI wrote it, so
+commit it. Run `upgrade` on a clean git tree and review the diff.
+
 ## What the CLI does
 
 1. Asks each question that you didn't answer with a flag. Questions that don't apply are skipped.
 2. Copies only the template layers you picked: the base, one per platform, and your backend.
 3. Writes `entapex.json` with your answers, `AGENTS.md`, and the instruction file for each coding agent.
+   `entapex.lock.json` records every file it wrote, for `upgrade` later.
 4. Runs `pnpm install` and formats the project with Biome, so `pnpm check` passes from the start.
 5. Creates a git repository with a first commit.
 
