@@ -1,6 +1,7 @@
 import type { Database } from "@{{name}}/db";
 import { createRemoteJWKSet, jwtVerify } from "jose";
 import { z } from "zod";
+import { sendCode, verifyCode } from "./email-code";
 import { bearerToken, type ServerAuth } from "./types";
 
 export * from "./types";
@@ -9,18 +10,23 @@ export * from "./types";
 export const authEnv = {
   /** From the WorkOS dashboard → API keys. Starts with client_. */
   WORKOS_CLIENT_ID: z.string().optional(),
+  /** From the WorkOS dashboard → API keys. Starts with sk_. Sends the phone app's email codes. */
+  WORKOS_API_KEY: z.string().optional(),
 };
 
 export interface AuthOptions {
   db: Database;
-  env: { WORKOS_CLIENT_ID?: string };
+  env: { NODE_ENV: string; WORKOS_CLIENT_ID?: string; WORKOS_API_KEY?: string };
   trustedOrigins: string[];
 }
 
 /**
- * WorkOS AuthKit signs users in on its own pages. The apps send the WorkOS access token as
+ * WorkOS signs users in. The apps send the WorkOS access token as
  * `Authorization: Bearer <token>`, and this checks its signature against WorkOS's public keys.
  * Users live in WorkOS, so tables store the WorkOS user id (`user_...`) in their userId column.
+ *
+ * It also answers the phone app's email-code requests (POST /api/auth/email-code and
+ * /api/auth/verify-code), since WorkOS Magic Auth needs the API key.
  */
 export function createAuth({ env }: AuthOptions): ServerAuth {
   const clientId = env.WORKOS_CLIENT_ID;
@@ -28,8 +34,28 @@ export function createAuth({ env }: AuthOptions): ServerAuth {
     console.warn("WORKOS_CLIENT_ID is missing from apps/server/.env, so nobody can sign in.");
     return { authenticate: async () => null };
   }
+  const workos = {
+    apiKey: env.WORKOS_API_KEY,
+    clientId,
+    developing: env.NODE_ENV !== "production",
+  };
   const keys = createRemoteJWKSet(new URL(`https://api.workos.com/sso/jwks/${clientId}`));
   return {
+    handler: async (request) => {
+      const path = new URL(request.url).pathname;
+      if (request.method !== "POST") return new Response("Not found", { status: 404 });
+      const body = (await request.json().catch(() => ({}))) as { email?: string; code?: string };
+      const email = String(body.email ?? "").trim();
+      if (path === "/api/auth/email-code") {
+        const error = await sendCode(workos, email);
+        return Response.json({ error }, { status: error ? 400 : 200 });
+      }
+      if (path === "/api/auth/verify-code") {
+        const result = await verifyCode(workos, email, String(body.code ?? ""));
+        return Response.json(result, { status: "error" in result ? 400 : 200 });
+      }
+      return new Response("Not found", { status: 404 });
+    },
     authenticate: async (headers) => {
       const token = bearerToken(headers);
       if (!token) return null;

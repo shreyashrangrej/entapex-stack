@@ -1,9 +1,9 @@
-import { todosRouter } from "./routers/todos";
+import { accountRouter } from "./routers/account";
 import { publicProcedure, router } from "./trpc";
 
 export const appRouter = router({
   health: publicProcedure.query(() => ({ ok: true })),
-  todos: todosRouter,
+  account: accountRouter,
   // entapex:routers (pnpm gen adds new routers above this line; keep it)
 });
 

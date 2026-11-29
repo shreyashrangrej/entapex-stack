@@ -93,8 +93,12 @@ export const QUESTIONS: Question[] = [
         label: "Better Auth",
         description: "Open source; users stay in your database",
       },
-      { id: "clerk", label: "Clerk", description: "Hosted sign-in with ready-made screens" },
-      { id: "workos", label: "WorkOS", description: "Hosted AuthKit with single sign-on" },
+      { id: "clerk", label: "Clerk", description: "Hosted user management; it sends the codes" },
+      {
+        id: "workos",
+        label: "WorkOS",
+        description: "Hosted users, ready for enterprise single sign-on",
+      },
       {
         id: "supabase-auth",
         label: "Supabase Auth",

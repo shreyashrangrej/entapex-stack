@@ -1,15 +1,48 @@
-import { setupUsernamePassword } from "@convex-dev/auth/methods/username-password/server";
-import { setupConvexAuth } from "@convex-dev/auth/server";
-import { components, internal } from "./_generated/api";
+import Google from "@auth/core/providers/google";
+import { Email } from "@convex-dev/auth/providers/Email";
+import { convexAuth } from "@convex-dev/auth/server";
+import { sendSignInCode } from "./lib/email";
 
-const auth = setupConvexAuth({ component: components.auth });
+/** The web app's URL (SITE_URL in apps/server/.env, copied into Convex by `pnpm dev`). */
+const siteUrl = process.env.SITE_URL ?? "http://localhost:3000";
+const developing = siteUrl.startsWith("http://localhost");
 
-/** Session functions the app's ConvexAuthProvider calls. */
-export const { signOut, refreshSession, isAuthenticated } = auth;
+/** A one-time code sent by email. A new email gets an account the first time it signs in. */
+const EmailCode = Email({
+  id: "email-code",
+  maxAge: 10 * 60,
+  async generateVerificationToken() {
+    // Browser tests sign in with a fixed code; never on a production deployment.
+    const testCode = developing ? process.env.AUTH_TEST_OTP : undefined;
+    if (testCode) return testCode;
+    const digits = crypto.getRandomValues(new Uint32Array(1))[0] % 1_000_000;
+    return digits.toString().padStart(6, "0");
+  },
+  async sendVerificationRequest({ identifier: email, token }) {
+    await sendSignInCode(email, token, { developing });
+  },
+});
 
-/** Username + password sign-in. Users are created by users.createUser. */
-export const { signUpWithUsernamePassword, signInWithUsernamePassword, changePassword } =
-  setupUsernamePassword(auth, {
-    component: components.authPassword,
-    usernameComponent: components.authUsername,
-  }).attachUserCallbacks({ createUser: internal.users.createUser });
+const { GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET } = process.env;
+
+/**
+ * Convex Auth with two ways to sign in: an email code, and Google (once GOOGLE_CLIENT_ID and
+ * GOOGLE_CLIENT_SECRET are set). Users live in the `users` table (convex/schema.ts).
+ */
+export const { auth, signIn, signOut, store, isAuthenticated } = convexAuth({
+  providers: [
+    EmailCode,
+    ...(GOOGLE_CLIENT_ID && GOOGLE_CLIENT_SECRET
+      ? [Google({ clientId: GOOGLE_CLIENT_ID, clientSecret: GOOGLE_CLIENT_SECRET })]
+      : []),
+  ],
+  callbacks: {
+    // Where Google may send people back to: the web app, and the Android app (its own scheme,
+    // or Expo Go's exp:// while developing).
+    async redirect({ redirectTo }) {
+      const allowed = [siteUrl, "{{name}}://", ...(developing ? ["exp://"] : [])];
+      if (allowed.some((start) => redirectTo.startsWith(start))) return redirectTo;
+      throw new Error(`Not an allowed redirect: ${redirectTo}`);
+    },
+  },
+});

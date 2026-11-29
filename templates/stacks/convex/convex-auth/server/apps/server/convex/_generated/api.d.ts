@@ -8,9 +8,11 @@
  * @module
  */
 
+import type * as account from "../account.js";
 import type * as auth from "../auth.js";
+import type * as http from "../http.js";
 import type * as lib_auth from "../lib/auth.js";
-import type * as todos from "../todos.js";
+import type * as lib_email from "../lib/email.js";
 import type * as users from "../users.js";
 
 import type {
@@ -20,9 +22,11 @@ import type {
 } from "convex/server";
 
 declare const fullApi: ApiFromModules<{
+  account: typeof account;
   auth: typeof auth;
+  http: typeof http;
   "lib/auth": typeof lib_auth;
-  todos: typeof todos;
+  "lib/email": typeof lib_email;
   users: typeof users;
 }>;
 
@@ -52,8 +56,4 @@ export declare const internal: FilterApi<
   FunctionReference<any, "internal">
 >;
 
-export declare const components: {
-  auth: import("@convex-dev/auth/_generated/component.js").ComponentApi<"auth">;
-  authPassword: import("@convex-dev/auth/components/password/_generated/component.js").ComponentApi<"authPassword">;
-  authUsername: import("@convex-dev/auth/components/username/_generated/component.js").ComponentApi<"authUsername">;
-};
+export declare const components: {};

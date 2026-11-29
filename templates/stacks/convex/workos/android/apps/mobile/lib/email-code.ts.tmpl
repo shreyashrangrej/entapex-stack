@@ -1,0 +1,26 @@
+import { api } from "@{{name}}/server/api";
+import { useAction } from "convex/react";
+import type { TokenResponse } from "./workos";
+
+/** Email codes go through Convex (convex/workos.ts), which holds WORKOS_API_KEY. */
+export function useEmailCode() {
+  const send = useAction(api.workos.sendCode);
+  const verify = useAction(api.workos.verifyCode);
+  return {
+    send: async (email: string) => {
+      try {
+        return (await send({ email })).error;
+      } catch {
+        return "Couldn't reach Convex. Is pnpm dev running?";
+      }
+    },
+    verify: async (email: string, code: string): Promise<{ tokens: TokenResponse } | { error: string }> => {
+      try {
+        const result = await verify({ email, code });
+        return "tokens" in result ? { tokens: result.tokens as TokenResponse } : result;
+      } catch {
+        return { error: "Couldn't reach Convex. Is pnpm dev running?" };
+      }
+    },
+  };
+}

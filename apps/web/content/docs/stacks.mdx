@@ -8,16 +8,22 @@ Every combination the picker offers is generated, type checked and built in CI o
 
 ## How the apps are wired
 
+A new project has one screen: a sign-in form with **Continue with Google** and **continue with
+email**, which sends a one-time code. New emails get an account on their first sign-in, so there
+is no separate sign-up. Signed in, you see your account and a sign-out button. Everything else is
+yours to build.
+
 Pages and screens never talk to the backend or the auth provider directly. They use two seams,
-so the same todo screens work in every combination:
+so the same form and the features you add work in every combination:
 
 ```tsx
 const { user, isPending, signOut } = useSession(); // lib/session: from your auth provider
-const todos = useTodos(Boolean(user)); // hooks/use-todos.ts: from your backend
+const { sendCode, verifyCode, google } = useSignIn(); // lib/session: the sign-in form's actions
+const notes = useNotes(Boolean(user)); // hooks/use-notes.ts: from your backend, once you add it
 ```
 
-`pnpm gen feature` writes a new data hook plus a page and a screen in the same shape, and the
-backend's own part (table, API) next to it.
+`pnpm gen feature` writes a data hook plus a page and a screen in that shape, and the backend's
+own part (table, API) next to it.
 
 ## Backends
 
@@ -35,9 +41,11 @@ backend's own part (table, API) next to it.
 | --- | --- | --- | --- | --- | --- |
 | With | Drizzle, Convex | Every backend | Every backend | Supabase | Convex |
 | Users live in | Your database | Clerk | WorkOS | Supabase | Convex |
-| Web sign-in | Email and password form | Clerk's components | WorkOS hosted page | Email and password form | Username and password form |
-| Android sign-in | Email and password form | Clerk's hosted page in the browser | WorkOS hosted page in the browser | Email and password form | Username and password form |
-| Works before setup | Yes | Web: keyless mode while developing | No: needs a client ID | With local Supabase | Yes |
+| Sign-in | The app's own form: Google, or an email code | Same form | Same form | Same form | Same form |
+| Email codes while developing | Printed in the terminal | Emailed by Clerk | Emailed by WorkOS, and printed in the terminal | In local Supabase's inbox | Printed in the Convex logs |
+| Real email | Add a Resend key | Built in | Built in | Your SMTP server (hosted) | Add a Resend key |
+| Google | Your Google OAuth client | Clerk's shared credentials in development | WorkOS's demo credentials in staging | Your Google OAuth client | Your Google OAuth client |
+| Works before setup | Yes | No: needs keys | No: needs a client ID and API key | With local Supabase | Yes |
 
 Supabase doesn't offer Better Auth. Supabase checks sign-ins itself (that's what row-level
 security runs on) and only trusts Supabase Auth, Clerk and WorkOS. For Better Auth on Supabase's
@@ -47,11 +55,20 @@ Postgres, pick **Drizzle + Postgres** with **Supabase** as the host.
 
 The CLI writes a `.env` and a `.env.example` in each app that needs settings:
 `apps/server`, `apps/web` and `apps/mobile`. Secrets it can make (Better Auth, the WorkOS cookie
-password) are already filled in. The values only you can get are left empty, and the project's
+key) are already filled in. The values only you can get are left empty, and the project's
 README lists them under **Setup**. Until they're set, the apps show which setting is missing
 instead of crashing.
 
 ## What only you can do
+
+### Email and Google sign-in
+
+With Better Auth and Convex Auth, email sign-in works straight away: while developing, codes are
+printed where `pnpm dev` runs. To send real emails, add `RESEND_API_KEY` and `EMAIL_FROM` (an
+address on a domain you verified in [Resend](https://resend.com)) to `apps/server/.env`. Google
+needs an OAuth client from the Google Cloud console; its id and secret go in the same file as
+`GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`, and the project's README has the redirect URI to
+register. Until then, the Google button says what's missing.
 
 ### Clerk
 
@@ -61,20 +78,25 @@ instead of crashing.
 3. With Supabase: turn on **Integrations → Supabase** in Clerk, then add Clerk under **Third-party
    auth** in Supabase. With Convex: turn on **Integrations → Convex** and copy its Frontend API
    URL into `apps/server/.env` as `CLERK_JWT_ISSUER_DOMAIN`.
+4. Under **User & authentication**, make email the only required field, and turn on **Email
+   verification code** and **Google**. Clerk's default asks new accounts for a password, which
+   the app's form doesn't collect.
 
 ### WorkOS
 
-1. Create an application at [dashboard.workos.com](https://dashboard.workos.com) and turn on
-   AuthKit.
+1. Create an application at [dashboard.workos.com](https://dashboard.workos.com). Under
+   **Authentication**, turn on **Magic Auth** (email codes) and **Google OAuth**.
 2. Under **Redirects**, add `http://localhost:3000/callback`, and for Android the redirect Expo Go
    prints (`exp://…/--/callback`).
-3. Copy the client ID into the `.env` files the README names.
+3. Copy the client ID and the API key into the `.env` files the README names. The API key sends
+   email codes, so it stays on servers: the web app's own, and for Android the backend.
 4. With Supabase: add a JWT template with `"role": "authenticated"`, then add WorkOS under
    **Third-party auth** in Supabase.
 
 ### Supabase
 
-Local Supabase runs in Docker: start Docker before `pnpm dev`. To use a hosted project instead,
+Local Supabase runs in Docker: start Docker before `pnpm dev`. Its emails, sign-in codes
+included, land in a test inbox at [127.0.0.1:54324](http://127.0.0.1:54324). To use a hosted project instead,
 create one, run `supabase link` and `db:push` in `apps/server`, and put its URL and publishable key
 in the apps' `.env` files.
 

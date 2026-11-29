@@ -1,7 +1,7 @@
 // Opens pages in Chromium with Playwright and reports console errors, failed requests and
 // screenshots. Used by the entapex-web `check` skill.
 //
-//   node check-web.mjs [--base http://localhost:3000] [--sign-up] [--mobile] /path ...
+//   node check-web.mjs [--base http://localhost:3000] [--sign-in] [--code 424242] [--mobile] /path ...
 import { spawnSync } from "node:child_process";
 import { mkdirSync } from "node:fs";
 import { createRequire } from "node:module";
@@ -14,7 +14,9 @@ const option = (name, fallback) => {
   return i >= 0 ? args[i + 1] : fallback;
 };
 const base = option("--base", "http://localhost:3000").replace(/\/$/, "");
-const paths = args.filter((a, i) => a.startsWith("/") && args[i - 1] !== "--base");
+const paths = args.filter(
+  (a, i) => a.startsWith("/") && args[i - 1] !== "--base" && args[i - 1] !== "--code",
+);
 if (paths.length === 0) paths.push("/");
 
 let chromium;
@@ -64,22 +66,20 @@ for (const size of sizes) {
     if (res.status() >= 500) problems.push(`HTTP ${res.status()}: ${res.url()}`);
   });
 
-  if (flag("--sign-up")) {
-    const stamp = Date.now();
-    await page.goto(`${base}/sign-up`);
-    const name = page.locator("#name");
-    if (await name.count()) await name.fill("Test User");
-    const identifier = page.locator("#identifier");
-    const byEmail = (await identifier.getAttribute("type")) === "email";
-    await identifier.fill(byEmail ? `test-${stamp}@example.com` : `test-${stamp}`);
-    await page.locator("#password").fill("test-password-1");
-    await page.getByRole("button", { name: /create account/i }).click();
+  if (flag("--sign-in")) {
+    // The app's own sign-in form on /: email, then the one-time code.
+    const email = `check-${Date.now()}@example.com`;
+    await page.goto(`${base}/`);
+    await page.getByLabel("Email").fill(email);
+    await page.getByRole("button", { name: "Continue with email" }).click();
+    await page.getByLabel("Code").waitFor({ timeout: 20_000 });
+    await page.getByLabel("Code").fill(await signInCode(email));
+    await page.getByRole("button", { name: "Continue", exact: true }).click();
     await page
-      .waitForURL((url) => !url.pathname.startsWith("/sign-up"), { timeout: 20_000 })
-      .catch(() => {
-        problems.push("sign-up: still on /sign-up after 20s");
-      });
-    console.log(`signed up as test-${stamp}${byEmail ? "@example.com" : ""}`);
+      .getByText("You're signed in")
+      .waitFor({ timeout: 20_000 })
+      .then(() => console.log(`signed in as ${email}`))
+      .catch(() => problems.push("sign-in: no account screen after 20s"));
   }
 
   for (const path of paths) {
@@ -106,3 +106,29 @@ for (const size of sizes) {
 
 await browser.close();
 process.exit(failed ? 1 : 0);
+
+/**
+ * The code for a test sign-in: from local Supabase's inbox (Mailpit) when it runs, otherwise
+ * --code, by default 424242, which Better Auth and Convex Auth accept when the app was started
+ * with AUTH_TEST_OTP=424242 (never in production).
+ */
+async function signInCode(email) {
+  const inbox = "http://127.0.0.1:54324/api/v1";
+  const reachable = await fetch(`${inbox}/info`).then(
+    (res) => res.ok,
+    () => false,
+  );
+  if (!reachable) return option("--code", "424242");
+  for (let attempt = 0; attempt < 30; attempt++) {
+    const search = await fetch(`${inbox}/search?query=${encodeURIComponent(`to:"${email}"`)}`);
+    const { messages = [] } = await search.json();
+    if (messages[0]) {
+      const message = await (await fetch(`${inbox}/message/${messages[0].ID}`)).json();
+      const text = `${message.Text ?? ""} ${(message.HTML ?? "").replace(/<[^>]+>/g, " ")}`;
+      const code = /\b(\d{6})\b/.exec(text)?.[1];
+      if (code) return code;
+    }
+    await new Promise((resolve) => setTimeout(resolve, 500));
+  }
+  return option("--code", "424242");
+}

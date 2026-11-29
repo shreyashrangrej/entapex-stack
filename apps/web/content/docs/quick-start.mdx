@@ -68,12 +68,13 @@ pnpm dev
 
 | App | Where | What to try |
 | --- | --- | --- |
-| Web | [localhost:3000](http://localhost:3000) | Create an account, then add, tick and delete todos |
+| Web | [localhost:3000](http://localhost:3000) | Continue with email: the code is printed in the terminal. You land on your account |
 | API server | [localhost:4000](http://localhost:4000) | Better Auth at `/api/auth`, tRPC at `/api/trpc` |
-| Android | Expo prints a QR code | Scan it with Expo Go, or press `a` for an emulator. Sign in with the same account and you see the same todos |
+| Android | Expo prints a QR code | Scan it with Expo Go, or press `a` for an emulator, and sign in the same way |
 
-That's the default stack: Drizzle + Postgres and Better Auth. Every other backend and auth
-provider gets the same todo app. Some need a key from a dashboard first; the project's README
+That's the default stack: Drizzle + Postgres and Better Auth. A new project is just sign-in
+(Google, or a one-time code by email) and an account screen, so you start from a clean base.
+Every other backend and auth provider gets the same form. Some need a key from a dashboard first; the project's README
 lists them under **Setup**, and until they're set the app tells you what's missing. See
 [Backends and auth](/docs/stacks).
 
@@ -91,6 +92,7 @@ production, run `pnpm --filter @my-app/db db:migrate` when you deploy.
 The Android app finds the API on the computer running Expo, at port 4000. If your phone can't reach
 it, set `EXPO_PUBLIC_API_URL` in `apps/mobile/.env` (for example `http://192.168.1.20:4000`).
 
-Then open your coding agent in the folder. `AGENTS.md` explains how the todo feature flows from the
-database to both apps, so the agent can add features the same way. Plugin commands such as
-`/entapex:spec` arrive in Phase 6; see the [roadmap](/docs/roadmap).
+Then open your coding agent in the folder. `AGENTS.md` explains how a feature flows from the
+database to both apps, and `pnpm gen feature` writes the first version of each part, so the agent
+adds features the same way every time. Plugin commands such as
+`/entapex:spec` take a feature from idea to verified change; see [Plugins](/docs/plugins).

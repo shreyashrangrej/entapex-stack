@@ -159,6 +159,9 @@ export const backend: Backend = {
     const file = "packages/db/src/database.types.ts";
     ctx.edit(file, (text) => {
       if (text.includes(`      ${n.snake}: {`)) return text;
+      // A new project has no tables yet: open up the empty Tables type first.
+      const empty = "    Tables: { [_ in never]: never };\n";
+      if (text.includes(empty)) text = text.replace(empty, "    Tables: {\n    };\n");
       const tables = "    Tables: {\n";
       if (!text.includes(tables))
         throw new Error(`Add the ${n.snake} table's types to ${file} by hand.`);

@@ -3,7 +3,8 @@
 //      `pnpm --filter <name>/server exec convex login` moves it to the cloud later),
 //   2. copies the settings in apps/server/.env into the deployment (`convex env set`),
 //   3. creates the secrets the auth setup needs, once (scripts/secrets.mjs),
-//   4. runs `convex dev`, which pushes convex/ on every save.
+//   4. runs `convex dev`, which pushes convex/ on every save and prints the functions' logs
+//      (where sign-in codes show up until an email service is set up).
 import { spawn, spawnSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
 import { secrets } from "./secrets.mjs";
@@ -31,7 +32,20 @@ const isSet = (name) => {
   return current.status === 0 && current.stdout.trim() !== "";
 };
 
+/** Settings that are fine to leave empty: sign-in works without them (see .env.example). */
+const OPTIONAL = new Set([
+  "GOOGLE_CLIENT_ID",
+  "GOOGLE_CLIENT_SECRET",
+  "RESEND_API_KEY",
+  "EMAIL_FROM",
+  "WORKOS_API_KEY",
+]);
+
 for (const [name, value] of settings) {
+  if (!value && OPTIONAL.has(name)) {
+    if (isSet(name)) convex(["env", "remove", name]);
+    continue;
+  }
   if (value) {
     const set = convex(["env", "set", "--", name, value]);
     if (set.status !== 0) console.warn(`Couldn't copy ${name} into Convex:\n${set.stderr}`);
@@ -50,6 +64,12 @@ for (const [name, make] of Object.entries(secrets)) {
   if (set.status !== 0) console.warn(`Couldn't create ${name} in Convex:\n${set.stderr}`);
   else console.log(`Created ${name} in your Convex deployment.`);
 }
+
+// Browser tests start `pnpm dev` with AUTH_TEST_OTP, a sign-in code that always works (never in
+// production). Copy it in for that run, and take it out again on a normal `pnpm dev`.
+if (process.env.AUTH_TEST_OTP)
+  convex(["env", "set", "--", "AUTH_TEST_OTP", process.env.AUTH_TEST_OTP]);
+else if (isSet("AUTH_TEST_OTP")) convex(["env", "remove", "AUTH_TEST_OTP"]);
 
 const dev = spawn("pnpm", ["exec", "convex", "dev", ...process.argv.slice(2)], {
   stdio: "inherit",

@@ -12,7 +12,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       <SetupNotice
         service="Clerk"
         variables={["EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY"]}
-        help="Copy it from the Clerk dashboard → Configure → API keys."
+        help="Copy it from the Clerk dashboard → Configure → API keys. For this sign-in form, set email as the only required field and turn on Email verification code and Google (User & authentication)."
       />
     );
   }

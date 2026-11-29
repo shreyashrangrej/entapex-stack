@@ -8,7 +8,7 @@ own work before it says it's done. This works the same for every backend and aut
 
 ## Generators
 
-New code starts from a generator, so every feature looks like the sample todo list:
+New code starts from a generator, so every feature has the same shape:
 
 ```bash
 pnpm gen feature --args bookmarks "title:text,url:text,note:text?,favourite:boolean"
@@ -87,6 +87,6 @@ the first time you open the project.
 ## AGENTS.md
 
 `AGENTS.md` is the first thing every agent reads. It maps the project, lists the rules (pnpm only,
-shadcn/ui, Biome), shows how the todo feature flows from table to screens, and lists the
+shadcn/ui, Biome), shows how a feature flows from table to screens, and lists the
 generators, skills and hooks. `CLAUDE.md` and `GEMINI.md` point to it, and so do
 `.github/copilot-instructions.md` and `.cursor/rules/project.mdc` when those agents are picked.

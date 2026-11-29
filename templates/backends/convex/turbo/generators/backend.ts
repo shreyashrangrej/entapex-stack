@@ -157,6 +157,29 @@ ${
 `;
 }
 
+/** A new project's schema has no tables, so it may not import defineTable and v yet. */
+function withSchemaImports(text: string): string {
+  let out = text.replace(/import \{([^}]*)\} from "convex\/server";/, (line, names: string) =>
+    names.includes("defineTable")
+      ? line
+      : `import { ${[
+          ...names
+            .split(",")
+            .map((s) => s.trim())
+            .filter(Boolean),
+          "defineTable",
+        ]
+          .sort()
+          .join(", ")} } from "convex/server";`,
+  );
+  if (!/from "convex\/values"/.test(out))
+    out = out.replace(
+      /(import [^\n]* from "convex\/server";\n)/,
+      `$1import { v } from "convex/values";\n`,
+    );
+  return out;
+}
+
 export const backend: Backend = {
   describe: {
     table: "Convex table owned by a user, in convex/schema.ts",
@@ -165,7 +188,9 @@ export const backend: Backend = {
 
   table(ctx) {
     const file = "apps/server/convex/schema.ts";
-    ctx.edit(file, (text) => insertBefore(text, "  // entapex:tables", tableDef(ctx), file));
+    ctx.edit(file, (text) =>
+      insertBefore(withSchemaImports(text), "  // entapex:tables", tableDef(ctx), file),
+    );
   },
 
   endpoint(ctx) {

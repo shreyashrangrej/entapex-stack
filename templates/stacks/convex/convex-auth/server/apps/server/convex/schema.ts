@@ -1,14 +1,8 @@
-import { defineSchema, defineTable } from "convex/server";
-import { v } from "convex/values";
+import { authTables } from "@convex-dev/auth/server";
+import { defineSchema } from "convex/server";
 
 export default defineSchema({
-  /** Your users. Convex Auth keeps usernames and passwords in its own components. */
-  users: defineTable({}),
-  /** The sample feature. userId is the signed-in user's id (see lib/auth.ts). */
-  todos: defineTable({
-    userId: v.string(),
-    title: v.string(),
-    done: v.boolean(),
-  }).index("by_user", ["userId"]),
+  /** users, sessions and sign-in codes, managed by Convex Auth. Add profile fields to users there. */
+  ...authTables,
   // entapex:tables (pnpm gen adds new tables above this line; keep it)
 });

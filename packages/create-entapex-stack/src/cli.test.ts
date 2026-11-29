@@ -71,8 +71,8 @@ describe("layersFor", () => {
       "backends/drizzle",
       "generators",
       "connect/drizzle/web",
-      "auth-ui/password/web",
       "auth-ui/better-auth/web",
+      "e2e/web",
       "stacks/drizzle/better-auth/server",
       "stacks/drizzle/better-auth/web",
       "plugin-web",
@@ -82,11 +82,11 @@ describe("layersFor", () => {
     ]);
   });
 
-  it("adds the hosted sign-in screens and the shared Drizzle setup for Clerk and WorkOS", () => {
-    const layers = layersFor(normalizeConfig({ platforms: "android", auth: "workos" }));
-    expect(layers).toContain("auth-ui/hosted/android");
+  it("adds the shared Drizzle setup for Clerk and WorkOS, and browser tests only where they run", () => {
+    const layers = layersFor(normalizeConfig({ platforms: "web,android", auth: "workos" }));
+    expect(layers).toContain("auth-ui/workos/android");
     expect(layers).toContain("stacks/drizzle/_external/server");
-    expect(layers).not.toContain("auth-ui/password/android");
+    expect(layers).not.toContain("e2e/web");
   });
 
   it("uses each backend's own layers", () => {
@@ -120,8 +120,9 @@ describe("scaffold", () => {
     expect(has("apps/server/.env.example")).toBe(true);
     expect(await read("apps/server/.env")).toMatch(/BETTER_AUTH_SECRET=[\w-]{40,}/);
     expect(has("packages/db/drizzle/0000_initial.sql")).toBe(true);
-    expect(has("apps/web/app/todos/page.tsx")).toBe(true);
-    expect(has("apps/mobile/app/todos.tsx")).toBe(true);
+    expect(has("apps/web/components/sign-in-form.tsx")).toBe(true);
+    expect(has("apps/mobile/components/sign-in-form.tsx")).toBe(true);
+    expect(has("apps/web/app/todos")).toBe(false);
     expect(has(".gitignore")).toBe(true);
     expect(has("CLAUDE.md")).toBe(true);
     expect(files.some((f) => f.endsWith(".tmpl") || f.endsWith("_gitignore"))).toBe(false);
@@ -148,8 +149,8 @@ describe("scaffold", () => {
     const android = await generate({ name: "droid", platforms: "android", backend: "convex" });
     expect(android.has("apps/web")).toBe(false);
     expect(android.has("apps/mobile/app/index.tsx")).toBe(true);
-    expect(android.has("apps/mobile/app/todos.tsx")).toBe(true);
-    expect(android.has("apps/server/convex/todos.ts")).toBe(true);
+    expect(android.has("apps/mobile/components/account.tsx")).toBe(true);
+    expect(android.has("apps/server/convex/account.ts")).toBe(true);
     expect(android.has("apps/server/src")).toBe(false);
 
     const web = await generate({ name: "site", platforms: "web" });
@@ -166,21 +167,25 @@ describe("scaffold", () => {
           "apps/web/lib/session.tsx",
           "apps/web/lib/auth-provider.tsx",
           "apps/web/app/providers.tsx",
-          "apps/web/hooks/use-todos.ts",
+          "apps/web/components/sign-in-form.tsx",
           "apps/mobile/lib/session.tsx",
           "apps/mobile/lib/auth-provider.tsx",
           "apps/mobile/components/providers.tsx",
-          "apps/mobile/hooks/use-todos.ts",
-          "apps/mobile/app/sign-in.tsx",
+          "apps/mobile/components/sign-in-form.tsx",
         ]) {
           expect(has(file), `${label}: ${file}`).toBe(true);
         }
-        const signIn =
-          has("apps/web/app/sign-in/page.tsx") ||
-          has("apps/web/app/sign-in/route.ts") ||
-          has("apps/web/app/sign-in/[[...sign-in]]/page.tsx");
-        expect(signIn, `${label}: web sign-in`).toBe(true);
-        expect(await read("README.md"), label).toContain("## Layout");
+        // One in-app form for every provider: no hosted or separate sign-up pages.
+        expect(has("apps/web/app/sign-in"), `${label}: web sign-in page`).toBe(false);
+        expect(has("apps/mobile/app/sign-in.tsx"), `${label}: mobile sign-in screen`).toBe(false);
+        for (const session of ["apps/web/lib/session.tsx", "apps/mobile/lib/session.tsx"]) {
+          const code = await read(session);
+          for (const part of ["export function useSignIn", "sendCode", "verifyCode", "google"])
+            expect(code, `${label}: ${session} ${part}`).toContain(part);
+        }
+        const readme = await read("README.md");
+        expect(readme, label).toContain("## Layout");
+        expect(readme, label).toContain("## Sign-in");
       }
     }
   });
@@ -337,7 +342,7 @@ describe("autopilot", () => {
     expect(has(".github/workflows/deploy-web.yml")).toBe(false);
     expect(has(".github/workflows/ci.yml")).toBe(true);
     expect(JSON.parse(await read("package.json")).scripts.check).toContain("test");
-    expect(has("packages/api/src/routers/todos.test.ts")).toBe(true);
+    expect(has("packages/api/src/routers/account.test.ts")).toBe(true);
   });
 });
 

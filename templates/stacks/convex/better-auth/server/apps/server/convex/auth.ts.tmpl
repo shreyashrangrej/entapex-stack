@@ -2,10 +2,12 @@ import { expo } from "@better-auth/expo";
 import { createClient, type GenericCtx } from "@convex-dev/better-auth";
 import { convex } from "@convex-dev/better-auth/plugins";
 import { betterAuth } from "better-auth";
+import { emailOTP } from "better-auth/plugins";
 import { components } from "./_generated/api";
 import type { DataModel } from "./_generated/dataModel";
 import { query } from "./_generated/server";
 import authConfig from "./auth.config";
+import { sendSignInCode } from "./lib/email";
 
 /** The web app's URL (SITE_URL in apps/server/.env, copied into Convex by `pnpm dev`). */
 const siteUrl = process.env.SITE_URL ?? "http://localhost:3000";
@@ -13,16 +15,35 @@ const developing = siteUrl.startsWith("http://localhost");
 
 export const authComponent = createClient<DataModel>(components.betterAuth);
 
-/** Better Auth with email and password sign-in, running inside Convex. */
+/**
+ * Better Auth running inside Convex, with two ways to sign in: a one-time code sent by email,
+ * and Google (when GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET are set). A new email gets an
+ * account the first time it signs in.
+ */
 export function createAuth(ctx: GenericCtx<DataModel>) {
+  const { GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET, AUTH_TEST_OTP } = process.env;
+  // Browser tests sign in with a fixed code; never on a production deployment.
+  const testCode = developing ? AUTH_TEST_OTP : undefined;
   return betterAuth({
     baseURL: siteUrl,
     secret: process.env.BETTER_AUTH_SECRET,
     database: authComponent.adapter(ctx),
-    emailAndPassword: { enabled: true, requireEmailVerification: false },
+    socialProviders:
+      GOOGLE_CLIENT_ID && GOOGLE_CLIENT_SECRET
+        ? { google: { clientId: GOOGLE_CLIENT_ID, clientSecret: GOOGLE_CLIENT_SECRET } }
+        : {},
     // The Android app signs in from its own scheme; Expo Go uses exp:// while developing.
     trustedOrigins: [siteUrl, "{{name}}://", ...(developing ? ["exp://", "exp://**"] : [])],
-    plugins: [expo(), convex({ authConfig })],
+    plugins: [
+      expo(),
+      convex({ authConfig }),
+      emailOTP({
+        otpLength: 6,
+        expiresIn: 10 * 60,
+        ...(testCode ? { generateOTP: () => testCode } : {}),
+        sendVerificationOTP: ({ email, otp }) => sendSignInCode(email, otp, { developing }),
+      }),
+    ],
   });
 }
 

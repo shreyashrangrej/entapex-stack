@@ -8,8 +8,10 @@
  * @module
  */
 
+import type * as account from "../account.js";
 import type * as lib_auth from "../lib/auth.js";
-import type * as todos from "../todos.js";
+import type * as lib_emailCode from "../lib/emailCode.js";
+import type * as workos from "../workos.js";
 
 import type {
   ApiFromModules,
@@ -18,8 +20,10 @@ import type {
 } from "convex/server";
 
 declare const fullApi: ApiFromModules<{
+  account: typeof account;
   "lib/auth": typeof lib_auth;
-  todos: typeof todos;
+  "lib/emailCode": typeof lib_emailCode;
+  workos: typeof workos;
 }>;
 
 /**

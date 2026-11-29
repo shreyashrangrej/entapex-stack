@@ -11,12 +11,12 @@ argument-hint: "[path or feature slug]"
 - **Drizzle + Postgres:** `packages/api/src/routers/<name>.test.ts`, with Vitest. `testApi()` from
   `packages/api/src/testing.ts` gives a fresh in-memory Postgres with the migrations applied, and
   `await api.as("alice")` calls the real router as a user (`as(null)` is signed out). Follow
-  `routers/todos.test.ts`.
+  `routers/account.test.ts`.
 - **Convex:** `apps/server/test/<name>.test.ts`, with Vitest and convex-test. `testConvex().as("alice")`
   runs the real functions as a user. Keep the `vi.mock("../convex/lib/auth", …)` block at the top.
-  Follow `test/todos.test.ts`.
+  Follow `test/account.test.ts`.
 - **Supabase:** row-level security tests in SQL (pgTAP) in `apps/server/supabase/tests/<name>_test.sql`,
-  run with `pnpm --filter <scope>/server test:db` (needs Docker). Follow `todos_test.sql`. Plain
+  run with `pnpm --filter <scope>/server test:db` (needs Docker). Follow `rls_test.sql`. Plain
   logic in `packages/*` (formatting, calculations) gets Vitest tests next to it.
 - **Pure logic anywhere** (dates, streaks, prices): a `*.test.ts` next to it. Add `vitest` and a
   `"test": "vitest run"` script to that package if it has none.

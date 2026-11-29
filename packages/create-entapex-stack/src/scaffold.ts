@@ -41,14 +41,14 @@ export function findTemplatesDir(): string {
  *
  *   base                       the monorepo
  *   platforms/<platform>       a bare Next.js or Expo app
- *   app/<platform>             the signed-in app: home page and todos, written against
- *                              lib/session (who is signed in) and hooks/use-todos (the data)
+ *   app/<platform>             the app: a sign-in form (Google or an email code), then an account
+ *                              screen, written against lib/session (who is signed in)
  *   backends/<backend>         apps/server, the shared packages and the generators' backend part
  *   generators                 `pnpm gen`: the shared generator code (pages, screens, names)
- *   connect/<backend>/<p>      the backend's data client and hooks/use-todos
- *   auth-ui/password/<p>       email and password screens (Better Auth, Supabase Auth, Convex Auth)
- *   auth-ui/hosted/<p>         "continue in the browser" screens (Clerk, WorkOS)
+ *   connect/<backend>/<p>      the backend's data client
  *   auth-ui/<auth>/<p>         lib/session, lib/auth-provider and sign-in routes for the provider
+ *   e2e/web                    browser tests that sign in with an email code, for providers whose
+ *                              codes a test can read without an account (and their CI workflow)
  *   stacks/<backend>/<auth>/…  what joins that backend to that provider, server and apps
  *   plugin-web                 Playwright, for the entapex-web plugin's page checks
  *   plugin-release/<p>         deploy workflows that run when a GitHub release is published
@@ -60,11 +60,10 @@ export function layersFor(config: StackConfig): string[] {
   layers.push(...platforms.map((p) => `app/${p}`));
   layers.push(`backends/${backend}`, "generators");
   layers.push(...platforms.map((p) => `connect/${backend}/${p}`));
-  if (PASSWORD_AUTH.includes(auth)) layers.push(...platforms.map((p) => `auth-ui/password/${p}`));
-  if (HOSTED_AUTH.includes(auth)) layers.push(...platforms.map((p) => `auth-ui/hosted/${p}`));
   layers.push(...platforms.map((p) => `auth-ui/${auth}/${p}`));
+  if (platforms.includes("web") && TESTABLE_CODES.includes(auth)) layers.push("e2e/web");
   // Clerk and WorkOS keep users outside your database, and share that setup.
-  if (backend === "drizzle" && HOSTED_AUTH.includes(auth)) {
+  if (backend === "drizzle" && EXTERNAL_USERS.includes(auth)) {
     layers.push("stacks/drizzle/_external/server");
     layers.push(...platforms.map((p) => `stacks/drizzle/_external/${p}`));
   }
@@ -89,11 +88,15 @@ const HOOK_AGENTS: readonly StackConfig["agents"][number][] = [
   "cursor",
 ];
 
-/** Providers whose sign-in page is hosted by them (opened in the browser on Android). */
-const HOSTED_AUTH: readonly StackConfig["auth"][] = ["clerk", "workos"];
+/** Providers that keep users in their own service, not in your database. */
+const EXTERNAL_USERS: readonly StackConfig["auth"][] = ["clerk", "workos"];
 
-/** Providers that sign in with an email and password form in the app. */
-const PASSWORD_AUTH: readonly StackConfig["auth"][] = [
+/**
+ * Providers whose sign-in codes a browser test can get without an account: Better Auth and Convex
+ * Auth accept a fixed test code outside production, and local Supabase keeps emails in its inbox.
+ * Clerk and WorkOS send codes from their own services.
+ */
+const TESTABLE_CODES: readonly StackConfig["auth"][] = [
   "better-auth",
   "supabase-auth",
   "convex-auth",

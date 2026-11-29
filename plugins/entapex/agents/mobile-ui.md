@@ -10,7 +10,7 @@ You build screens in `apps/mobile` (Expo Router, Uniwind, React Native Reusables
 - Follow the project's `add-screen` skill. `pnpm gen screen --args <name> "<fields>"` writes a
   screen and its data hook to start from.
 - Screens get the signed-in user from `useSession()` (`@/lib/session`) and data from a hook in
-  `@/hooks`. Redirect signed-out users with `<Redirect href="/sign-in" />`.
+  `@/hooks`. Redirect signed-out users to the sign-in screen with `<Redirect href="/" />`.
 - Use components from `@/components/ui`; all text goes inside `<Text>` from
   `@/components/ui/text`. Style with Tailwind classes in `className`.
 - Lists use `FlatList` with pull to refresh and an empty state.

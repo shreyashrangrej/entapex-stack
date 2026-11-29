@@ -95,7 +95,7 @@ function addFeature(ctx: Ctx): string {
     `
 # Add a feature
 
-The generator writes the boring parts so every feature looks like the todos example. You then
+The generator writes the boring parts so every feature has the same shape. You then
 adapt the generated code to what the user asked for.
 
 ## Steps
@@ -110,7 +110,7 @@ adapt the generated code to what the user asked for.
    This writes ${generatedParts(ctx)}${apps ? `, a data hook in each app's \`hooks/\`, and ${apps}` : ""}.
 3. **Adapt the code** to the request: validation rules, labels and empty states on the screens,
    extra queries (for example filtering or sorting). ${changeTable}
-4. **Link it** so people can reach it:${web ? "\n   - web: add a link to `/<name>` in `apps/web/components/account-actions.tsx`" : ""}${android ? '\n   - Android: add a `<Link href="/<name>" asChild>` button in `apps/mobile/app/index.tsx`' : ""}
+4. **Link it** so people can reach it:${web ? "\n   - web: add a link to `/<name>` in `apps/web/components/account.tsx`" : ""}${android ? '\n   - Android: add a `<Link href="/<name>" asChild>` button in `apps/mobile/components/account.tsx`' : ""}
 5. **Check:** run \`pnpm check\` and fix everything it reports.
 6. **Prove it works** with the \`test-api\` skill.
 7. **Tell the user** what you added and how to try it.
@@ -374,11 +374,11 @@ It writes \`apps/web/hooks/use-<name>.ts\` (the data, through ${dataHook(ctx)}) 
 
 - Routes are folders in \`apps/web/app\` (App Router). Interactive pages start with \`"use client"\`.
 - Get the signed-in user with \`useSession()\` from \`@/lib/session\`. Send signed-out people to
-  \`/sign-in\` with \`window.location.replace("/sign-in")\`.
+  the sign-in form on \`/\` with \`window.location.replace("/")\`.
 - Get data from a hook in \`@/hooks\`, never from the backend directly.
 - Build the UI from \`@/components/ui\` (shadcn/ui). Add components with
   \`pnpm dlx shadcn@latest add <name>\` inside \`apps/web\`.
-- Link the page from \`components/account-actions.tsx\` or another page.
+- Link the page from \`components/account.tsx\` or another page.
 `,
   );
 }
@@ -403,8 +403,8 @@ It writes \`apps/mobile/hooks/use-<name>.ts\` (the data, through ${dataHook(ctx)
 
 - Screens are files in \`apps/mobile/app\` (Expo Router). Set the header with
   \`<Stack.Screen options={{ title: "…" }} />\`.
-- Get the signed-in user with \`useSession()\` from \`@/lib/session\`; redirect signed-out users with
-  \`<Redirect href="/sign-in" />\`. Get data from a hook in \`@/hooks\`.
+- Get the signed-in user with \`useSession()\` from \`@/lib/session\`; redirect signed-out users to the
+  sign-in screen with \`<Redirect href="/" />\`. Get data from a hook in \`@/hooks\`.
 - Style with Tailwind classes (\`className\`, via Uniwind) and the React Native Reusables components
   in \`@/components/ui\`. Text must be inside \`<Text>\` from \`@/components/ui/text\`.
 - Navigate with \`<Link href="/name" asChild><Button>…</Button></Link>\` or \`useRouter()\`.

@@ -30,7 +30,7 @@ before anything merges (and an approving review at Assisted), and production dep
 | Workflow | When | What it does |
 | --- | --- | --- |
 | `ci.yml` | Every pull request and push to `main` or `agent/*` | `pnpm check` (lint, types, unit tests) and `pnpm build` |
-| `e2e.yml` | Pull requests (web apps with email and password sign-in) | Playwright tests against the running project |
+| `e2e.yml` | Pull requests (web apps with Better Auth, Supabase Auth or Convex Auth) | Playwright tests against the running project: sign in with an email code, then your features |
 | `db.yml` | Changes to Supabase migrations | Row-level security tests (pgTAP) on a fresh local Supabase |
 | `agent.yml` | An issue labelled `agent` | `/entapex-autopilot:run <issue>`: issue to release |
 | | A comment that mentions `@claude` | Answers it, in the issue or the pull request |

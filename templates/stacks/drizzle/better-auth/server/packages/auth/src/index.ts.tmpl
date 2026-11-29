@@ -3,7 +3,9 @@ import type { Database } from "@{{name}}/db";
 import * as schema from "@{{name}}/db/schema";
 import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
+import { emailOTP } from "better-auth/plugins";
 import { z } from "zod";
+import { sendSignInCode } from "./email";
 import type { ServerAuth } from "./types";
 
 export * from "./types";
@@ -14,28 +16,74 @@ export const authEnv = {
   BETTER_AUTH_SECRET: z.string().min(32, "BETTER_AUTH_SECRET must be at least 32 characters"),
   /** Public URL of this server. */
   BETTER_AUTH_URL: z.url().default("http://localhost:4000"),
+  /** Google sign-in: an OAuth client from https://console.cloud.google.com/apis/credentials. */
+  GOOGLE_CLIENT_ID: z.string().optional(),
+  GOOGLE_CLIENT_SECRET: z.string().optional(),
+  /** Email sign-in codes: without these, codes are printed in the terminal (development only). */
+  RESEND_API_KEY: z.string().optional(),
+  EMAIL_FROM: z.string().optional(),
+  /** Tests only: every sign-in code is this value. Ignored in production. */
+  AUTH_TEST_OTP: z.string().optional(),
 };
 
 export interface AuthOptions {
   db: Database;
-  env: { BETTER_AUTH_SECRET: string; BETTER_AUTH_URL: string };
+  env: {
+    NODE_ENV?: string;
+    BETTER_AUTH_SECRET: string;
+    BETTER_AUTH_URL: string;
+    GOOGLE_CLIENT_ID?: string;
+    GOOGLE_CLIENT_SECRET?: string;
+    RESEND_API_KEY?: string;
+    EMAIL_FROM?: string;
+    AUTH_TEST_OTP?: string;
+  };
   /** Origins allowed to call the auth API, e.g. the web app's URL. */
   trustedOrigins: string[];
+  /** Replaces how codes are delivered (tests pass a no-op). */
+  sendCode?: (email: string, code: string) => Promise<void>;
 }
 
 /**
- * Better Auth with email and password sign-in. Users and sessions live in your database
- * (packages/db/src/schema/auth.ts). The Expo plugin lets the Android app keep its session in
- * secure storage.
+ * Better Auth with two ways to sign in: a one-time code sent by email, and Google. A new email
+ * gets an account the first time it signs in. Users and sessions live in your database
+ * (packages/db/src/schema/auth.ts). The Expo plugin keeps the Android app's session in secure
+ * storage.
  */
-export function createBetterAuth({ db, env, trustedOrigins }: AuthOptions) {
+export function createBetterAuth({ db, env, trustedOrigins, sendCode }: AuthOptions) {
+  const production = env.NODE_ENV === "production";
+  const testCode = production ? undefined : env.AUTH_TEST_OTP;
+  const google =
+    env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET
+      ? { google: { clientId: env.GOOGLE_CLIENT_ID, clientSecret: env.GOOGLE_CLIENT_SECRET } }
+      : {};
   return betterAuth({
     baseURL: env.BETTER_AUTH_URL,
     secret: env.BETTER_AUTH_SECRET,
     database: drizzleAdapter(db, { provider: "pg", schema }),
-    emailAndPassword: { enabled: true },
+    socialProviders: google,
     trustedOrigins: [...trustedOrigins, "{{name}}://"],
-    plugins: [expo()],
+    plugins: [
+      expo(),
+      emailOTP({
+        otpLength: 6,
+        expiresIn: 10 * 60,
+        ...(testCode ? { generateOTP: () => testCode } : {}),
+        sendVerificationOTP: async ({ email, otp }) => {
+          if (sendCode) return sendCode(email, otp);
+          await sendSignInCode(
+            {
+              appName: "{{name}}",
+              resendApiKey: env.RESEND_API_KEY,
+              from: env.EMAIL_FROM,
+              production,
+            },
+            email,
+            otp,
+          );
+        },
+      }),
+    ],
   });
 }
 

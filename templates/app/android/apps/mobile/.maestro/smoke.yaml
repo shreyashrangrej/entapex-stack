@@ -1,7 +1,7 @@
-# Opens the app and checks the home screen. Run with `maestro test apps/mobile/.maestro`
+# Opens the app and checks the sign-in screen. Run with `maestro test apps/mobile/.maestro`
 # while the app runs on an emulator or phone (see the entapex-android plugin's check skill).
 appId: host.exp.exponent # Expo Go; a development build uses the app's own package name
 ---
 - launchApp
-- assertVisible: "Created with entapex-stack"
+- assertVisible: "Continue with Google"
 - takeScreenshot: smoke-home

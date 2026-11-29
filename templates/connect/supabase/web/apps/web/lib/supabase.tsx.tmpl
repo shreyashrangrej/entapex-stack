@@ -9,6 +9,17 @@ const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
 const key = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
 export const supabaseConfigured = Boolean(url && key);
 
+/** Whether the project has a sign-in provider turned on, e.g. "google" (public settings). */
+export async function providerEnabled(provider: string): Promise<boolean> {
+  try {
+    const response = await fetch(`${url}/auth/v1/settings`, { headers: { apikey: key ?? "" } });
+    const settings = (await response.json()) as { external?: Record<string, boolean> };
+    return Boolean(settings.external?.[provider]);
+  } catch {
+    return false;
+  }
+}
+
 const SupabaseContext = createContext<Client | null>(null);
 
 /**

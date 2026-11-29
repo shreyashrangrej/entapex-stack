@@ -1,22 +1,22 @@
 // `pnpm api` for Convex: calls your functions as a signed-in test user, the way the apps do.
 //
-//   pnpm api todos.create '{"title":"Hello"}' todos.list
-//   pnpm api todos.create '{"title":"Mine"}' as:other todos.list    another user sees nothing
-//   pnpm api as:nobody todos.list                                    signed out: refused
-//   pnpm api todos.create '{"title":"Hi"}' todos.remove '{"id":"$last"}'
+//   pnpm api account.me                     who the test user is
+//   pnpm api as:other account.me            another user
+//   pnpm api as:nobody account.me           signed out: refused
+//   pnpm api notes.create '{"title":"Hi"}' notes.remove '{"id":"$last"}'   (after pnpm gen)
 //
-// `todos.create` is the `create` function in convex/todos.ts. A function name may be followed
-// by its arguments as JSON; inside it "$last" is the previous result and "$last.<field>" one
-// of its fields. `as:<name>` switches user and `as:nobody` signs out. Exits with 1 if any call
-// fails. Calls run against your dev deployment (the one `pnpm dev` uses), so test users and
-// their data stay there; their ids start with "test".
+// `account.me` is the `me` function in convex/account.ts. A function name may be followed by
+// its arguments as JSON; inside it "$last" is the previous result and "$last.<field>" one of its
+// fields. `as:<name>` switches user and `as:nobody` signs out. Exits with 1 if any call fails.
+// Calls run against your dev deployment (the one `pnpm dev` uses), so test users and their data
+// stay there; their ids start with "test".
 import { existsSync } from "node:fs";
 import { convexRun } from "./convex-run.mjs";
 import { identityFor } from "./test-identity.mjs";
 
 const steps = process.argv.slice(2).filter((arg) => arg !== "--");
 if (steps.length === 0) {
-  console.error("Usage: pnpm api <module.function> [json args] ... e.g. pnpm api todos.list");
+  console.error("Usage: pnpm api <module.function> [json args] ... e.g. pnpm api account.me");
   process.exit(1);
 }
 

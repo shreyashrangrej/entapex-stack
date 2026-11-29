@@ -1,7 +1,4 @@
-import { convexAuthProvider } from "@convex-dev/auth/server";
-import type { AuthConfig } from "convex/server";
-
-// The deployment signs its own access tokens: no keys to set up.
+// Convex trusts the tokens Convex Auth signs (with JWT_PRIVATE_KEY, checked against JWKS).
 export default {
-  providers: [convexAuthProvider()],
-} satisfies AuthConfig;
+  providers: [{ domain: process.env.CONVEX_SITE_URL, applicationID: "convex" }],
+};

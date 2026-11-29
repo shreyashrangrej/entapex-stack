@@ -1,47 +1,64 @@
 "use client";
 
 import { api } from "@{{name}}/server/api";
-import {
-  useSignInWithUsernamePassword,
-  useSignUpWithUsernamePassword,
-} from "@convex-dev/auth/methods/username-password/react";
 import { useAuthActions } from "@convex-dev/auth/react";
 import { useConvexAuth, useQuery } from "convex/react";
 
-/** The signed-in user, from Convex Auth. Screens use this instead of talking to Convex Auth. */
+/** The signed-in user, the same shape for every auth provider. */
+export interface SessionUser {
+  id: string;
+  name: string | null;
+  email: string | null;
+  image: string | null;
+}
+
+/** The signed-in user, from Convex Auth. Pages use this instead of talking to Convex Auth. */
 export function useSession() {
   const { isLoading, isAuthenticated } = useConvexAuth();
   const me = useQuery(api.users.me, isAuthenticated ? {} : "skip");
   const { signOut } = useAuthActions();
-  return {
-    isPending: isLoading || (isAuthenticated && me === undefined),
-    user: isAuthenticated && me ? { name: me.name, email: "" } : null,
-    signOut,
-  };
+  const user: SessionUser | null = isAuthenticated && me ? me : null;
+  return { isPending: isLoading || (isAuthenticated && me === undefined), user, signOut };
 }
 
-const MESSAGES: Record<string, string> = {
-  USER_NOT_FOUND: "Wrong username or password.",
-  INVALID_PASSWORD: "Wrong username or password.",
-  USERNAME_TAKEN: "That username is taken.",
-  PASSWORD_TOO_SHORT: "Use at least 8 characters for the password.",
-};
-
-function problem(result: { status: string; userError?: { error: string } }): string | null {
-  if (result.status === "complete") return null;
-  const code = result.userError?.error;
-  return (code && MESSAGES[code]) ?? code ?? "Something went wrong. Try again.";
+/** Runs a sign-in step and turns a thrown error into a message, or null when it worked. */
+async function attempt(step: () => Promise<unknown>, message: string): Promise<string | null> {
+  try {
+    await step();
+    return null;
+  } catch (error) {
+    if (error instanceof Error && /google/i.test(error.message) && /provider/i.test(error.message))
+      return "Google sign-in isn't set up yet. Add GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET to apps/server/.env (see the README), then restart pnpm dev.";
+    return message;
+  }
 }
 
-/** Username and password sign-in for components/auth-form.tsx. Returns an error or null. */
-export function usePasswordAuth() {
-  const { signIn } = useSignInWithUsernamePassword(api.auth);
-  const { signUp } = useSignUpWithUsernamePassword(api.auth);
+/**
+ * Sign-in for components/sign-in-form.tsx: a one-time code by email, or Google.
+ * Each function returns an error message, or null when it worked.
+ */
+export function useSignIn() {
+  const { signIn } = useAuthActions();
   return {
-    identifier: "username" as "email" | "username",
-    signIn: async ({ identifier, password }: { identifier: string; password: string }) =>
-      problem(await signIn({ username: identifier, password })),
-    signUp: async ({ identifier, password }: { identifier: string; password: string; name?: string }) =>
-      problem(await signUp({ username: identifier, password })),
+    sendCode: (email: string) =>
+      attempt(() => signIn("email-code", { email }), "We couldn't send a code to that email."),
+    verifyCode: (email: string, code: string) =>
+      attempt(
+        async () => {
+          const { signingIn } = await signIn("email-code", { email, code });
+          if (!signingIn) throw new Error("Wrong code");
+        },
+        "That code didn't work. Check it, or send a new one.",
+      ),
+    google: () =>
+      attempt(
+        () => signIn("google", { redirectTo: window.location.origin }),
+        "Google sign-in didn't start. Try again.",
+      ),
+    /** Where the code shows up when no email service is set up. */
+    codeHint:
+      process.env.NODE_ENV === "production"
+        ? ""
+        : "No email service yet? The code is printed in the terminal running pnpm dev.",
   };
 }

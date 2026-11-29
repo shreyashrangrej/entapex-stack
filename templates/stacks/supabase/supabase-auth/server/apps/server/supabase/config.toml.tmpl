@@ -13,12 +13,38 @@ major_version = 17
 [studio]
 port = 54323
 
+# Every email local Supabase sends (sign-in codes) lands in this inbox: http://127.0.0.1:54324
+[local_smtp]
+enabled = true
+port = 54324
+
 [auth]
 site_url = "http://localhost:3000"
-additional_redirect_urls = ["http://localhost:3000", "{{name}}://"]
+additional_redirect_urls = ["http://localhost:3000", "{{name}}://", "exp://**"]
 enable_signup = true
 
+[auth.rate_limit]
+# Sign-in emails per hour. The default (2) is too few for local testing; lower it for launch.
+email_sent = 100
+
+# Sign in with a one-time code by email. New emails get an account on first sign-in.
 [auth.email]
-enable_signup = true
-# Sign in right after signing up while developing. Turn this on before you launch.
+enabled = true
 enable_confirmations = false
+otp_length = 6
+otp_expiry = 600
+
+# The email that carries the code. Hosted projects: set the same template under
+# Authentication → Emails → Magic link, and an SMTP server (e.g. Resend) under SMTP settings.
+[auth.email.template.magic_link]
+subject = "Your sign-in code"
+content_path = "./supabase/templates/sign-in-code.html"
+
+# "Continue with Google": create an OAuth client in the Google Cloud console with the redirect URI
+# http://127.0.0.1:54321/auth/v1/callback, put its id and secret in apps/server/supabase/.env as
+# GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET, set enabled = true, and restart Supabase.
+[auth.external.google]
+enabled = false
+client_id = "env(GOOGLE_CLIENT_ID)"
+secret = "env(GOOGLE_CLIENT_SECRET)"
+skip_nonce_check = true

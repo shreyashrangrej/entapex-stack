@@ -2,9 +2,9 @@ import * as AuthSession from "expo-auth-session";
 import * as SecureStore from "expo-secure-store";
 import * as WebBrowser from "expo-web-browser";
 
-// WorkOS AuthKit for a phone app: sign-in opens WorkOS's hosted page in the browser
-// (OAuth with PKCE, no secret in the app). The refresh token is kept in secure storage and
-// short-lived access tokens are fetched with it when needed.
+// WorkOS for a phone app. Google opens in the browser (OAuth with PKCE, no secret in the app);
+// email codes go through the backend, which holds WORKOS_API_KEY (lib/email-code.ts). The
+// refresh token is kept in secure storage and short-lived access tokens are fetched with it.
 
 WebBrowser.maybeCompleteAuthSession();
 
@@ -17,6 +17,7 @@ export interface WorkosUser {
   email: string;
   firstName: string | null;
   lastName: string | null;
+  profilePictureUrl: string | null;
 }
 
 interface Stored {
@@ -24,8 +25,15 @@ interface Stored {
   user: WorkosUser;
 }
 
-interface TokenResponse {
-  user: { id: string; email: string; first_name: string | null; last_name: string | null };
+/** What WorkOS's authenticate endpoint returns, also passed through by the backend. */
+export interface TokenResponse {
+  user: {
+    id: string;
+    email: string;
+    first_name: string | null;
+    last_name: string | null;
+    profile_picture_url?: string | null;
+  };
   access_token: string;
   refresh_token: string;
 }
@@ -60,7 +68,11 @@ async function authenticate(body: Record<string, string>) {
     body: JSON.stringify({ client_id: clientId, ...body }),
   });
   if (!res.ok) throw new Error(`WorkOS sign-in failed (${res.status}): ${await res.text()}`);
-  const data = (await res.json()) as TokenResponse;
+  await save((await res.json()) as TokenResponse);
+}
+
+/** Keeps a new sign-in: the user and refresh token in secure storage, the access token in memory. */
+export async function save(data: TokenResponse) {
   const stored: Stored = {
     refreshToken: data.refresh_token,
     user: {
@@ -68,6 +80,7 @@ async function authenticate(body: Record<string, string>) {
       email: data.user.email,
       firstName: data.user.first_name,
       lastName: data.user.last_name,
+      profilePictureUrl: data.user.profile_picture_url ?? null,
     },
   };
   await SecureStore.setItemAsync(STORE_KEY, JSON.stringify(stored));
@@ -87,9 +100,11 @@ function expiry(token: string): number {
   return (JSON.parse(json) as { exp: number }).exp * 1000;
 }
 
-/** Opens WorkOS's hosted page. Resolves to true once signed in. */
-export async function signInWithBrowser(mode: "sign-in" | "sign-up"): Promise<boolean> {
-  // Add this redirect URI in the WorkOS dashboard (Redirects). In Expo Go it starts with exp://.
+/**
+ * Google sign-in in the browser. Resolves to true once signed in, false if it was cancelled.
+ * Add the redirect URI in the WorkOS dashboard (Redirects); in Expo Go it starts with exp://.
+ */
+export async function signInWithGoogle(): Promise<boolean> {
   const redirectUri = AuthSession.makeRedirectUri({ path: "callback" });
   const request = new AuthSession.AuthRequest({
     clientId,
@@ -97,7 +112,7 @@ export async function signInWithBrowser(mode: "sign-in" | "sign-up"): Promise<bo
     responseType: AuthSession.ResponseType.Code,
     usePKCE: true,
     scopes: [],
-    extraParams: { provider: "authkit", ...(mode === "sign-up" ? { screen_hint: "sign-up" } : {}) },
+    extraParams: { provider: "GoogleOAuth" },
   });
   const result = await request.promptAsync({ authorizationEndpoint: `${API}/authorize` });
   if (result.type !== "success" || !result.params.code || !request.codeVerifier) return false;

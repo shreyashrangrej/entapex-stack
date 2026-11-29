@@ -32,15 +32,21 @@ installing). Flows live in `apps/mobile/.maestro/`. A flow for a feature:
 appId: host.exp.exponent # Expo Go; a development build uses its own package name
 ---
 - launchApp
-- tapOn: "Sign in"
-- tapOn: "Email"
-- inputText: "test@example.com"
-- tapOn: "Password"
-- inputText: "test-password-1"
-- tapOn: "Sign in"
-- assertVisible: "Todos"
-- takeScreenshot: .entapex/screenshots/android-todos
+- tapOn: "you@example.com" # the email field
+- inputText: "maestro-test@example.com"
+- tapOn: "Continue with email"
+- tapOn: "Code"
+- inputText: "424242" # the test code: start pnpm dev with AUTH_TEST_OTP=424242
+- tapOn: "Continue"
+- assertVisible: "You're signed in"
+- tapOn: "Notes" # then the feature you're checking
+- takeScreenshot: .entapex/screenshots/android-notes
 ```
+
+The fixed code works with Better Auth and Convex Auth when `pnpm dev` was started with
+`AUTH_TEST_OTP=424242` (never in production). With Supabase Auth, read the code from the local
+inbox at http://127.0.0.1:54324. Clerk and WorkOS email real codes: use a `+clerk_test` address
+(code 424242) for Clerk, and ask a person for WorkOS.
 
 Run it: `maestro test apps/mobile/.maestro/<flow>.yaml` ($ARGUMENTS). Look at the screenshots.
 

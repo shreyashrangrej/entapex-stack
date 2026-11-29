@@ -99,7 +99,7 @@ function mapRows(config: StackConfig): [string, string][] {
   if (config.backend === "supabase") {
     rows.push(
       ["`packages/db`", "Database types (`src/database.types.ts`, from `supabase gen types`)"],
-      ["`packages/api`", "Typed queries both apps share, e.g. `todos.list(supabase)`"],
+      ["`packages/api`", "Typed queries both apps share, one file per feature"],
     );
   }
   rows.push(["`packages/tsconfig`", "Shared TypeScript settings"]);
@@ -118,18 +118,21 @@ function appSeams(config: StackConfig): string {
   return `Screens in ${apps} never talk to the auth provider or the backend directly. They use:
 
 - \`useSession()\` from \`lib/session\`: the signed-in user and \`signOut\` (${AUTH_LABEL[config.auth]}).
-- a data hook per feature, like \`useTodos()\` in \`hooks/use-todos.ts\`.
+- \`useSignIn()\` from \`lib/session\`: what the sign-in form calls (email code, Google). The form
+  itself is \`components/sign-in-form.tsx\`; the signed-in screen is \`components/account.tsx\`.
+- a data hook per feature in \`hooks/\`, like \`useNotes()\` in \`hooks/use-notes.ts\`.
 `;
 }
 
 function howItWorks(config: StackConfig): string {
-  const screens = `${config.platforms.includes("web") ? "   - web: `apps/web/app/todos/page.tsx`\n" : ""}${config.platforms.includes("android") ? "   - Android: `apps/mobile/app/todos.tsx`\n" : ""}`;
+  const screens = `${config.platforms.includes("web") ? "   - web: `apps/web/app/<name>/page.tsx`\n" : ""}${config.platforms.includes("android") ? "   - Android: `apps/mobile/app/<name>.tsx`\n" : ""}`;
   const name = config.name;
   if (config.backend === "drizzle")
     return `
 ## How a feature flows
 
-The sample feature is a todo list. Follow it when you add your own:
+New projects only have sign-in; there is no sample feature. \`pnpm gen feature\` writes the
+first version of each piece below, so start there. The pieces:
 
 1. **Table** in \`packages/db/src/schema/\`, exported from \`schema/index.ts\`. Then run
    \`pnpm --filter @${name}/db db:generate\` to create the migration. The server applies it on start.
@@ -146,14 +149,15 @@ the server uses a local PGlite database, so \`pnpm dev\` works with no setup.
     return `
 ## How a feature flows
 
-The sample feature is a todo list. Follow it when you add your own:
+New projects only have sign-in; there is no sample feature. \`pnpm gen feature\` writes the
+first version of each piece below, so start there. The pieces:
 
 1. **Table and policies**: \`pnpm --filter @${name}/server db:new <name>\` creates a migration in
    \`apps/server/supabase/migrations/\`. Create the table, enable row-level security and add
-   policies like the todos migration does. Never edit a migration that has already run.
+   policies so each user only reaches their own rows. Never edit a migration that has already run.
 2. **Types**: \`pnpm --filter @${name}/server db:types\` regenerates \`packages/db/src/database.types.ts\`
    (needs the local stack running). Without Docker, edit that file by hand to match the migration.
-3. **Queries** in \`packages/api/src/\`, like \`todos.ts\`. Row-level security already limits rows
+3. **Queries** in \`packages/api/src/<name>.ts\`. Row-level security already limits rows
    to the signed-in user, so queries don't filter by user.
 4. **A data hook** in each app's \`hooks/\` wraps the queries with TanStack Query.
 5. **Screens** use the hook and \`useSession()\`:
@@ -162,7 +166,8 @@ ${appSeams(config)}`;
   return `
 ## How a feature flows
 
-The sample feature is a todo list. Follow it when you add your own:
+New projects only have sign-in; there is no sample feature. \`pnpm gen feature\` writes the
+first version of each piece below, so start there. The pieces:
 
 1. **Table** in \`apps/server/convex/schema.ts\`, with a \`userId\` field and a \`by_user\` index.
 2. **Functions** in \`apps/server/convex/<name>.ts\` (queries and mutations). Start each one with
@@ -201,7 +206,7 @@ function setupSteps(config: StackConfig): string[] {
   }
   if (auth === "workos") {
     steps.push(
-      "Create an application at https://dashboard.workos.com and turn on AuthKit. Under Redirects, add `http://localhost:3000/callback`" +
+      "Create an application at https://dashboard.workos.com. Under Redirects, add `http://localhost:3000/callback`" +
         (config.platforms.includes("android")
           ? " and the Android app's redirect (Expo Go prints it as `exp://…/--/callback`; builds use `" +
             config.name +
@@ -441,7 +446,7 @@ function readme(config: StackConfig): string {
   const devLines = ["pnpm install", "pnpm dev"];
   return `# ${config.name}
 
-Created with [entapex-stack](https://github.com/ShreyashRangrej/entapex-stack).
+Created with [entapex-stack](https://stack.entapex.com).
 
 ## Stack
 
@@ -460,7 +465,54 @@ ${table(commands(config), ["Command", "What it does"])}
 ## Layout
 
 ${table(mapRows(config), ["Path", "What it is"])}
-${setupSection(config)}${databaseSection(config)}`;
+${signInSection(config)}${setupSection(config)}${databaseSection(config)}`;
+}
+
+/** How sign-in works for the chosen provider: where codes show up, and turning on Google. */
+function signInSection(config: StackConfig): string {
+  const { auth, backend } = config;
+  const server =
+    backend === "convex"
+      ? "`apps/server/.env` (`pnpm dev` copies it into Convex)"
+      : "`apps/server/.env`";
+  const resend = `To email them instead, add \`RESEND_API_KEY\` (https://resend.com/api-keys) and \`EMAIL_FROM\` (an address on a domain you verified in Resend) to ${server}.`;
+  const google = (redirect: string) =>
+    `**Continue with Google:** create an OAuth client (Web application) in the Google Cloud console → APIs & Services → Credentials, with the redirect URI \`${redirect}\`. Put its id and secret in ${server} as \`GOOGLE_CLIENT_ID\` and \`GOOGLE_CLIENT_SECRET\`, then restart \`pnpm dev\`. Until then the button explains what's missing.`;
+  let body: string;
+  if (auth === "better-auth" || auth === "convex-auth") {
+    const redirect =
+      auth === "convex-auth"
+        ? "http://127.0.0.1:3211/api/auth/callback/google"
+        : backend === "convex"
+          ? "http://localhost:3000/api/auth/callback/google"
+          : "http://localhost:4000/api/auth/callback/google";
+    const where =
+      backend === "convex"
+        ? "the Convex logs, which `pnpm dev` shows in its terminal"
+        : "the terminal running `pnpm dev`";
+    body = `**Email codes:** while developing, codes are printed in ${where}. ${resend} In production an email service is required.
+
+${google(redirect)}`;
+  } else if (auth === "supabase-auth") {
+    body = `**Email codes:** local Supabase doesn't send real email. Codes land in its test inbox at http://127.0.0.1:54324. For a hosted project, set an SMTP server (for example Resend) under Authentication → Emails → SMTP settings, and the code template from \`apps/server/supabase/templates/sign-in-code.html\` under Magic link.
+
+**Continue with Google:** create an OAuth client in the Google Cloud console with the redirect URI \`http://127.0.0.1:54321/auth/v1/callback\`, put its id and secret in \`apps/server/supabase/.env\` as \`GOOGLE_CLIENT_ID\` and \`GOOGLE_CLIENT_SECRET\`, set \`enabled = true\` under \`[auth.external.google]\` in \`supabase/config.toml\`, and restart Supabase. Hosted projects: Authentication → Sign In / Providers → Google.`;
+  } else if (auth === "clerk") {
+    body = `In the Clerk dashboard → Configure → User & authentication, make **email address** the only required field, turn on **Email verification code**, and turn on **Google** under SSO connections (development instances use Clerk's shared Google credentials, so there's nothing else to set up). Clerk emails the codes.
+
+Testing: any address with \`+clerk_test\` (for example \`ada+clerk_test@example.com\`) takes the code \`424242\` and gets no email.`;
+  } else {
+    body = `In the WorkOS dashboard → Authentication, turn on **Magic Auth** (email codes) and **Google OAuth** (staging environments can use WorkOS's demo Google credentials). WorkOS emails the codes; while developing they're also printed in the terminal running \`pnpm dev\`.${config.platforms.includes("android") ? " The phone app's codes go through the backend, which needs `WORKOS_API_KEY`." : ""}`;
+  }
+  return `
+## Sign-in
+
+The apps start with a sign-in form: **Continue with Google**, or **continue with email**, which
+sends a one-time code. New emails get an account on their first sign-in. Signed in, you see your
+account and a sign-out button; everything else is yours to build.
+
+${body}
+`;
 }
 
 function setupSection(config: StackConfig): string {

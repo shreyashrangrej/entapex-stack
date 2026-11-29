@@ -105,7 +105,7 @@ ${l.data}
 ${l.state}
 
   useEffect(() => {
-    if (!isPending && !user) window.location.replace("/sign-in");
+    if (!isPending && !user) window.location.replace("/");
   }, [isPending, user]);
 
   async function onAdd(event: FormEvent<HTMLFormElement>) {
@@ -201,7 +201,7 @@ ${l.data}
 ${l.state}
 
   if (isPending) return null;
-  if (!user) return <Redirect href="/sign-in" />;
+  if (!user) return <Redirect href="/" />;
 
   async function add() {
     if (!(${l.canSubmit})) return;

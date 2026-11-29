@@ -1,6 +1,12 @@
 import { defineConfig, devices } from "@playwright/test";
 
 /**
+ * Tests sign in with this code: the servers Playwright starts accept it for any email (only
+ * outside production). Providers that email codes themselves read the real code instead.
+ */
+export const TEST_CODE = "424242";
+
+/**
  * Browser tests for the web app (`pnpm e2e`). They start `pnpm dev` for the whole project
  * (web app and backend) unless it is already running.
  */
@@ -20,5 +26,6 @@ export default defineConfig({
     timeout: 240_000,
     // Stop the servers `pnpm dev` started, not only pnpm itself.
     gracefulShutdown: { signal: "SIGTERM", timeout: 10_000 },
+    env: { AUTH_TEST_OTP: TEST_CODE },
   },
 });

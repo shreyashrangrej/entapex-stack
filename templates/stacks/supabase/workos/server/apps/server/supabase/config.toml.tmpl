@@ -22,3 +22,15 @@ additional_redirect_urls = ["http://localhost:3000", "{{name}}://"]
 [auth.third_party.workos]
 enabled = true
 issuer_url = "env(WORKOS_ISSUER_URL)"
+
+# The phone app's email sign-in codes (supabase/functions/workos-code). `supabase start` serves
+# it. The app calls it before anyone is signed in, so it doesn't require a Supabase session.
+[functions.workos-code]
+verify_jwt = false
+
+[edge_runtime]
+enabled = true
+
+[edge_runtime.secrets]
+WORKOS_CLIENT_ID = "env(WORKOS_CLIENT_ID)"
+WORKOS_API_KEY = "env(WORKOS_API_KEY)"
