@@ -1,0 +1,112 @@
+name: Evals
+
+# Agents build products in fresh projects, then get scored (see evals/README.md). Results are
+# committed to evals/results/ and the scorecard at /scorecard on the website.
+#
+# Needs an ANTHROPIC_API_KEY or CLAUDE_CODE_OAUTH_TOKEN (`claude setup-token`) repository secret,
+# billed per run (roughly $5–25 each). Without one, the runs are skipped.
+#   Nightly: one easy product on the default setup.
+#   Sundays: two products on three other setups.
+#   By hand: Actions → Evals → Run workflow, with any products and setup.
+
+on:
+  schedule:
+    - cron: "0 2 * * *"
+    - cron: "0 5 * * 0"
+  workflow_dispatch:
+    inputs:
+      products:
+        description: Products (space-separated), or all
+        default: habit-tracker
+        required: true
+      setup:
+        description: Setup (see pnpm eval --list)
+        default: web-android-drizzle-neon-better-auth
+        required: true
+
+permissions:
+  contents: write
+
+concurrency:
+  group: evals
+  cancel-in-progress: false
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      enabled: ${{ steps.plan.outputs.enabled }}
+      matrix: ${{ steps.plan.outputs.matrix }}
+    steps:
+      - id: plan
+        env:
+          HAS_KEY: ${{ secrets.ANTHROPIC_API_KEY != '' || secrets.CLAUDE_CODE_OAUTH_TOKEN != '' }}
+          EVENT: ${{ github.event_name }}
+          SCHEDULE: ${{ github.event.schedule }}
+          PRODUCTS: ${{ inputs.products }}
+          SETUP: ${{ inputs.setup }}
+        run: |
+          if [ "$HAS_KEY" != "true" ]; then
+            echo "::notice::No ANTHROPIC_API_KEY or CLAUDE_CODE_OAUTH_TOKEN secret, so no evals ran."
+            echo "enabled=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          if [ "$EVENT" = "workflow_dispatch" ]; then
+            matrix=$(jq -cn --arg p "$PRODUCTS" --arg s "$SETUP" '[{products: $p, setup: $s}]')
+          elif [ "$SCHEDULE" = "0 5 * * 0" ]; then
+            matrix='[{"products":"habit-tracker marketplace","setup":"web-convex-convex-auth"},{"products":"habit-tracker marketplace","setup":"web-supabase-supabase-auth"},{"products":"habit-tracker marketplace","setup":"android-drizzle-neon-better-auth"}]'
+          else
+            matrix='[{"products":"habit-tracker","setup":"web-android-drizzle-neon-better-auth"}]'
+          fi
+          echo "enabled=true" >> "$GITHUB_OUTPUT"
+          echo "matrix=$matrix" >> "$GITHUB_OUTPUT"
+
+  eval:
+    needs: plan
+    if: needs.plan.outputs.enabled == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    strategy:
+      fail-fast: false
+      # One at a time: each run commits its results to main.
+      max-parallel: 1
+      matrix:
+        include: ${{ fromJSON(needs.plan.outputs.matrix) }}
+    name: ${{ matrix.setup }} · ${{ matrix.products }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Install Claude Code
+        run: |
+          curl -fsSL https://claude.ai/install.sh | bash
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+      - name: Run the evals
+        # A low score isn't a failed workflow; the scorecard shows it.
+        continue-on-error: true
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          PRODUCTS: ${{ matrix.products }}
+          SETUP: ${{ matrix.setup }}
+        run: |
+          git config --global user.name "entapex evals"
+          git config --global user.email "evals@users.noreply.github.com"
+          # shellcheck disable=SC2086
+          pnpm eval $PRODUCTS --setup "$SETUP"
+      - name: Commit the results
+        env:
+          SETUP: ${{ matrix.setup }}
+        run: |
+          git add evals/results evals/scorecard.json
+          if git diff --cached --quiet; then
+            echo "No results to commit."
+            exit 0
+          fi
+          git commit -m "Eval results: $SETUP"
+          git pull --rebase origin main
+          git push origin HEAD:main

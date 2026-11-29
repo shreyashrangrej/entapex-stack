@@ -15,6 +15,7 @@ export function baseOptions(): BaseLayoutProps {
     links: [
       { text: "Docs", url: "/docs", active: "nested-url" },
       { text: "Build your stack", url: "/#builder" },
+      { text: "Scorecard", url: "/scorecard" },
     ],
     githubUrl,
   };

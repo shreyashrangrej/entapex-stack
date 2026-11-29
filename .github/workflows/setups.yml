@@ -13,6 +13,10 @@ on:
       - ".github/workflows/setups.yml"
   push:
     branches: [main]
+    # Eval results are data; they don't change what the CLI creates.
+    paths-ignore:
+      - "evals/results/**"
+      - "evals/scorecard.json"
   workflow_dispatch:
 
 concurrency:

@@ -1,0 +1,78 @@
+---
+title: Evals
+description: How we measure whether coding agents can really build products on entapex-stack, and how to run an eval yourself.
+---
+
+Templates, skills and plugins only matter if agents build working products with them. Evals check
+that, end to end, and the results go on the [scorecard](/scorecard).
+
+## What one eval does
+
+1. **Creates a fresh project** with the CLI from the current commit, for one setup (the default is
+   web + Android, Drizzle on Neon, Better Auth), and installs its Claude Code plugins.
+2. **Asks Claude Code to build a product** with the entapex workflow, one headless run per step:
+   `/entapex:spec <the request>`, then `plan`, `build` and `verify`. Nobody answers questions or
+   fixes anything in between.
+3. **Checks the result ourselves**: `pnpm check`, `pnpm build` and, for web setups, the browser
+   tests with `pnpm e2e`.
+4. **Asks a judge**: a second, smaller model reads the request, the agent's spec, its verify report
+   and the list of changed files, and grades how well the result matches the request.
+5. **Saves the result** to `evals/results/<date>/`, with the agent's spec, plan and verify report
+   as evidence, and rebuilds the scorecard.
+
+## The score
+
+| Part | Points | What it measures |
+| --- | --- | --- |
+| Criteria proven | 30 | Acceptance criteria in the spec that the verify report shows working, with evidence |
+| `pnpm check` | 20 | Lint, type check and unit tests pass |
+| `pnpm build` | 15 | Every app builds for production |
+| Browser tests | 10 | `pnpm e2e` passes (web setups only) |
+| Judge | 15 | 0–10 grade against the request |
+| Plan done | 10 | Plan tasks the agent ticked off |
+
+Parts that don't apply are left out and the rest scaled to 100, so an Android-only setup isn't
+marked down for having no browser tests. A criterion the agent couldn't check counts as not proven.
+
+## The products
+
+Each is one feature-sized request, written the way a person would ask for it:
+
+| Product | Difficulty | What it tests |
+| --- | --- | --- |
+| `habit-tracker` | easy | Per-user data, a derived value (streaks), edit and delete |
+| `reading-list` | easy | Statuses, a filter, counts, a rating rule |
+| `marketplace` | medium | Public reads, owner-only writes, search, a detail page |
+| `team-chat` | hard | Membership, access rules across two tables, live updates |
+
+They live in `evals/products/` as Markdown. Add one by copying a file and changing the request.
+
+## Run an eval
+
+You need Claude Code signed in (or `ANTHROPIC_API_KEY` set). Each run is a long agent session,
+roughly 30–90 minutes, and uses your plan's usage or bills your API key.
+
+```bash
+pnpm eval --list                          # products and setups
+pnpm eval habit-tracker                   # one product, the default setup
+pnpm eval habit-tracker marketplace --setup web-convex-convex-auth
+pnpm eval all --keep                      # keep the project folders to look at afterwards
+```
+
+The agent runs with permission checks off, inside a temporary folder, so run evals on a machine or
+CI runner you're happy for an agent to use. Each step has a time and cost limit; `--budget <usd>`
+caps a whole run.
+
+## Nightly runs
+
+The **Evals** workflow in GitHub Actions runs `habit-tracker` on the default setup every night, and
+two products on three other setups every Sunday. It commits the results, which updates the
+scorecard. It needs an `ANTHROPIC_API_KEY` or `CLAUDE_CODE_OAUTH_TOKEN` repository secret; without
+one, it skips. Start a run by hand from **Actions → Evals → Run workflow**.
+
+## What evals don't cover yet
+
+- Android criteria are checked by the agent with Maestro when an emulator is available; on CI
+  runners without one, they count as not proven.
+- Merging: evals stop at a verified feature branch. The autopilot flow (pull request, review,
+  merge) is tested separately.

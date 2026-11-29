@@ -1,0 +1,62 @@
+{
+  "id": "2026-11-29-habit-tracker-web-android-drizzle-neon-better-auth",
+  "product": "habit-tracker",
+  "setup": "web-android-drizzle-neon-better-auth",
+  "date": "2026-11-29T09:30:51.555Z",
+  "model": "claude-opus-5-5",
+  "commit": "1a9418f+changes",
+  "feature": "habits",
+  "criteria": {
+    "total": 9,
+    "passed": 8,
+    "failed": 0,
+    "unchecked": 1
+  },
+  "tasks": {
+    "total": 7,
+    "done": 7
+  },
+  "checks": {
+    "check": "pass",
+    "build": "pass",
+    "e2e": "pass"
+  },
+  "judge": {
+    "score": 8,
+    "summary": "Every requested behaviour is covered by the verify report: create/list with streak, toggle, edit/delete with confirmation, per-user privacy, and web plus signed-out checks. The Android screen (AC8, and the Android parts of AC7 and AC9) was only bundled, never run on a device or emulator, so those criteria are unverified rather than confirmed working."
+  },
+  "score": 94,
+  "costUsd": 4.08,
+  "durationSec": 779,
+  "turns": 37,
+  "stages": [
+    {
+      "stage": "spec",
+      "ok": true,
+      "costUsd": 0.5,
+      "turns": 3,
+      "durationSec": 51
+    },
+    {
+      "stage": "plan",
+      "ok": true,
+      "costUsd": 0.35,
+      "turns": 3,
+      "durationSec": 35
+    },
+    {
+      "stage": "build",
+      "ok": true,
+      "costUsd": 2.09,
+      "turns": 2,
+      "durationSec": 449
+    },
+    {
+      "stage": "verify",
+      "ok": true,
+      "costUsd": 0.95,
+      "turns": 29,
+      "durationSec": 191
+    }
+  ]
+}

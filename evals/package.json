@@ -1,0 +1,24 @@
+{
+  "name": "@entapex/evals",
+  "version": "0.0.0",
+  "private": true,
+  "license": "MIT",
+  "description": "Agent evals: build a product in a fresh entapex-stack project, then score the result.",
+  "type": "module",
+  "exports": {
+    ".": "./src/types.ts",
+    "./scorecard.json": "./scorecard.json"
+  },
+  "scripts": {
+    "eval": "node src/run.ts",
+    "report": "node src/report.ts",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "@entapex/tsconfig": "workspace:*",
+    "@types/node": "^22",
+    "typescript": "7.0.2",
+    "vitest": "5.1.2"
+  }
+}

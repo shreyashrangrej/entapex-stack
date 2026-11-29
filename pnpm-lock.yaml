@@ -190,6 +190,9 @@ importers:
       '@base-ui/react':
         specifier: ^1.9.0
         version: 1.9.0(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      '@entapex/evals':
+        specifier: workspace:*
+        version: link:../../evals
       '@entapex/stack-config':
         specifier: workspace:*
         version: link:../../packages/stack-config
@@ -260,6 +263,21 @@ importers:
       typescript:
         specifier: 7.0.2
         version: 7.0.2
+
+  evals:
+    devDependencies:
+      '@entapex/tsconfig':
+        specifier: workspace:*
+        version: link:../packages/tsconfig
+      '@types/node':
+        specifier: ^22
+        version: 22.20.7
+      typescript:
+        specifier: 7.0.2
+        version: 7.0.2
+      vitest:
+        specifier: 5.1.2
+        version: 5.1.2(@types/node@22.20.7)(vite@8.4.0(@types/node@22.20.7)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))
 
   packages/create-entapex-stack:
     dependencies:

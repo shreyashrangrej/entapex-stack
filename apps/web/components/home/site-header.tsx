@@ -13,6 +13,7 @@ const LINKS = [
   { href: "/docs", label: "Docs" },
   { href: "/#builder", label: "Build your stack" },
   { href: "/docs/autopilot", label: "Autopilot" },
+  { href: "/scorecard", label: "Scorecard" },
   { href: "/docs/roadmap", label: "Roadmap" },
 ];
 
