@@ -4,7 +4,7 @@
   "version": "0.1.0",
   "description": "Releases for entapex-stack projects: versions and changelogs, GitHub releases that deploy the web app and the Android app, checks after a release, and rollback.",
   "author": { "name": "entapex-stack contributors" },
-  "homepage": "https://github.com/ShreyashRangrej/entapex-stack",
+  "homepage": "https://stack.entapex.com/docs/plugins",
   "repository": "https://github.com/ShreyashRangrej/entapex-stack",
   "license": "MIT",
   "keywords": ["entapex-stack", "release", "changelog", "deploy", "rollback"]

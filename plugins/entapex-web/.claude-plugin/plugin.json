@@ -4,7 +4,7 @@
   "version": "0.1.0",
   "description": "Web skills for entapex-stack projects: design rules for shadcn/ui pages, Playwright page checks with screenshots, and Vercel deploys.",
   "author": { "name": "entapex-stack contributors" },
-  "homepage": "https://github.com/ShreyashRangrej/entapex-stack",
+  "homepage": "https://stack.entapex.com/docs/plugins",
   "repository": "https://github.com/ShreyashRangrej/entapex-stack",
   "license": "MIT",
   "keywords": ["entapex-stack", "nextjs", "shadcn", "playwright", "vercel"]

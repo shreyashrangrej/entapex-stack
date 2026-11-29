@@ -1,0 +1,16 @@
+# GitGuardian (ggshield and the GitHub app): values that look like secrets but are public on purpose.
+# Each match is the SHA-256 of the value, so the list doesn't repeat it.
+version: 2
+secret:
+  ignored_matches:
+    # packages/create-entapex-stack/src/env.ts: the anon key that every local `supabase start`
+    # uses (iss "supabase-demo"). Supabase publishes it; it only works against a local instance.
+    - name: Supabase local demo anon key
+      match: bf1725a8f98bea37e88618702e725ba84bd8acdb2647c5e0ed638bfd685791cf
+    # templates/stacks/drizzle/better-auth/.../test-auth.ts.tmpl: signs throwaway sessions for
+    # in-memory test calls; never used by a running server.
+    - name: Better Auth test-only secret
+      match: 8f71615b578b02559449047ab5fcf1762d5760f78802cdcf006e779e033c32bd
+    # Password for the throwaway users the generated projects' tests create.
+    - name: Test user password
+      match: c2852cf707649f8392a055b4598e84206f13628b6f5807b1c8a6711b2598ef42

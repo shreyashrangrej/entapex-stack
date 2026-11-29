@@ -3,6 +3,24 @@
   "version": "0.1.0",
   "description": "Create an entapex-stack project: a Turborepo for web and Android apps, ready for coding agents.",
   "license": "MIT",
+  "homepage": "https://stack.entapex.com",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/shreyashrangrej/entapex-stack.git",
+    "directory": "packages/create-entapex-stack"
+  },
+  "bugs": "https://github.com/shreyashrangrej/entapex-stack/issues",
+  "keywords": [
+    "create",
+    "turborepo",
+    "nextjs",
+    "expo",
+    "android",
+    "coding-agents",
+    "claude-code",
+    "starter",
+    "monorepo"
+  ],
   "type": "module",
   "bin": {
     "create-entapex-stack": "./dist/index.mjs"

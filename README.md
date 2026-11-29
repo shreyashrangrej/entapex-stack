@@ -15,7 +15,7 @@ and get a project with the generators, skills and plugins agents need to build, 
 ![pnpm only](https://img.shields.io/badge/pnpm-only-f69220?logo=pnpm&logoColor=white)
 ![Status](https://img.shields.io/badge/status-early%20preview-6d4aff)
 
-[Quick start](#quick-start) · [Docs](apps/web/content/docs) · [Plugins](#plugins-from-spec-to-release) · [Roadmap](#roadmap)
+**[stack.entapex.com](https://stack.entapex.com)** · [Docs](https://stack.entapex.com/docs) · [Build your stack](https://stack.entapex.com/#builder) · [Quick start](#quick-start) · [Roadmap](#roadmap)
 
 </div>
 
@@ -51,7 +51,7 @@ pnpm create entapex-stack@latest my-app
 
 ## Pick your stack
 
-Choose on the website, or answer the CLI's questions. **39 setups**, and CI builds and tests every one of them.
+Choose on [the website](https://stack.entapex.com/#builder), or answer the CLI's questions. **39 setups**, and CI builds and tests every one of them.
 
 | Question         | Options                                                                                    |
 | ---------------- | ------------------------------------------------------------------------------------------ |
@@ -161,7 +161,7 @@ pnpm dev     # every app: web on :3000, Expo QR code for Android
 pnpm check   # lint, type check, unit tests
 ```
 
-See the [quick start](apps/web/content/docs/quick-start.mdx) and [every CLI option](apps/web/content/docs/cli-options.mdx).
+See the [quick start](https://stack.entapex.com/docs/quick-start) and [every CLI option](https://stack.entapex.com/docs/cli-options).
 
 ## Work on entapex-stack
 
@@ -195,7 +195,7 @@ Read the [contributing guide](CONTRIBUTING.md) and the [code of conduct](CODE_OF
 - [ ] **Launch**: npm publish, website deploy, `upgrade` and `doctor`
 - [ ] **Next**: iOS, Desktop, Cloudflare Workers, Docker
 
-Details in the [roadmap](apps/web/content/docs/roadmap.mdx).
+Details in the [roadmap](https://stack.entapex.com/docs/roadmap).
 
 ## License
 

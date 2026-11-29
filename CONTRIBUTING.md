@@ -14,7 +14,8 @@ By taking part you agree to follow the [Code of Conduct](CODE_OF_CONDUCT.md).
 - **Fix something.** Issues labelled `good first issue` are small and well scoped.
 - **Improve a template, skill or plugin.** If an agent keeps getting something wrong in generated
   projects, the fix usually belongs in `AGENTS.md`, a generator or a skill.
-- **Improve the docs.** They live in `apps/web/content/docs` as MDX.
+- **Improve the docs** at [stack.entapex.com/docs](https://stack.entapex.com/docs). They live in
+  `apps/web/content/docs` as MDX.
 - **Propose a new option**, like a backend or auth provider. Open an issue first: every option
   multiplies the setups CI has to build, so we talk about it before anyone writes code.
 

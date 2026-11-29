@@ -1,6 +1,8 @@
 import { createGetUrl } from "fumadocs-core/source";
 
 export const appName = "entapex-stack";
+/** The public site. Set NEXT_PUBLIC_SITE_URL to override it, for example on preview deploys. */
+export const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://stack.entapex.com";
 export const docsRoute = "/docs";
 export const docsImageRoute = "/og/docs";
 
