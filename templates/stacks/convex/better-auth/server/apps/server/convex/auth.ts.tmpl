@@ -11,7 +11,9 @@ import { sendSignInCode } from "./lib/email";
 
 /** The web app's URL (SITE_URL in apps/server/.env, copied into Convex by `pnpm dev`). */
 const siteUrl = process.env.SITE_URL ?? "http://localhost:3000";
-const developing = siteUrl.startsWith("http://localhost");
+// The local deployment `pnpm dev` runs. Not SITE_URL: a cloud deployment without it must not
+// fall back to printing sign-in codes.
+const developing = (process.env.CONVEX_CLOUD_URL ?? "").startsWith("http://127.0.0.1");
 
 export const authComponent = createClient<DataModel>(components.betterAuth);
 

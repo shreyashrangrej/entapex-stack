@@ -1,11 +1,15 @@
 import { type StackConfig, stackSummary } from "@entapex/stack-config";
 import { envFiles, exampleFile, localFile, missingValues } from "./env";
-import { pluginDirsFor, vendorDirs } from "./plugins";
+import { pluginDirsFor, type Source, vendorDirs } from "./plugins";
 import { skillFiles, skillsDirs } from "./skills";
 import { autopilotWorkflows } from "./workflows";
 
 /** Files whose content depends on the answers, written after the template layers. */
-export function generatedFiles(config: StackConfig, cliVersion: string): Map<string, string> {
+export function generatedFiles(
+  config: StackConfig,
+  cliVersion: string,
+  marketplace: Source,
+): Map<string, string> {
   const files = new Map<string, string>();
   const has = (agent: StackConfig["agents"][number]) => config.agents.includes(agent);
   const web = config.platforms.includes("web");
@@ -29,7 +33,7 @@ export function generatedFiles(config: StackConfig, cliVersion: string): Map<str
     files.set(`${file.dir}/.env`, localFile(file));
   }
 
-  for (const [path, content] of autopilotWorkflows(config)) files.set(path, content);
+  for (const [path, content] of autopilotWorkflows(config, marketplace)) files.set(path, content);
   files.set("README.md", readme(config));
   files.set("AGENTS.md", agentsMd(config));
   for (const [path, content] of skillFiles(config)) files.set(path, content);

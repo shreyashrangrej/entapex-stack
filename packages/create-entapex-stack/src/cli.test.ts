@@ -337,6 +337,24 @@ describe("autopilot", () => {
     expect(agent).toContain("https://github.com/ShreyashRangrej/entapex-stack.git");
     expect(await read(".github/workflows/nightly.yml")).toContain("/entapex-autopilot:deps");
     expect(await read("AGENTS.md")).toContain("`/entapex-autopilot:run`");
+    // The CI-fix job has secrets, so it must never run for a fork's branch.
+    expect(agent).toContain(
+      "github.event.workflow_run.head_repository.full_name == github.repository",
+    );
+  });
+
+  it("installs the bots' plugins from the project's own marketplace", async () => {
+    const dir = await mkdtemp(join(tmpdir(), "entapex-cli-"));
+    dirs.push(dir);
+    const target = join(dir, "fork");
+    await scaffold(normalizeConfig({ name: "fork" }), target, {
+      pnpmVersion: "12.21.0",
+      cliVersion: "0.0.0-test",
+      marketplace: "someone/entapex-fork",
+    });
+    const agent = await readFile(join(target, ".github/workflows/agent.yml"), "utf8");
+    expect(agent).toContain("https://github.com/someone/entapex-fork.git");
+    expect(agent).not.toContain("ShreyashRangrej");
   });
 
   it("leaves the bots out without autopilot, but keeps CI and tests", async () => {
@@ -374,6 +392,24 @@ describe("plugins command", () => {
     expect(
       JSON.parse(await read(".claude/settings.json")).enabledPlugins["entapex-web@entapex"],
     ).toBeUndefined();
+  });
+
+  it("adds and removes the files that depend on a plugin", async () => {
+    const project = await generate({ name: "grow", platforms: "web", plugins: "none" });
+    writeLock(project.target, {
+      version: "0.0.0-test",
+      files: fingerprints(project.target, project.files),
+    });
+    process.env.CI = "1";
+    expect(project.has(".github/workflows/agent.yml")).toBe(false);
+
+    expect(await pluginsCommand(["add", "autopilot", "--cwd", project.target])).toBe(0);
+    expect(project.has(".github/workflows/agent.yml")).toBe(true);
+    expect(project.has(".github/workflows/deploy-web.yml")).toBe(true);
+    expect(await project.read("AGENTS.md")).toContain("`/entapex-autopilot:run`");
+
+    expect(await pluginsCommand(["remove", "autopilot", "--cwd", project.target])).toBe(0);
+    expect(project.has(".github/workflows/agent.yml")).toBe(false);
   });
 
   it("refuses unknown plugins and folders without entapex.json", async () => {

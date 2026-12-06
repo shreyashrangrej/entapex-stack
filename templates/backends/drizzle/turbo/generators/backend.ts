@@ -94,6 +94,8 @@ export const ${t}Router = router({
   update: protectedProcedure
     .input(${t}Input.partial().extend({ id: z.uuid() }))
     .mutation(async ({ ctx, input: { id, ...changes } }) => {
+      // Drizzle throws on an empty update; nothing to change is not an error.
+      if (Object.keys(changes).length === 0) return;
       await ctx.db.update(${t}).set(changes).where(and(eq(${t}.id, id), ${owned}));
     }),
 

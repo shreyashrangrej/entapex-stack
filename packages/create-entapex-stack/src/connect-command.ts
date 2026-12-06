@@ -98,6 +98,12 @@ export async function connectCommand(argv: string[]): Promise<number> {
       .trim()
       .replace(/^.*github\.com[:/]/, "")
       .replace(/\.git$/, "");
+    if (!/^[\w.-]+\/[\w.-]+$/.test(slug)) {
+      console.error(
+        `${pc.red("Error:")} origin (${origin.output.trim()}) isn't a GitHub repository.`,
+      );
+      return 1;
+    }
     step(true, `Using the existing repository ${slug}`);
   } else {
     const login = (await run("gh", ["api", "user", "--jq", ".login"], dir)).output.trim();

@@ -1,22 +1,24 @@
 import type { StackConfig } from "@entapex/stack-config";
-import { DEFAULT_MARKETPLACE, pluginDirsFor } from "./plugins";
+import { DEFAULT_MARKETPLACE, pluginDirsFor, type Source } from "./plugins";
 
 /**
  * GitHub Actions bots for autopilot. They run Claude Code (anthropics/claude-code-action) with the
  * project's entapex plugins installed from the entapex marketplace on GitHub.
  */
-export function autopilotWorkflows(config: StackConfig): Map<string, string> {
+export function autopilotWorkflows(config: StackConfig, marketplace: Source): Map<string, string> {
   const files = new Map<string, string>();
   if (!config.plugins.includes("autopilot")) return files;
-  files.set(".github/workflows/agent.yml", agentWorkflow(config));
-  files.set(".github/workflows/nightly.yml", nightlyWorkflow(config));
+  // CI can't reach a local folder, so a project on a local marketplace gets the default in CI.
+  const repo = marketplace.source === "github" ? marketplace.repo : DEFAULT_MARKETPLACE;
+  files.set(".github/workflows/agent.yml", agentWorkflow(config, repo));
+  files.set(".github/workflows/nightly.yml", nightlyWorkflow(config, repo));
   return files;
 }
 
-function pluginInputs(config: StackConfig, indent: string): string {
+function pluginInputs(config: StackConfig, repo: string, indent: string): string {
   const plugins = pluginDirsFor(config).map((p) => `${indent}  ${p}@entapex`);
   if (config.plugins.includes("ponytail")) plugins.push(`${indent}  ponytail@ponytail`);
-  const markets = [`https://github.com/${DEFAULT_MARKETPLACE}.git`];
+  const markets = [`https://github.com/${repo}.git`];
   if (config.plugins.includes("ponytail"))
     markets.push("https://github.com/DietrichGebert/ponytail.git");
   return `${indent}plugin_marketplaces: |
@@ -52,13 +54,13 @@ const PERMISSIONS = `permissions:
   id-token: write
   actions: read`;
 
-function agentWorkflow(config: StackConfig): string {
+function agentWorkflow(config: StackConfig, repo: string): string {
   const run = (prompt: string, turns: number) => `      - uses: anthropics/claude-code-action@v1
         env:
           GH_TOKEN: \${{ github.token }}
         with:
 ${AUTH}
-${pluginInputs(config, "          ")}
+${pluginInputs(config, repo, "          ")}
           prompt: ${prompt}
           claude_args: |
             --max-turns ${turns}
@@ -107,13 +109,14 @@ ${SETUP}
           GH_TOKEN: \${{ github.token }}
         with:
 ${AUTH}
-${pluginInputs(config, "          ")}
+${pluginInputs(config, repo, "          ")}
           claude_args: |
             --max-turns 100
             --allowedTools "${TOOLS}"
 
   ci-fix:
-    if: github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'failure' && startsWith(github.event.workflow_run.head_branch, 'agent/')
+    # Only branches in this repository: CI runs on fork pull requests too, and this job has secrets.
+    if: github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'failure' && startsWith(github.event.workflow_run.head_branch, 'agent/') && github.event.workflow_run.head_repository.full_name == github.repository
     runs-on: ubuntu-latest
     timeout-minutes: 60
     concurrency:
@@ -124,7 +127,7 @@ ${run('"/entapex-git:ci-fix for the pull request from branch ${{ github.event.wo
 `;
 }
 
-function nightlyWorkflow(config: StackConfig): string {
+function nightlyWorkflow(config: StackConfig, repo: string): string {
   const job = (name: string, cron: string, prompt: string) => `  ${name}:
     if: github.event_name == 'workflow_dispatch' || github.event.schedule == '${cron}'
     runs-on: ubuntu-latest
@@ -136,7 +139,7 @@ ${SETUP}
           GH_TOKEN: \${{ github.token }}
         with:
 ${AUTH}
-${pluginInputs(config, "          ")}
+${pluginInputs(config, repo, "          ")}
           prompt: ${prompt}
           claude_args: |
             --max-turns 100

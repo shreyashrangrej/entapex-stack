@@ -197,14 +197,14 @@ export async function scaffold(
     await copyLayer(join(templates, layer), target, tokens, written, target);
   }
 
-  const extra = new Map(generatedFiles(config, ctx.cliVersion));
+  const source = marketplaceSource(ctx.marketplace ?? DEFAULT_MARKETPLACE);
+  const extra = new Map(generatedFiles(config, ctx.cliVersion, source));
   for (const [path, content] of vendoredPluginFiles(config, ctx.pluginsDir ?? findPluginsDir()))
     extra.set(path, content);
   if (config.agents.includes("claude-code")) {
     // Claude Code installs the plugins itself; declare them in the project's settings.
     const settingsFile = join(target, ".claude/settings.json");
     const settings = JSON.parse(await readFile(settingsFile, "utf8"));
-    const source = marketplaceSource(ctx.marketplace ?? DEFAULT_MARKETPLACE);
     extra.set(
       ".claude/settings.json",
       `${JSON.stringify(withPluginSettings(settings, config, source), null, 2)}\n`,

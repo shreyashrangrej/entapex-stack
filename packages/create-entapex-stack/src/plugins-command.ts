@@ -15,19 +15,20 @@ import {
   DEFAULT_MARKETPLACE,
   findPluginsDir,
   marketplaceSource,
-  pendingPlugins,
   pluginDirsFor,
   vendorDirs,
   vendoredPluginFiles,
   withPluginSettings,
 } from "./plugins";
 import { run, tail } from "./run";
+import { upgradeCommand } from "./upgrade-command";
 
 const HELP = `Usage: create-entapex-stack plugins [list | add <names> | remove <names>] [--cwd <project>]
 
 Plugins: ${PLUGINS.join(", ")} (entapex itself is always installed).
 Run it in a project created with entapex-stack. It updates entapex.json, the Claude Code
-settings and the skills other agents read, then installs the Claude Code plugins.`;
+settings and the skills other agents read, installs the Claude Code plugins, then runs
+upgrade so the files that depend on plugins (workflows, deploys, AGENTS.md) follow.`;
 
 /** `create-entapex-stack plugins …`: list, add or remove plugins in an existing project. */
 export async function pluginsCommand(argv: string[]): Promise<number> {
@@ -70,12 +71,9 @@ export async function pluginsCommand(argv: string[]): Promise<number> {
     for (const plugin of ["core", ...PLUGINS] as const) {
       const on = plugin === "core" || before.plugins.includes(plugin as Plugin);
       const usable = plugin === "core" || pluginAvailable(plugin as Plugin, before.platforms);
-      const note = pendingPlugins({ ...before, plugins: [plugin as Plugin] }).length
-        ? " (coming in the autopilot release)"
-        : "";
       if (usable)
         console.log(
-          `${on ? pc.green("✔") : pc.dim("·")} ${plugin === "core" ? "entapex (always)" : labelOf("plugins", plugin)}${pc.dim(note)}`,
+          `${on ? pc.green("✔") : pc.dim("·")} ${plugin === "core" ? "entapex (always)" : labelOf("plugins", plugin)}`,
         );
     }
     return 0;
@@ -165,7 +163,8 @@ export async function pluginsCommand(argv: string[]): Promise<number> {
 
   const list = after.plugins.length ? after.plugins.join(", ") : "none";
   console.log(`${pc.green("✔")} Plugins: entapex, ${list}`);
-  const later = pendingPlugins(after);
-  if (later.length) console.log(pc.dim(`${later.join(", ")} arrive in the autopilot release.`));
-  return 0;
+
+  // Workflows, deploys, Playwright and AGENTS.md depend on the plugins: let `upgrade` add, update
+  // or remove them, without touching files you changed.
+  return upgradeCommand(["--cwd", dir]);
 }

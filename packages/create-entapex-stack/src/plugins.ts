@@ -25,9 +25,6 @@ const PLUGIN_DIRS: Partial<Record<Plugin | "core", string>> = {
   autopilot: "entapex-autopilot",
 };
 
-/** Plugins you can pick that aren't built yet (none right now). */
-const COMING_LATER: readonly Plugin[] = [];
-
 /** Where projects install entapex plugins from, unless --marketplace says otherwise. */
 export const DEFAULT_MARKETPLACE = "ShreyashRangrej/entapex-stack";
 const PONYTAIL = { marketplace: "ponytail", repo: "DietrichGebert/ponytail", plugin: "ponytail" };
@@ -39,12 +36,7 @@ export function pluginDirsFor(config: StackConfig): string[] {
     .filter((dir): dir is string => Boolean(dir));
 }
 
-/** Picked plugins that aren't built yet. Saved in entapex.json and added when they ship. */
-export function pendingPlugins(config: StackConfig): Plugin[] {
-  return config.plugins.filter((p) => COMING_LATER.includes(p));
-}
-
-type Source = { source: "github"; repo: string } | { source: "directory"; path: string };
+export type Source = { source: "github"; repo: string } | { source: "directory"; path: string };
 
 /** A GitHub "owner/repo", or a folder that contains .claude-plugin/marketplace.json. */
 export function marketplaceSource(spec: string, cwd = process.cwd()): Source {

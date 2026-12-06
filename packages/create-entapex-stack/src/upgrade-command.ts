@@ -6,7 +6,7 @@ import { normalizeConfig, type StackConfig } from "@entapex/stack-config";
 import pc from "picocolors";
 import pkg from "../package.json" with { type: "json" };
 import { fingerprint, fingerprints, LOCK_FILE, readLock, tracked, writeLock } from "./lock";
-import { currentMarketplace, withPluginSettings } from "./plugins";
+import { currentMarketplace } from "./plugins";
 import { run } from "./run";
 import { scaffold } from "./scaffold";
 
@@ -73,11 +73,13 @@ export async function upgradeCommand(argv: string[]): Promise<number> {
   const fresh = mkdtempSync(join(tmpdir(), "entapex-upgrade-"));
   try {
     const target = join(fresh, config.name);
+    // Keep the plugin marketplace the project already uses (a fork, or a local folder).
+    const source = currentMarketplace(dir);
     const written = await scaffold(config, target, {
       pnpmVersion: projectPnpm(dir) ?? "12.21.0",
       cliVersion: pkg.version,
+      marketplace: source ? (source.source === "github" ? source.repo : source.path) : undefined,
     });
-    keepMarketplace(dir, target, config);
     // Format the fresh copy the way `create` formats a new project, so unchanged files match.
     const biome = join(dir, "node_modules/.bin/biome");
     if (existsSync(biome)) await run(biome, ["check", "--write", "."], target);
@@ -89,7 +91,8 @@ export async function upgradeCommand(argv: string[]): Promise<number> {
     applyUpgrade(dir, target, plan);
     writeLock(dir, {
       version: pkg.version,
-      files: { ...lockedSkips(dir, plan), ...fingerprints(target, written) },
+      // Files you deleted are in `written` too, so they stay recorded and aren't added back.
+      files: fingerprints(target, written),
     });
     manifest.upgradedWith = `create-entapex-stack@${pkg.version}`;
     manifest.stack = config;
@@ -155,12 +158,6 @@ export function applyUpgrade(dir: string, fresh: string, plan: UpgradePlan): voi
   }
 }
 
-/** Files you deleted stay recorded, so the next upgrade doesn't add them back either. */
-function lockedSkips(dir: string, plan: UpgradePlan): Record<string, string> {
-  const before = readLock(dir)?.files ?? {};
-  return Object.fromEntries(plan.skipped.map((path) => [path, before[path] ?? ""]));
-}
-
 function print(plan: UpgradePlan, dryRun: boolean) {
   const groups: [string, string[], (s: string) => string][] = [
     ["Add", plan.added, pc.green],
@@ -197,13 +194,4 @@ function projectPnpm(dir: string): string | null {
   } catch {
     return null;
   }
-}
-
-/** Keep the plugin marketplace the project already uses (a fork, or a local folder). */
-function keepMarketplace(dir: string, fresh: string, config: StackConfig) {
-  const source = currentMarketplace(dir);
-  const file = join(fresh, ".claude/settings.json");
-  if (!source || !existsSync(file)) return;
-  const settings = JSON.parse(readFileSync(file, "utf8"));
-  writeFileSync(file, `${JSON.stringify(withPluginSettings(settings, config, source), null, 2)}\n`);
 }

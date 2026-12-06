@@ -8,7 +8,6 @@ import { ArgsError, parseCliArgs, usage } from "./args";
 import { connectCommand } from "./connect-command";
 import { doctorCommand } from "./doctor-command";
 import { fingerprints, writeLock } from "./lock";
-import { pendingPlugins } from "./plugins";
 import { pluginsCommand } from "./plugins-command";
 import { askMissing } from "./prompts";
 import { pnpmVersion, run, tail } from "./run";
@@ -122,19 +121,19 @@ export async function main(argv: string[]): Promise<number> {
   });
   spin.stop(`Created ${files.length} files in ${pc.cyan(target)}`);
 
+  let installed = false;
   if (args.install) {
     spin.start("Installing dependencies with pnpm (this can take a minute)");
     const install = await run("pnpm", ["install"], target);
-    if (!install.ok) {
+    installed = install.ok;
+    if (installed) spin.stop("Installed dependencies");
+    else {
       spin.error("pnpm install failed");
       p.log.message(tail(install.output));
-      p.outro(
-        `The project was created. Fix the error above, then run ${pc.cyan("pnpm install")} in it.`,
-      );
-      return 1;
     }
-    spin.stop("Installed dependencies");
+  }
 
+  if (installed) {
     // Claude Code doesn't download plugins a project enables, so install them for this project.
     // Skipped in CI, where nobody uses them and installing would change the machine's Claude setup.
     if (config.agents.includes("claude-code") && !process.env.CI) {
@@ -175,11 +174,13 @@ export async function main(argv: string[]): Promise<number> {
     else p.log.warn("Couldn't run git init. Skipped git.");
   }
 
-  const later = pendingPlugins(config);
-  if (later.length)
-    p.log.info(
-      `${later.map((x) => `entapex-${x}`).join(", ")} arrive in the autopilot release; your pick is saved in entapex.json.`,
+  // A failed install still gets the lock file and the first commit, so `upgrade` works later.
+  if (args.install && !installed) {
+    p.outro(
+      `The project was created. Fix the error above, then run ${pc.cyan("pnpm install")} in it.`,
     );
+    return 1;
+  }
 
   const steps = [`cd ${config.name}`];
   if (!args.install) steps.push("pnpm install");
