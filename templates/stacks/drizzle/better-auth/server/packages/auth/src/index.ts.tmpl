@@ -47,7 +47,7 @@ export interface AuthOptions {
 /**
  * Better Auth with two ways to sign in: a one-time code sent by email, and Google. A new email
  * gets an account the first time it signs in. Users and sessions live in your database
- * (packages/db/src/schema/auth.ts). The Expo plugin keeps the Android app's session in secure
+ * (packages/db/src/schema/auth.ts). The Expo plugin keeps the phone app's session in secure
  * storage.
  */
 export function createBetterAuth({ db, env, trustedOrigins, sendCode }: AuthOptions) {

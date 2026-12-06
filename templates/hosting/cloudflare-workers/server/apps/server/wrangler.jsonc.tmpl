@@ -1,0 +1,16 @@
+// The API server as a Cloudflare Worker. Secrets (DATABASE_URL and the auth provider's keys, see
+// .env.example) are set with `pnpm exec wrangler secret put <NAME>` in apps/server.
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "{{name}}-server",
+  "main": "src/worker.ts",
+  "compatibility_date": "2026-11-15",
+  // Node APIs, and process.env filled from vars and secrets.
+  "compatibility_flags": ["nodejs_compat"],
+  "observability": { "enabled": true },
+  "vars": {
+    "NODE_ENV": "production",
+    // The web app's URL, allowed to call this API with cookies.
+    "WEB_URL": "https://{{name}}-web.example.workers.dev"
+  }
+}

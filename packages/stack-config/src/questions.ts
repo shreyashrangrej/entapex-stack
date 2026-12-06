@@ -49,7 +49,7 @@ export const QUESTIONS: Question[] = [
     choices: [
       { id: "web", label: "Web", description: "Next.js app with shadcn/ui" },
       { id: "android", label: "Android", description: "Expo app with React Native" },
-      { id: "ios", label: "iOS", description: "Expo app for iPhone", soon: true },
+      { id: "ios", label: "iOS", description: "The same Expo app, for iPhone" },
       { id: "desktop", label: "Desktop", description: "Desktop app", soon: true },
     ],
   },
@@ -139,10 +139,9 @@ export const QUESTIONS: Question[] = [
       {
         id: "cloudflare-workers",
         label: "Cloudflare Workers",
-        description: "Edge hosting",
-        soon: true,
+        description: "Edge hosting on Cloudflare's network",
       },
-      { id: "docker", label: "Docker", description: "Self-hosted containers", soon: true },
+      { id: "docker", label: "Docker", description: "Containers you run anywhere, with compose" },
     ],
   },
   {

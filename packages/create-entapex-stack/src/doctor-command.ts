@@ -13,7 +13,7 @@ const HELP = `Usage: pnpm create entapex-stack@latest doctor [--cwd <project>]
 
 Checks that this computer and the project are ready for pnpm dev: Node, pnpm, git, installed
 dependencies, the settings in each .env file, and the tools your stack needs (Docker for
-Supabase). Exits with 1 when something must be fixed first.`;
+Supabase and Docker hosting). Exits with 1 when something must be fixed first.`;
 
 type Level = "ok" | "warn" | "fail";
 export interface Finding {
@@ -173,15 +173,22 @@ function settingsFindings(dir: string, config: StackConfig): Finding[] {
 
 function stackToolFindings(config: StackConfig): Finding[] {
   const findings: Finding[] = [];
-  if (config.backend === "supabase") {
+  const needs = [
+    config.backend === "supabase" && "local Supabase",
+    config.hosting === "docker" && "docker compose",
+  ].filter(Boolean);
+  if (needs.length) {
     const docker = spawnOk("docker", ["info"]);
     findings.push(
       docker
-        ? { level: "ok", message: "Docker is running (local Supabase)" }
+        ? { level: "ok", message: `Docker is running (${needs.join(", ")})` }
         : {
             level: "warn",
-            message: "Docker isn't running, so local Supabase can't start",
-            fix: "Start Docker, or use a hosted Supabase project (see the README).",
+            message: `Docker isn't running, so ${needs.join(" and ")} can't start`,
+            fix:
+              config.backend === "supabase"
+                ? "Start Docker, or use a hosted Supabase project (see the README)."
+                : "Install and start Docker (https://docs.docker.com/get-docker/).",
           },
     );
   }

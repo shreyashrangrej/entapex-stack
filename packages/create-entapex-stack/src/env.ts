@@ -1,5 +1,5 @@
 import { randomBytes } from "node:crypto";
-import type { StackConfig } from "@entapex/stack-config";
+import { hasMobile, type StackConfig } from "@entapex/stack-config";
 
 /**
  * Every setting a project reads from .env files, per app. The CLI writes two files per app:
@@ -89,7 +89,7 @@ function workosApiKey(where: string): EnvVar {
 
 export function envFiles(config: StackConfig): EnvFile[] {
   const web = config.platforms.includes("web");
-  const android = config.platforms.includes("android");
+  const mobile = hasMobile(config);
   const { backend, auth } = config;
   const files: EnvFile[] = [];
 
@@ -139,7 +139,7 @@ export function envFiles(config: StackConfig): EnvFile[] {
         from: WORKOS_KEYS,
         example: "client_...",
       });
-      if (android) server.push(workosApiKey(" for the phone app"));
+      if (mobile) server.push(workosApiKey(" for the phone app"));
     }
   }
   if (backend === "supabase") {
@@ -157,7 +157,7 @@ export function envFiles(config: StackConfig): EnvFile[] {
         from: `${WORKOS_KEYS}: https://api.workos.com/user_management/<your client id>`,
         example: "https://api.workos.com/user_management/client_...",
       });
-    if (auth === "workos" && android)
+    if (auth === "workos" && mobile)
       server.push(
         {
           name: "WORKOS_CLIENT_ID",
@@ -183,8 +183,7 @@ export function envFiles(config: StackConfig): EnvFile[] {
         from: WORKOS_KEYS,
         example: "client_...",
       });
-      if (android)
-        server.push(workosApiKey(" for the phone app. `pnpm dev` copies it into Convex"));
+      if (mobile) server.push(workosApiKey(" for the phone app. `pnpm dev` copies it into Convex"));
     }
     if (auth === "better-auth")
       server.push(
@@ -289,7 +288,7 @@ export function envFiles(config: StackConfig): EnvFile[] {
   }
 
   // ---- apps/mobile
-  if (android) {
+  if (mobile) {
     const vars: EnvVar[] = [];
     if (backend === "drizzle")
       vars.push({

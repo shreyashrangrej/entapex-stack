@@ -77,8 +77,47 @@ function steps({ name, config }) {
     );
   }
   list.push(["pnpm", ["build"]]);
-  if (config.platforms.includes("android")) {
-    // Bundles the Android app with Metro, which catches imports that only fail at bundle time.
+  // Each host's own build: the Worker bundles (OpenNext for the web app) or the Docker images.
+  const web = config.platforms.includes("web");
+  const server = config.backend === "drizzle";
+  if (config.hosting === "cloudflare-workers") {
+    if (server)
+      list.push([
+        "pnpm",
+        [
+          "--filter",
+          `@${name}/server`,
+          "exec",
+          "wrangler",
+          "deploy",
+          "--dry-run",
+          "--outdir",
+          "dist",
+        ],
+      ]);
+    if (web)
+      list.push(["pnpm", ["--filter", `@${name}/web`, "exec", "opennextjs-cloudflare", "build"]]);
+  }
+  if (config.hosting === "docker") {
+    if (server)
+      list.push(["docker", ["build", "-f", "apps/server/Dockerfile", "-t", `${name}-server`, "."]]);
+    if (web)
+      list.push([
+        "docker",
+        [
+          "build",
+          "-f",
+          "apps/web/Dockerfile",
+          "--secret",
+          "id=web_env,src=apps/web/.env",
+          "-t",
+          `${name}-web`,
+          ".",
+        ],
+      ]);
+  }
+  for (const platform of config.platforms.filter((p) => p !== "web")) {
+    // Bundles the phone app with Metro, which catches imports that only fail at bundle time.
     // --no-bytecode skips Hermes, whose compiler doesn't run on every machine.
     list.push([
       "pnpm",
@@ -89,10 +128,10 @@ function steps({ name, config }) {
         "expo",
         "export",
         "--platform",
-        "android",
+        platform,
         "--no-bytecode",
         "--output-dir",
-        "dist",
+        `dist-${platform}`,
       ],
     ]);
   }

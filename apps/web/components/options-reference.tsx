@@ -2,7 +2,7 @@ import { FLAG_NAMES, QUESTIONS } from "@entapex/stack-config";
 
 const WHEN: Record<string, string> = {
   dbHost: "Only with the Drizzle + Postgres backend.",
-  hosting: "Skipped when there is nothing to host (Android-only on Supabase or Convex).",
+  hosting: "Skipped when there is nothing to host (phone apps only, on Supabase or Convex).",
   autonomy: "Only when the autopilot plugin is installed.",
   auth: "Supabase Auth and Convex Auth only with their own backend.",
 };

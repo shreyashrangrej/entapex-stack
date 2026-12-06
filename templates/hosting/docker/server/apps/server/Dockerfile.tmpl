@@ -1,0 +1,15 @@
+# The API server (Hono). Built from the repo root by `docker compose build server`, or:
+#   docker build -f apps/server/Dockerfile -t {{name}}-server .
+# The same image runs the migrations: `pnpm --filter @{{name}}/db db:migrate`.
+FROM node:22-slim
+WORKDIR /repo
+RUN corepack enable
+ENV CI=1
+
+COPY . .
+RUN pnpm install --frozen-lockfile --filter "@{{name}}/server..."
+
+WORKDIR /repo/apps/server
+ENV NODE_ENV=production PORT=4000
+EXPOSE 4000
+CMD ["node_modules/.bin/tsx", "src/index.ts"]

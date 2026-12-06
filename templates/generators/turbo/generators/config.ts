@@ -67,7 +67,7 @@ function generate(parts: Part[], answers: PlopTypes.Answers, root: string): stri
     if (android) {
       ctx.write(`apps/mobile/hooks/use-${n.kebab}.ts`, backend.hook(ctx));
       ctx.write(`apps/mobile/app/${n.kebab}.tsx`, screenFile(n, ctx.fields));
-    } else ctx.notes.push("No apps/mobile, so no Android screen.");
+    } else ctx.notes.push("No apps/mobile, so no phone screen.");
   }
 
   try {
@@ -80,7 +80,7 @@ function generate(parts: Part[], answers: PlopTypes.Answers, root: string): stri
   const tryIt = parts.includes("endpoint") ? backend.tryIt(ctx) : null;
   const next = [
     parts.includes("page") && web && `link /${n.kebab} from the web app`,
-    parts.includes("screen") && android && `link /${n.kebab} from the Android app`,
+    parts.includes("screen") && android && `link /${n.kebab} from the phone app`,
     "run pnpm check",
     tryIt && `try it with ${tryIt}`,
   ].filter(Boolean);
@@ -95,7 +95,7 @@ export default function generator(plop: PlopTypes.NodePlopAPI): void {
       actions: [(answers) => generate(parts, answers ?? {}, plop.getDestBasePath())],
     });
 
-  add("feature", "Table, API, web page and Android screen for a new feature", [
+  add("feature", "Table, API, web page and phone screen for a new feature", [
     "table",
     "endpoint",
     "page",
@@ -104,5 +104,5 @@ export default function generator(plop: PlopTypes.NodePlopAPI): void {
   add("table", backend.describe.table, ["table"]);
   add("endpoint", backend.describe.endpoint, ["endpoint"]);
   add("page", "Web page that lists and creates items, with its data hook", ["page"]);
-  add("screen", "Android screen that lists and creates items, with its data hook", ["screen"]);
+  add("screen", "phone screen that lists and creates items, with its data hook", ["screen"]);
 }

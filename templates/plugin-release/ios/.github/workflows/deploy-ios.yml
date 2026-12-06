@@ -1,0 +1,31 @@
+name: Deploy iOS
+
+# Publishing a GitHub release (/entapex-release:release) builds the iOS app with EAS (in Expo's
+# cloud, so no Mac needed) and sends it to TestFlight. The "production" environment is the gate:
+# with autonomy "gated" it needs a person's approval. Needs an EXPO_TOKEN secret, eas.json
+# (`pnpm dlx eas-cli@latest build:configure --platform ios` in apps/mobile) and, for uploads,
+# App Store Connect credentials in EAS (the first run asks for them: run it once by hand).
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+
+jobs:
+  production:
+    runs-on: ubuntu-latest
+    environment: production
+    env:
+      EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+    defaults:
+      run:
+        working-directory: apps/mobile
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm dlx eas-cli@latest build --platform ios --profile production --non-interactive --auto-submit

@@ -34,7 +34,7 @@ export function createAuth(ctx: GenericCtx<DataModel>) {
       GOOGLE_CLIENT_ID && GOOGLE_CLIENT_SECRET
         ? { google: { clientId: GOOGLE_CLIENT_ID, clientSecret: GOOGLE_CLIENT_SECRET } }
         : {},
-    // The Android app signs in from its own scheme; Expo Go uses exp:// while developing.
+    // The phone app signs in from its own scheme; Expo Go uses exp:// while developing.
     trustedOrigins: [siteUrl, "{{name}}://", ...(developing ? ["exp://", "exp://**"] : [])],
     plugins: [
       expo(),

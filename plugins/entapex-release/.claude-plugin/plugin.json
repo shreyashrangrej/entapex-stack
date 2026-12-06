@@ -1,7 +1,7 @@
 {
   "name": "entapex-release",
   "displayName": "entapex release",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Releases for entapex-stack projects: versions and changelogs, GitHub releases that deploy the web app and the Android app, checks after a release, and rollback.",
   "author": { "name": "entapex-stack contributors" },
   "homepage": "https://stack.entapex.com/docs/plugins",

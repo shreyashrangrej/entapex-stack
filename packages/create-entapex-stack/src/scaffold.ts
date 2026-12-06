@@ -2,8 +2,9 @@ import { existsSync } from "node:fs";
 import { copyFile, mkdir, readdir, readFile, writeFile } from "node:fs/promises";
 import { dirname, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
-import type { StackConfig } from "@entapex/stack-config";
+import { hasMobile, type StackConfig } from "@entapex/stack-config";
 import { generatedFiles } from "./generated";
+import { hostedApps } from "./hosting";
 import {
   DEFAULT_MARKETPLACE,
   findPluginsDir,
@@ -40,40 +41,60 @@ export function findTemplatesDir(): string {
  * earlier files, except package.json and app.json files, which are merged.
  *
  *   base                       the monorepo
- *   platforms/<platform>       a bare Next.js or Expo app
- *   app/<platform>             the app: a sign-in form (Google or an email code), then an account
+ *   platforms/<app>            a bare Next.js (web) or Expo (mobile) app
+ *   platforms/<android|ios>    that platform's part of the Expo app's app.json and scripts
+ *   app/<app>                  the app: a sign-in form (Google or an email code), then an account
  *                              screen, written against lib/session (who is signed in)
  *   backends/<backend>         apps/server, the shared packages and the generators' backend part
  *   generators                 `pnpm gen`: the shared generator code (pages, screens, names)
- *   connect/<backend>/<p>      the backend's data client
- *   auth-ui/<auth>/<p>         lib/session, lib/auth-provider and sign-in routes for the provider
+ *   connect/<backend>/<app>    the backend's data client
+ *   auth-ui/<auth>/<app>       lib/session, lib/auth-provider and sign-in routes for the provider
  *   e2e/web                    browser tests that sign in with an email code, for providers whose
  *                              codes a test can read without an account (and their CI workflow)
  *   stacks/<backend>/<auth>/…  what joins that backend to that provider, server and apps
  *   plugin-web                 Playwright, for the entapex-web plugin's page checks
- *   plugin-release/<p>         deploy workflows that run when a GitHub release is published
+ *   hosting/<host>/<app>       what runs the web app or the API server on that host
+ *   plugin-release/<platform>  deploy workflows that run when a GitHub release is published:
+ *   plugin-release/<host>/<app>  the phone app per platform, the web app and server per host
  *   agents/<agent>             settings and hooks for coding agents
  */
 export function layersFor(config: StackConfig): string[] {
   const { backend, auth, platforms } = config;
-  const layers = ["base", ...platforms.map((p) => `platforms/${p}`)];
-  layers.push(...platforms.map((p) => `app/${p}`));
+  // The apps: web is apps/web, and Android and iOS share the Expo app in apps/mobile.
+  const apps = [
+    ...(platforms.includes("web") ? ["web"] : []),
+    ...(hasMobile(config) ? ["mobile"] : []),
+  ];
+  const layers = ["base", ...apps.map((a) => `platforms/${a}`)];
+  // Each mobile platform's own app.json section and `expo start` script.
+  layers.push(...platforms.filter((p) => p !== "web").map((p) => `platforms/${p}`));
+  layers.push(...apps.map((a) => `app/${a}`));
   layers.push(`backends/${backend}`, "generators");
-  layers.push(...platforms.map((p) => `connect/${backend}/${p}`));
-  layers.push(...platforms.map((p) => `auth-ui/${auth}/${p}`));
+  layers.push(...apps.map((a) => `connect/${backend}/${a}`));
+  layers.push(...apps.map((a) => `auth-ui/${auth}/${a}`));
   if (platforms.includes("web") && TESTABLE_CODES.includes(auth)) layers.push("e2e/web");
   // Clerk and WorkOS keep users outside your database, and share that setup.
   if (backend === "drizzle" && EXTERNAL_USERS.includes(auth)) {
     layers.push("stacks/drizzle/_external/server");
-    layers.push(...platforms.map((p) => `stacks/drizzle/_external/${p}`));
+    layers.push(...apps.map((a) => `stacks/drizzle/_external/${a}`));
   }
   layers.push(`stacks/${backend}/${auth}/server`);
-  layers.push(...platforms.map((p) => `stacks/${backend}/${auth}/${p}`));
+  layers.push(...apps.map((a) => `stacks/${backend}/${auth}/${a}`));
   // entapex-web's page checks run Playwright from the project.
   if (config.plugins.includes("web")) layers.push("plugin-web");
-  // entapex-release: GitHub releases deploy each app (behind the "production" environment gate).
-  if (config.plugins.includes("release"))
-    layers.push(...platforms.map((p) => `plugin-release/${p}`));
+  // Hosting: what runs the web app and the Drizzle API server on the picked host.
+  const hosted = hostedApps(config);
+  if (config.hosting && hosted.length)
+    layers.push(
+      `hosting/${config.hosting}/_root`,
+      ...hosted.map((a) => `hosting/${config.hosting}/${a}`),
+    );
+  // entapex-release: GitHub releases deploy each app (behind the "production" environment gate):
+  // the phone app with EAS, the web app and the API server on the host.
+  if (config.plugins.includes("release")) {
+    layers.push(...platforms.filter((p) => p !== "web").map((p) => `plugin-release/${p}`));
+    layers.push(...hosted.map((a) => `plugin-release/${config.hosting}/${a}`));
+  }
   // One hook script (scripts/agent-hooks.mjs) shared by every agent that supports hooks.
   if (config.agents.some((a) => HOOK_AGENTS.includes(a))) layers.push("agents/_hooks");
   for (const agent of config.agents) layers.push(`agents/${agent}`);
@@ -201,6 +222,17 @@ export async function scaffold(
   const extra = new Map(generatedFiles(config, ctx.cliVersion, source));
   for (const [path, content] of vendoredPluginFiles(config, ctx.pluginsDir ?? findPluginsDir()))
     extra.set(path, content);
+  if (config.hosting === "cloudflare-workers" && config.platforms.includes("web")) {
+    // shortcut: OpenNext hangs on Cache Components (opennextjs-cloudflare#1318); keep them on once it doesn't.
+    const nextConfig = await readFile(join(target, "apps/web/next.config.ts"), "utf8");
+    extra.set(
+      "apps/web/next.config.ts",
+      nextConfig.replace(
+        "\n  cacheComponents: true,\n  partialPrefetching: true,",
+        "\n  // Cache Components are off: OpenNext doesn't run them on Cloudflare Workers yet.",
+      ),
+    );
+  }
   if (config.agents.includes("claude-code")) {
     // Claude Code installs the plugins itself; declare them in the project's settings.
     const settingsFile = join(target, ".claude/settings.json");

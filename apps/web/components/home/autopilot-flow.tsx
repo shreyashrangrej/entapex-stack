@@ -34,7 +34,7 @@ const STAGES = [
   { name: "Merge", body: "Only when every required check has passed.", cmd: "/entapex-git:merge" },
   {
     name: "Release",
-    body: "Version, changelog, then web and Android deploys.",
+    body: "Version, changelog, then web and phone app deploys.",
     cmd: "/entapex-release:release",
   },
   {

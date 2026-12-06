@@ -1,0 +1,13 @@
+// The web app as a Cloudflare Worker, built by OpenNext (`pnpm run deploy` in apps/web).
+// Server-only settings from .env.example are set with `pnpm exec wrangler secret put <NAME>`;
+// NEXT_PUBLIC_* values (and API_URL) are read from .env when the app is built.
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "{{name}}-web",
+  "main": ".open-next/worker.js",
+  "compatibility_date": "2026-11-15",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "assets": { "directory": ".open-next/assets", "binding": "ASSETS" },
+  "services": [{ "binding": "WORKER_SELF_REFERENCE", "service": "{{name}}-web" }],
+  "observability": { "enabled": true }
+}

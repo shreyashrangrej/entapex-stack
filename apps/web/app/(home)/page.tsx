@@ -38,7 +38,7 @@ const STACK = [
 const STEPS = [
   {
     title: "Pick your stack",
-    body: "Web, Android or both, a backend, an auth provider, your coding agents and how much autopilot you want.",
+    body: "Web, Android, iOS or any mix, a backend, an auth provider, your coding agents and how much autopilot you want.",
     code: "--platforms web,android --backend convex",
   },
   {
@@ -76,7 +76,7 @@ export default function HomePage() {
               <ArrowRight className="size-3 shrink-0" />
             </Link>
             <h1 className="text-[2.75rem] leading-[1.02] font-semibold tracking-[-0.04em] text-balance sm:text-6xl xl:text-7xl">
-              Web and Android apps your coding agents{" "}
+              Web and mobile apps your coding agents{" "}
               <span className="text-brand">can actually ship.</span>
             </h1>
             <p className="max-w-xl text-lg leading-relaxed text-muted-foreground text-pretty xl:text-xl">
@@ -180,7 +180,7 @@ export default function HomePage() {
               </span>
               {"\n"}
               <span className="text-emerald-400">{"  ✓ "}</span>
-              {"table · API · test · data hook · web page · Android screen"}
+              {"table · API · test · data hook · web page · phone screen"}
             </code>
           </Feature>
           <Feature

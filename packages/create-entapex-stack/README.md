@@ -1,6 +1,6 @@
 # create-entapex-stack
 
-Create a Turborepo for web and Android apps, ready for coding agents: Next.js and Expo apps, your
+Create a Turborepo for web, Android and iOS apps, ready for coding agents: Next.js and Expo apps, your
 choice of backend and auth, sign-in already working, plus the instructions, generators, skills
 and plugins agents need to build, test and ship features.
 

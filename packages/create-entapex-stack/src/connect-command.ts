@@ -1,7 +1,7 @@
 import { existsSync, readFileSync } from "node:fs";
 import { basename, join, resolve } from "node:path";
 import { parseArgs } from "node:util";
-import type { StackConfig } from "@entapex/stack-config";
+import { hasMobile, type StackConfig } from "@entapex/stack-config";
 import pc from "picocolors";
 import { run } from "./run";
 
@@ -29,6 +29,19 @@ const LABELS: [string, string, string][] = [
   ["security", "b60205", "Security problem"],
   ["ready", "0e8a16", "Clear and ready to work on"],
 ];
+
+/** What the release workflows need before the web app and API server can deploy. */
+function deploySecrets(stack: StackConfig): string | false {
+  const web = stack.platforms.includes("web");
+  const server = stack.backend === "drizzle";
+  if (stack.hosting === "vercel" && web)
+    return `For web deploys: ${pc.cyan("pnpm dlx vercel@latest link --cwd apps/web")}, then add VERCEL_TOKEN, VERCEL_ORG_ID and VERCEL_PROJECT_ID secrets.`;
+  if (stack.hosting === "cloudflare-workers" && (web || server))
+    return `For Cloudflare deploys: add CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID secrets${web ? ", and WEB_ENV (your production apps/web/.env)" : ""}${server ? ", and DATABASE_URL for migrations" : ""}.`;
+  if (stack.hosting === "docker" && web)
+    return "For Docker images: add a WEB_ENV secret (your production apps/web/.env); images go to ghcr.io with the built-in token.";
+  return false;
+}
 
 /** `create-entapex-stack connect github`. */
 export async function connectCommand(argv: string[]): Promise<number> {
@@ -218,12 +231,10 @@ export async function connectCommand(argv: string[]): Promise<number> {
     !key &&
       `Add a secret for the agents: run ${pc.cyan("claude setup-token")}, then ${pc.cyan(`gh secret set CLAUDE_CODE_OAUTH_TOKEN --repo ${slug}`)} (or set ANTHROPIC_API_KEY).`,
     `Install the Claude GitHub App on ${slug}: https://github.com/apps/claude/installations/new`,
+    stack.plugins.includes("release") && deploySecrets(stack),
     stack.plugins.includes("release") &&
-      stack.platforms.includes("web") &&
-      `For web deploys: ${pc.cyan("pnpm dlx vercel@latest link --cwd apps/web")}, then add VERCEL_TOKEN, VERCEL_ORG_ID and VERCEL_PROJECT_ID secrets.`,
-    stack.plugins.includes("release") &&
-      stack.platforms.includes("android") &&
-      "For Android builds: add an EXPO_TOKEN secret (expo.dev → Access tokens).",
+      hasMobile(stack) &&
+      "For phone app builds: add an EXPO_TOKEN secret (expo.dev → Access tokens).",
   ].filter(Boolean);
   console.log(`\n${pc.bold("Left for you:")}\n${todo.map((t, i) => `${i + 1}. ${t}`).join("\n")}`);
   if (stack.plugins.includes("autopilot"))

@@ -1,4 +1,4 @@
-import { labelOf, type StackConfig } from "@entapex/stack-config";
+import { hasMobile, labelOf, type StackConfig } from "@entapex/stack-config";
 
 const SERVER: Record<StackConfig["backend"], string> = {
   drizzle: "Hono + tRPC API",
@@ -24,7 +24,7 @@ function entries(config: StackConfig): [string, string][] {
   const has = (p: string) => (config.platforms as string[]).includes(p);
   const rows: [string, string][] = [];
   if (has("web")) rows.push(["apps/web", "Next.js + shadcn/ui"]);
-  if (has("android")) rows.push(["apps/mobile", "Expo + RN Reusables"]);
+  if (hasMobile(config)) rows.push(["apps/mobile", "Expo + RN Reusables"]);
   rows.push(["apps/server", SERVER[config.backend]]);
   rows.push(["packages/", PACKAGES[config.backend].join(", ")]);
 

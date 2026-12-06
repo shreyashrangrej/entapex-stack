@@ -28,7 +28,16 @@ describe("platforms", () => {
   });
 
   it("rejects coming-soon platforms", () => {
-    expect(errors({ platforms: "web,ios" })[0]?.message).toBe("iOS is coming soon.");
+    expect(errors({ platforms: "web,desktop" })[0]?.message).toBe("Desktop is coming soon.");
+  });
+
+  it("accepts iOS, alone or with the others", () => {
+    expect(normalizeConfig({ platforms: "ios,web,android" }).platforms).toEqual([
+      "web",
+      "android",
+      "ios",
+    ]);
+    expect(normalizeConfig({ platforms: "ios" }).plugins).not.toContain("android");
   });
 
   it("drops the web plugin when there is no web app", () => {
@@ -79,8 +88,10 @@ describe("hosting", () => {
     expect(normalizeConfig({ platforms: "android", backend: "drizzle" }).hosting).toBe("vercel");
   });
 
-  it("rejects coming-soon hosts", () => {
-    expect(errors({ hosting: "docker" })[0]?.message).toBe("Docker hosting is coming soon.");
+  it("keeps the picked host", () => {
+    expect(normalizeConfig({ hosting: "docker" }).hosting).toBe("docker");
+    expect(normalizeConfig({ hosting: "cloudflare-workers" }).hosting).toBe("cloudflare-workers");
+    expect(errors({ hosting: "heroku" })[0]?.message).toMatch(/Unknown hosting provider/);
   });
 });
 
@@ -150,8 +161,8 @@ describe("selectChoice", () => {
   });
 
   it("blocks coming-soon choices", () => {
-    expect(selectChoice(DEFAULT_CONFIG, "hosting", "docker").blocked).toBe(
-      "Docker is coming soon.",
+    expect(selectChoice(DEFAULT_CONFIG, "platforms", "desktop").blocked).toBe(
+      "Desktop is coming soon.",
     );
   });
 });
@@ -258,9 +269,9 @@ describe("stackSummary", () => {
 describe("allSetups", () => {
   it("lists every platform, backend, host and auth combination once", () => {
     const setups = allSetups();
-    // 3 platform sets × (Drizzle: 2 hosts × 3 auth + Supabase: 3 + Convex: 4)
-    expect(setups).toHaveLength(39);
-    expect(new Set(setups.map((s) => s.name)).size).toBe(39);
+    // 4 platform sets × (Drizzle: 2 hosts × 3 auth + Supabase: 3 + Convex: 4)
+    expect(setups).toHaveLength(52);
+    expect(new Set(setups.map((s) => s.name)).size).toBe(52);
     for (const setup of setups) expect(resolveConfig(setup).problems).toEqual([]);
   });
 });

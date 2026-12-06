@@ -16,7 +16,7 @@ export const metadata: Metadata = {
     template: "%s · entapex-stack",
   },
   description:
-    "An opinionated Turborepo starter for web and Android apps, with the skills and plugins coding agents need to build, test and ship them.",
+    "An opinionated Turborepo starter for web, Android and iOS apps, with the skills and plugins coding agents need to build, test and ship them.",
 };
 
 export default function Layout({ children }: LayoutProps<"/">) {

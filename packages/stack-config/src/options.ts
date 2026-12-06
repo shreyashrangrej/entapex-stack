@@ -3,8 +3,10 @@
  * in the picker and in the CLI questions.
  */
 
-export const PLATFORMS = ["web", "android"] as const;
-export const SOON_PLATFORMS = ["ios", "desktop"] as const;
+export const PLATFORMS = ["web", "android", "ios"] as const;
+/** Android and iOS share one Expo app in apps/mobile. */
+export const MOBILE_PLATFORMS = ["android", "ios"] as const;
+export const SOON_PLATFORMS = ["desktop"] as const;
 
 export const BACKENDS = ["drizzle", "supabase", "convex"] as const;
 
@@ -20,8 +22,8 @@ export const AUTH_PROVIDERS = [
 
 export const AGENTS = ["claude-code", "codex", "cursor", "gemini", "copilot", "opencode"] as const;
 
-export const HOSTING = ["vercel"] as const;
-export const SOON_HOSTING = ["cloudflare-workers", "docker"] as const;
+export const HOSTING = ["vercel", "cloudflare-workers", "docker"] as const;
+export const SOON_HOSTING = [] as const;
 
 /** Plugins the user can turn on or off. entapex (the core workflow) and the project skills are always installed. */
 export const PLUGINS = [

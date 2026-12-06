@@ -15,7 +15,7 @@ export default function Home() {
             {stack.name}
           </Text>
           <Text variant="muted">
-            Your Android app is running. Edit apps/mobile/app/index.tsx and save to see changes.
+            Your app is running. Edit apps/mobile/app/index.tsx and save to see changes.
           </Text>
         </View>
         <Card>

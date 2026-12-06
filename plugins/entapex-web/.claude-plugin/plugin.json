@@ -1,11 +1,11 @@
 {
   "name": "entapex-web",
   "displayName": "entapex web",
-  "version": "0.1.0",
-  "description": "Web skills for entapex-stack projects: design rules for shadcn/ui pages, Playwright page checks with screenshots, and Vercel deploys.",
+  "version": "0.2.0",
+  "description": "Web skills for entapex-stack projects: design rules for shadcn/ui pages, Playwright page checks with screenshots, and deploys to Vercel, Cloudflare Workers or Docker.",
   "author": { "name": "entapex-stack contributors" },
   "homepage": "https://stack.entapex.com/docs/plugins",
   "repository": "https://github.com/ShreyashRangrej/entapex-stack",
   "license": "MIT",
-  "keywords": ["entapex-stack", "nextjs", "shadcn", "playwright", "vercel"]
+  "keywords": ["entapex-stack", "nextjs", "shadcn", "playwright", "vercel", "cloudflare", "docker"]
 }

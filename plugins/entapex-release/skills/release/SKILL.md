@@ -31,8 +31,10 @@ first-ever Google Play upload.
    Then `git switch <default branch> && git pull`.
 5. **Publish:** `gh release create v<version> --target <default branch> --title "v<version>" --notes-file <the new changelog section>`
    (GitHub creates the tag on the merged commit).
-   Publishing starts `.github/workflows/deploy-*.yml`: the web app to Vercel and the Android app to
-   EAS. Watch them: `gh run list --workflow deploy-web.yml --limit 1` (and `deploy-android.yml`).
+   Publishing starts `.github/workflows/deploy-*.yml`: the web app (and the Drizzle API server)
+   on the project's host (`stack.hosting` in `entapex.json`: Vercel, Cloudflare Workers, or Docker
+   images pushed to GitHub's registry) and the phone app with EAS. Watch them:
+   `gh run list --event release --limit 5`.
    A run waiting for approval is the gate working: tell the user to approve it under
    **Actions** → the run → **Review deployments**.
 6. **After it deploys,** run `/entapex-release:monitor`.

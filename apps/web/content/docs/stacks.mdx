@@ -4,7 +4,8 @@ description: What each backend and auth provider sets up, what runs without acco
 ---
 
 Every combination the picker offers is generated, type checked and built in CI on every change:
-3 platform sets × 13 backend and auth pairs, 39 projects in all.
+4 platform sets (web, Android, iOS, web + Android) × 13 backend and auth pairs, 52 projects, plus
+one project per hosting choice that also builds for that host.
 
 ## How the apps are wired
 
@@ -104,3 +105,19 @@ in the apps' `.env` files.
 
 Nothing until you deploy. `pnpm dev` runs a local deployment; run `convex login` in `apps/server`
 to move it to the cloud.
+
+## Hosting
+
+The host runs the web app and, with Drizzle + Postgres, the API server. Supabase and Convex host
+their own backends. Android and iOS apps ship through EAS whatever the host.
+
+| | Vercel | Cloudflare Workers | Docker |
+| --- | --- | --- | --- |
+| Web app | Vercel's Next.js build | OpenNext (`pnpm --filter <scope>/web run deploy`) | `apps/web/Dockerfile`, `next start` |
+| API server (Drizzle) | Deploy `apps/server` to Vercel | A Worker (`apps/server/src/worker.ts`) | `apps/server/Dockerfile`, plus a migrate step |
+| Try it locally | `pnpm build` | `pnpm --filter <scope>/web run preview` | `docker compose up --build` (with its own Postgres) |
+| Release workflow | `deploy-web.yml` | `deploy-web.yml`, `deploy-server.yml` | Images pushed to `ghcr.io` |
+
+On Cloudflare Workers, Next.js's Cache Components are turned off, because OpenNext doesn't run
+them yet. The API Worker opens a database connection per request, so use Neon or Supabase (their
+poolers) for `DATABASE_URL`. `pnpm dev` is the same for every host.

@@ -2,7 +2,7 @@ import Constants from "expo-constants";
 
 /**
  * Points a local development URL at the computer running `pnpm dev`.
- * On a phone or the Android emulator, "localhost" is the device itself, so a URL like
+ * On a phone, the Android emulator or the iOS simulator, "localhost" is the device itself, so a URL like
  * http://localhost:4000 is rewritten to the address that serves the JavaScript bundle.
  * Other URLs (a hosted server) are returned unchanged.
  */

@@ -1,0 +1,14 @@
+# Images are built from the repo root. Keep dependencies, build output and settings out:
+# settings reach the containers at run time (compose.yaml), never baked into an image.
+**/node_modules
+**/.next
+**/.turbo
+**/.expo
+**/.data
+**/dist
+**/.env
+**/.env*.local
+.git
+.entapex
+test-results
+playwright-report

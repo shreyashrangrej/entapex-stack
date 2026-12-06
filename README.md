@@ -51,15 +51,15 @@ pnpm create entapex-stack@latest my-app
 
 ## Pick your stack
 
-Choose on [the website](https://stack.entapex.com/#builder), or answer the CLI's questions. **39 setups**, and CI builds and tests every one of them.
+Choose on [the website](https://stack.entapex.com/#builder), or answer the CLI's questions. **52 setups**, and CI builds and tests every one of them.
 
 | Question         | Options                                                                                    |
 | ---------------- | ------------------------------------------------------------------------------------------ |
-| **Platforms**    | Web (Next.js + shadcn/ui) · Android (Expo + React Native Reusables)                        |
+| **Platforms**    | Web (Next.js + shadcn/ui) · Android and iOS (one Expo app + React Native Reusables)        |
 | **Backend**      | Drizzle + Postgres (Hono + tRPC, on Neon or Supabase) · Supabase · Convex                  |
 | **Auth**         | Better Auth · Clerk · WorkOS · Supabase Auth · Convex Auth                                 |
 | **Coding agents**| Claude Code · Codex · Cursor · Gemini CLI · GitHub Copilot · OpenCode                      |
-| **Hosting**      | Vercel                                                                                     |
+| **Hosting**      | Vercel · Cloudflare Workers · Docker                                                       |
 | **Autonomy**     | Assisted · Autopilot with gates · Full autopilot                                           |
 
 Every project also gets Turborepo, pnpm, Biome, Vitest and Playwright.
@@ -113,7 +113,7 @@ same workflows as skills.
 | Plugin              | What it adds                                                         |
 | ------------------- | -------------------------------------------------------------------- |
 | `entapex`           | `spec` · `plan` · `build` · `verify` · `review`, with six subagents  |
-| `entapex-web`       | `design` · `check` · `deploy`: design rules, Playwright checks, Vercel |
+| `entapex-web`       | `design` · `check` · `deploy`: design rules, Playwright checks, deploys |
 | `entapex-android`   | `build` · `check` · `ota` · `release`: emulator, Maestro, EAS, Play Store |
 | `entapex-git`       | `pr` · `review` · `fix` · `ci-fix` · `merge`                         |
 | `entapex-test`      | `test` · `e2e` · `coverage` · `flaky`                                |
@@ -186,7 +186,8 @@ Read the [contributing guide](CONTRIBUTING.md) and the [code of conduct](CODE_OF
 - [x] **Autopilot**: git, test, release and autopilot plugins; GitHub bots
 - [x] **Evals**: nightly agent runs and a public scorecard
 - [x] **Launch**: npm publish, website deploy, `upgrade` and `doctor`
-- [ ] **Next**: iOS, Desktop, Cloudflare Workers, Docker
+- [x] **More targets**: iOS, Cloudflare Workers, Docker
+- [ ] **Next**: Desktop
 
 Details in the [roadmap](https://stack.entapex.com/docs/roadmap).
 

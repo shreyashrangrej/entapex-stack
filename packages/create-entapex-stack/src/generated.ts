@@ -1,5 +1,6 @@
-import { type StackConfig, stackSummary } from "@entapex/stack-config";
+import { hasMobile, type StackConfig, stackSummary } from "@entapex/stack-config";
 import { envFiles, exampleFile, localFile, missingValues } from "./env";
+import { deploySection, hostingFiles } from "./hosting";
 import { pluginDirsFor, type Source, vendorDirs } from "./plugins";
 import { skillFiles, skillsDirs } from "./skills";
 import { autopilotWorkflows } from "./workflows";
@@ -13,7 +14,7 @@ export function generatedFiles(
   const files = new Map<string, string>();
   const has = (agent: StackConfig["agents"][number]) => config.agents.includes(agent);
   const web = config.platforms.includes("web");
-  const android = config.platforms.includes("android");
+  const mobile = hasMobile(config);
 
   files.set(
     "entapex.json",
@@ -26,7 +27,7 @@ export function generatedFiles(
 
   const stackModule = stackTs(config);
   if (web) files.set("apps/web/lib/stack.ts", stackModule);
-  if (android) files.set("apps/mobile/lib/stack.ts", stackModule);
+  if (mobile) files.set("apps/mobile/lib/stack.ts", stackModule);
 
   for (const file of envFiles(config)) {
     files.set(`${file.dir}/.env.example`, exampleFile(file));
@@ -34,6 +35,7 @@ export function generatedFiles(
   }
 
   for (const [path, content] of autopilotWorkflows(config, marketplace)) files.set(path, content);
+  for (const [path, content] of hostingFiles(config)) files.set(path, content);
   files.set("README.md", readme(config));
   files.set("AGENTS.md", agentsMd(config));
   for (const [path, content] of skillFiles(config)) files.set(path, content);
@@ -87,8 +89,8 @@ function mapRows(config: StackConfig): [string, string][] {
       "`apps/web`",
       "Next.js (App Router), Tailwind and shadcn/ui on http://localhost:3000",
     ]);
-  if (config.platforms.includes("android"))
-    rows.push(["`apps/mobile`", "Expo (React Native) app for Android"]);
+  if (hasMobile(config))
+    rows.push(["`apps/mobile`", `Expo (React Native) app for ${mobileNames(config)}`]);
   rows.push(["`apps/server`", serverLine(config)]);
   if (config.backend === "drizzle") {
     rows.push(
@@ -111,11 +113,21 @@ function mapRows(config: StackConfig): [string, string][] {
   return rows;
 }
 
+/** "Android", "iOS" or "Android and iOS": the platforms apps/mobile is built for. */
+function mobileNames(config: StackConfig): string {
+  return [
+    config.platforms.includes("android") && "Android",
+    config.platforms.includes("ios") && "iOS",
+  ]
+    .filter(Boolean)
+    .join(" and ");
+}
+
 /** Where the signed-in user and the data come from in the apps. Same files for every stack. */
 function appSeams(config: StackConfig): string {
   const apps = [
     config.platforms.includes("web") && "`apps/web`",
-    config.platforms.includes("android") && "`apps/mobile`",
+    hasMobile(config) && "`apps/mobile`",
   ]
     .filter(Boolean)
     .join(" and ");
@@ -129,7 +141,7 @@ function appSeams(config: StackConfig): string {
 }
 
 function howItWorks(config: StackConfig): string {
-  const screens = `${config.platforms.includes("web") ? "   - web: `apps/web/app/<name>/page.tsx`\n" : ""}${config.platforms.includes("android") ? "   - Android: `apps/mobile/app/<name>.tsx`\n" : ""}`;
+  const screens = `${config.platforms.includes("web") ? "   - web: `apps/web/app/<name>/page.tsx`\n" : ""}${hasMobile(config) ? `   - ${mobileNames(config)}: \`apps/mobile/app/<name>.tsx\`\n` : ""}`;
   const name = config.name;
   if (config.backend === "drizzle")
     return `
@@ -211,8 +223,8 @@ function setupSteps(config: StackConfig): string[] {
   if (auth === "workos") {
     steps.push(
       "Create an application at https://dashboard.workos.com. Under Redirects, add `http://localhost:3000/callback`" +
-        (config.platforms.includes("android")
-          ? " and the Android app's redirect (Expo Go prints it as `exp://…/--/callback`; builds use `" +
+        (hasMobile(config)
+          ? " and the phone app's redirect (Expo Go prints it as `exp://…/--/callback`; builds use `" +
             config.name +
             "://callback`)"
           : "") +
@@ -253,6 +265,11 @@ function commands(config: StackConfig): [string, string][] {
       `\`pnpm --filter @${config.name}/mobile android\``,
       "Open the app on an Android emulator",
     ]);
+  if (config.platforms.includes("ios"))
+    rows.push([
+      `\`pnpm --filter @${config.name}/mobile ios\``,
+      "Open the app on the iOS simulator (a Mac), or scan the QR code with Expo Go",
+    ]);
   return rows;
 }
 
@@ -263,7 +280,7 @@ function toolsSection(config: StackConfig): string {
     ["add-table", "new tables, columns and migrations"],
     ["add-endpoint", "API procedures"],
     ...(config.platforms.includes("web") ? [["add-page", "web pages"]] : []),
-    ...(config.platforms.includes("android") ? [["add-screen", "Android screens"]] : []),
+    ...(hasMobile(config) ? [["add-screen", `${mobileNames(config)} screens`]] : []),
     [
       "test-api",
       config.backend === "supabase"
@@ -294,7 +311,7 @@ you finish, with any errors sent back to you.
 Start new code from a generator so it matches the rest of the project:
 
 \`\`\`bash
-pnpm gen feature --args <name> "<fields>"   # table + API + ${[config.platforms.includes("web") && "page", config.platforms.includes("android") && "screen"].filter(Boolean).join(" + ")}
+pnpm gen feature --args <name> "<fields>"   # table + API + ${[config.platforms.includes("web") && "page", hasMobile(config) && "screen"].filter(Boolean).join(" + ")}
 pnpm gen table|endpoint|page|screen --args <name> "<fields>"
 \`\`\`
 
@@ -337,7 +354,7 @@ const PLUGIN_STEPS: Record<string, [string, string][]> = {
   "entapex-web": [
     ["design", "design rules for web pages"],
     ["check", "open pages in a browser: console errors and screenshots"],
-    ["deploy", "deploy to Vercel"],
+    ["deploy", "deploy to the host in entapex.json (Vercel, Cloudflare Workers or Docker)"],
   ],
   "entapex-android": [
     ["check", "bundle, run on an emulator, Maestro flows"],
@@ -469,7 +486,7 @@ ${table(commands(config), ["Command", "What it does"])}
 ## Layout
 
 ${table(mapRows(config), ["Path", "What it is"])}
-${signInSection(config)}${setupSection(config)}${databaseSection(config)}`;
+${signInSection(config)}${setupSection(config)}${databaseSection(config)}${deploySection(config)}`;
 }
 
 /** How sign-in works for the chosen provider: where codes show up, and turning on Google. */
@@ -506,7 +523,7 @@ ${google(redirect)}`;
 
 Testing: any address with \`+clerk_test\` (for example \`ada+clerk_test@example.com\`) takes the code \`424242\` and gets no email.`;
   } else {
-    body = `In the WorkOS dashboard → Authentication, turn on **Magic Auth** (email codes) and **Google OAuth** (staging environments can use WorkOS's demo Google credentials). WorkOS emails the codes; while developing they're also printed in the terminal running \`pnpm dev\`.${config.platforms.includes("android") ? " The phone app's codes go through the backend, which needs `WORKOS_API_KEY`." : ""}`;
+    body = `In the WorkOS dashboard → Authentication, turn on **Magic Auth** (email codes) and **Google OAuth** (staging environments can use WorkOS's demo Google credentials). WorkOS emails the codes; while developing they're also printed in the terminal running \`pnpm dev\`.${hasMobile(config) ? " The phone app's codes go through the backend, which needs `WORKOS_API_KEY`." : ""}`;
   }
   return `
 ## Sign-in

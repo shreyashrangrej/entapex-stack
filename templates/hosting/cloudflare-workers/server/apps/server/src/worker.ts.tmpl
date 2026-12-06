@@ -1,0 +1,20 @@
+import { createAuth } from "@{{name}}/auth";
+import { connectPostgres } from "@{{name}}/db/postgres";
+import { createApp } from "./app";
+import { env } from "./env";
+
+/**
+ * The API server on Cloudflare Workers (`pnpm --filter @{{name}}/server run deploy`).
+ * `pnpm dev` still runs src/index.ts in Node. Settings come from wrangler.jsonc and
+ * `wrangler secret put <NAME>`; DATABASE_URL must point at Neon or Supabase.
+ */
+export default {
+  async fetch(request: Request, _bindings: unknown, ctx: { waitUntil(p: Promise<unknown>): void }) {
+    // A Worker can't share database connections between requests, so each request opens its own.
+    const db = connectPostgres(env.DATABASE_URL as string);
+    const auth = createAuth({ db, env, trustedOrigins: [env.WEB_URL] });
+    const response = await createApp({ db, auth, webUrl: env.WEB_URL }).fetch(request);
+    ctx.waitUntil(db.$client.end());
+    return response;
+  },
+};

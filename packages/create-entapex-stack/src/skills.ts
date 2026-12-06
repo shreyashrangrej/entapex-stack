@@ -1,4 +1,4 @@
-import type { StackConfig } from "@entapex/stack-config";
+import { hasMobile, type StackConfig } from "@entapex/stack-config";
 
 /**
  * Project skills: short, step-by-step recipes an agent loads when a task matches. Every
@@ -9,7 +9,9 @@ export function skillFiles(config: StackConfig): Map<string, string> {
   const ctx: Ctx = {
     scope: `@${config.name}`,
     web: config.platforms.includes("web"),
-    android: config.platforms.includes("android"),
+    mobile: hasMobile(config),
+    // The platform `expo export` bundles to check a screen: either one catches the same errors.
+    expoPlatform: config.platforms.includes("android") ? "android" : "ios",
     backend: config.backend,
     auth: config.auth,
   };
@@ -19,7 +21,7 @@ export function skillFiles(config: StackConfig): Map<string, string> {
   skills.set("add-table", addTable(ctx));
   skills.set("add-endpoint", addEndpoint(ctx));
   if (ctx.web) skills.set("add-page", addPage(ctx));
-  if (ctx.android) skills.set("add-screen", addScreen(ctx));
+  if (ctx.mobile) skills.set("add-screen", addScreen(ctx));
   skills.set("test-api", testApi(ctx));
   for (const dir of skillsDirs(config))
     for (const [name, content] of skills) files.set(`${dir}/${name}/SKILL.md`, content);
@@ -44,7 +46,8 @@ export function skillsDirs(config: StackConfig): string[] {
 interface Ctx {
   scope: string;
   web: boolean;
-  android: boolean;
+  mobile: boolean;
+  expoPlatform: "android" | "ios";
   backend: StackConfig["backend"];
   auth: StackConfig["auth"];
 }
@@ -81,8 +84,8 @@ function ownership({ backend }: Ctx): string {
 }
 
 function addFeature(ctx: Ctx): string {
-  const { scope, web, android, backend } = ctx;
-  const apps = [web && "a web page", android && "an Android screen"].filter(Boolean).join(" and ");
+  const { scope, web, mobile, backend } = ctx;
+  const apps = [web && "a web page", mobile && "a phone screen"].filter(Boolean).join(" and ");
   const changeTable =
     backend === "drizzle"
       ? `If you change the table, run \`pnpm --filter ${scope}/db db:generate --name <what-changed>\`.`
@@ -110,7 +113,7 @@ adapt the generated code to what the user asked for.
    This writes ${generatedParts(ctx)}${apps ? `, a data hook in each app's \`hooks/\`, and ${apps}` : ""}.
 3. **Adapt the code** to the request: validation rules, labels and empty states on the screens,
    extra queries (for example filtering or sorting). ${changeTable}
-4. **Link it** so people can reach it:${web ? "\n   - web: add a link to `/<name>` in `apps/web/components/account.tsx`" : ""}${android ? '\n   - Android: add a `<Link href="/<name>" asChild>` button in `apps/mobile/components/account.tsx`' : ""}
+4. **Link it** so people can reach it:${web ? "\n   - web: add a link to `/<name>` in `apps/web/components/account.tsx`" : ""}${mobile ? '\n   - phone app: add a `<Link href="/<name>" asChild>` button in `apps/mobile/components/account.tsx`' : ""}
 5. **Check:** run \`pnpm check\` and fix everything it reports.
 6. **Prove it works** with the \`test-api\` skill.
 7. **Tell the user** what you added and how to try it.
@@ -120,7 +123,7 @@ adapt the generated code to what the user asked for.
 - ${ownership(ctx)}
 - Screens use the feature's data hook and \`useSession()\` from \`lib/session\`, never the backend or
   the auth provider directly.
-- Web UI uses shadcn/ui components from \`apps/web/components/ui\`. Android UI uses the React Native
+- Web UI uses shadcn/ui components from \`apps/web/components/ui\`. Phone app UI uses the React Native
   Reusables components in \`apps/mobile/components/ui\`. Add missing ones instead of hand-writing them.
 `,
   );
@@ -386,9 +389,9 @@ It writes \`apps/web/hooks/use-<name>.ts\` (the data, through ${dataHook(ctx)}) 
 function addScreen(ctx: Ctx): string {
   return skill(
     "add-screen",
-    "Add a screen to the Expo Android app (apps/mobile). Use for new mobile screens, forms, or lists.",
+    "Add a screen to the Expo phone app (apps/mobile). Use for new mobile screens, forms, or lists.",
     `
-# Add an Android screen
+# Add a phone app screen
 
 ## Screen for a feature
 
@@ -408,7 +411,7 @@ It writes \`apps/mobile/hooks/use-<name>.ts\` (the data, through ${dataHook(ctx)
 - Style with Tailwind classes (\`className\`, via Uniwind) and the React Native Reusables components
   in \`@/components/ui\`. Text must be inside \`<Text>\` from \`@/components/ui/text\`.
 - Navigate with \`<Link href="/name" asChild><Button>…</Button></Link>\` or \`useRouter()\`.
-- Check that it bundles: \`pnpm --filter ${ctx.scope}/mobile exec expo export --platform android --output-dir /tmp/expo-check\`.
+- Check that it bundles: \`pnpm --filter ${ctx.scope}/mobile exec expo export --platform ${ctx.expoPlatform} --output-dir /tmp/expo-check\`.
 `,
   );
 }

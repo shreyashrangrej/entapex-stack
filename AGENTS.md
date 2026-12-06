@@ -23,7 +23,7 @@ Claude Code plugins join in a later phase.
 | `packages/stack-config`         | Options (`options.ts`), rules (`config.ts`), questions (`questions.ts`), flags and URLs (`flags.ts`)                                                                                                                                         |
 | `packages/tsconfig`             | Shared TypeScript settings                                                                                                                                                                                                                   |
 | `packages/create-entapex-stack` | The CLI: `args.ts` (flags), `prompts.ts` (questions), `scaffold.ts` (layers), `generated.ts` (AGENTS.md, entapex.json, README), `skills.ts` (project skills)                                                                                 |
-| `templates/`                    | Files copied into new projects, in layers (order in `scaffold.ts`): `base`, `platforms`, `app`, `backends`, `generators`, `connect`, `auth-ui`, `stacks/<backend>/<auth>`, `agents`. Later layers overwrite; package.json and app.json merge |
+| `templates/`                    | Files copied into new projects, in layers (order in `scaffold.ts`): `base`, `platforms`, `app`, `backends`, `generators`, `connect`, `auth-ui`, `stacks/<backend>/<auth>`, `hosting/<host>`, `plugin-release`, `agents`. Later layers overwrite; package.json and app.json merge |
 
 ## Before you finish
 

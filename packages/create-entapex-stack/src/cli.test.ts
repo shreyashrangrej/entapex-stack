@@ -79,7 +79,11 @@ describe("layersFor", () => {
       "stacks/drizzle/better-auth/server",
       "stacks/drizzle/better-auth/web",
       "plugin-web",
-      "plugin-release/web",
+      "hosting/vercel/_root",
+      "hosting/vercel/web",
+      "hosting/vercel/server",
+      "plugin-release/vercel/web",
+      "plugin-release/vercel/server",
       "agents/_hooks",
       "agents/claude-code",
     ]);
@@ -87,7 +91,7 @@ describe("layersFor", () => {
 
   it("adds the shared Drizzle setup for Clerk and WorkOS, and browser tests only where they run", () => {
     const layers = layersFor(normalizeConfig({ platforms: "web,android", auth: "workos" }));
-    expect(layers).toContain("auth-ui/workos/android");
+    expect(layers).toContain("auth-ui/workos/mobile");
     expect(layers).toContain("stacks/drizzle/_external/server");
     expect(layers).not.toContain("e2e/web");
   });
@@ -96,7 +100,7 @@ describe("layersFor", () => {
     const layers = layersFor(
       normalizeConfig({ platforms: "android", backend: "convex", agents: "codex" }),
     );
-    expect(layers).toContain("connect/convex/android");
+    expect(layers).toContain("connect/convex/mobile");
     expect(layers).toContain("stacks/convex/convex-auth/server");
     expect(layers.at(-1)).toBe("agents/codex");
   });
@@ -321,6 +325,60 @@ describe("scaffold", () => {
     );
     expect(has(".agents/entapex/agents/backend.md")).toBe(true);
     expect(await read("AGENTS.md")).toContain("`entapex-spec`");
+  });
+});
+
+describe("iOS and hosting", () => {
+  it("builds one Expo app for Android and iOS, with each platform's config", async () => {
+    const both = await generate({ name: "phones", platforms: "android,ios", backend: "convex" });
+    const app = JSON.parse(await both.read("apps/mobile/app.json")).expo;
+    expect(app.android.adaptiveIcon).toBeDefined();
+    expect(app.ios.supportsTablet).toBe(true);
+    const scripts = JSON.parse(await both.read("apps/mobile/package.json")).scripts;
+    expect(scripts).toMatchObject({ android: "expo start --android", ios: "expo start --ios" });
+
+    const ios = await generate({ name: "iphone", platforms: "ios", backend: "drizzle" });
+    expect(ios.has("apps/mobile/lib/stack.ts")).toBe(true);
+    expect(ios.has("apps/mobile/assets/android-icon-foreground.png")).toBe(false);
+    expect(JSON.parse(await ios.read("apps/mobile/app.json")).expo.android).toBeUndefined();
+    expect(ios.has(".github/workflows/deploy-ios.yml")).toBe(true);
+    expect(ios.has(".github/workflows/deploy-android.yml")).toBe(false);
+    expect(await ios.read("AGENTS.md")).toContain("Expo (React Native) app for iOS");
+  });
+
+  it("adds Dockerfiles and a compose file for the hosted apps", async () => {
+    const full = await generate({ name: "boxed", platforms: "web", hosting: "docker" });
+    expect(full.has("apps/web/Dockerfile")).toBe(true);
+    expect(full.has("apps/server/Dockerfile")).toBe(true);
+    expect(full.has(".dockerignore")).toBe(true);
+    const compose = await full.read("compose.yaml");
+    expect(compose).toContain("API_URL: http://server:4000");
+    expect(compose).toContain("migrate:");
+    expect(full.has(".github/workflows/deploy-server.yml")).toBe(true);
+    expect(full.has(".github/workflows/deploy-web.yml")).toBe(true);
+    expect(await full.read(".github/workflows/deploy-web.yml")).toContain("ghcr.io");
+
+    const web = await generate({ name: "webonly", backend: "convex", hosting: "docker" });
+    expect(web.has("apps/server/Dockerfile")).toBe(false);
+    expect(await web.read("compose.yaml")).not.toContain("server:");
+  });
+
+  it("deploys the web app and the API server to Cloudflare Workers", async () => {
+    const cf = await generate({ name: "edge", platforms: "web", hosting: "cloudflare-workers" });
+    expect(cf.has("apps/web/wrangler.jsonc")).toBe(true);
+    expect(cf.has("apps/web/open-next.config.ts")).toBe(true);
+    expect(cf.has("apps/server/src/worker.ts")).toBe(true);
+    expect(cf.has("packages/db/src/postgres.ts")).toBe(true);
+    expect(
+      JSON.parse(await cf.read("packages/db/package.json")).exports["./postgres"],
+    ).toBeDefined();
+    expect(await cf.read("apps/web/next.config.ts")).not.toContain("cacheComponents");
+    expect(await cf.read(".github/workflows/deploy-web.yml")).toContain("wrangler");
+
+    const vercel = await generate({ name: "plain", platforms: "web" });
+    expect(await vercel.read("apps/web/next.config.ts")).toContain("cacheComponents: true");
+    expect(vercel.has("apps/web/wrangler.jsonc")).toBe(false);
+    expect(await vercel.read(".github/workflows/deploy-web.yml")).toContain("vercel");
   });
 });
 

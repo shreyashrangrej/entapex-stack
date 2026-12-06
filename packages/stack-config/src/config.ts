@@ -10,6 +10,8 @@ import {
   type Backend,
   DB_HOSTS,
   HOSTING,
+  type Hosting,
+  MOBILE_PLATFORMS,
   NATIVE_AUTH,
   PLATFORMS,
   PLUGIN_PLATFORM,
@@ -71,6 +73,11 @@ export function authOptionsFor(backend: Backend): AuthProvider[] {
 
 export function defaultAuthFor(backend: Backend): AuthProvider {
   return NATIVE_AUTH[backend] ?? "better-auth";
+}
+
+/** True when the project has the Expo app (apps/mobile): Android, iOS or both. */
+export function hasMobile(c: Pick<StackConfig, "platforms">): boolean {
+  return c.platforms.some((p) => (MOBILE_PLATFORMS as readonly string[]).includes(p));
 }
 
 /** Vercel has something to host when there is a web app or a Hono API server. */
@@ -233,6 +240,7 @@ export function resolveConfig(input: StackInput = {}): {
         error("hosting", `${LABEL[h]} hosting is coming soon.`);
       else if (!(HOSTING as readonly string[]).includes(h))
         error("hosting", `Unknown hosting provider "${h}". Use: ${HOSTING.join(", ")}.`);
+      else hosting = h as Hosting;
     }
   } else if (given("hosting")) {
     warn("hosting", "Nothing to host: Android-only projects on Supabase or Convex skip hosting.");
@@ -296,7 +304,8 @@ export function normalizeConfig(input: StackInput = {}): StackConfig {
  * defaults. CI builds every one of these.
  */
 export function allSetups(): StackConfig[] {
-  const platformSets: Platform[][] = [["web"], ["android"], ["web", "android"]];
+  // iOS uses the same Expo app as Android, so one iOS-only set covers its app config and bundle.
+  const platformSets: Platform[][] = [["web"], ["android"], ["ios"], ["web", "android"]];
   const setups: StackConfig[] = [];
   for (const platforms of platformSets) {
     for (const backend of BACKENDS) {
