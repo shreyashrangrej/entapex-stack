@@ -79,3 +79,12 @@ Autopilot is only as good as its checks, so every project ships with tests that 
   `apps/mobile/.maestro`.
 
 `pnpm gen feature` writes a test for each new API next to the code.
+
+To watch and debug tests in a UI, run `pnpm e2e:ui` for Playwright (every browser test, step by
+step, with screenshots and network calls) and `pnpm test:ui` for Vitest (the API tests, rerun as
+you save; Drizzle and Convex). Vitest prints a link with an access token: open that one.
+
+On a remote machine, serve Playwright's UI to your browser with
+`pnpm e2e:ui --ui-host=0.0.0.0 --ui-port=9323`. For Vitest, forward its port over SSH
+(`ssh -L 51204:localhost:51204 <server>`) and open the printed link: exposed to the network, Vitest
+turns off running tests from its UI.

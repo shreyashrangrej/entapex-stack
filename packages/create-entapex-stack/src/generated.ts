@@ -255,6 +255,13 @@ function commands(config: StackConfig): [string, string][] {
     ["`pnpm format`", "Format and fix lint issues with Biome"],
     ["`pnpm build`", "Production build"],
   ];
+  if (config.backend !== "supabase")
+    rows.push(["`pnpm test:ui`", "Unit tests in Vitest's browser UI, rerun as you save"]);
+  if (config.platforms.includes("web"))
+    rows.push([
+      "`pnpm e2e:ui`",
+      "Browser tests in Playwright's UI: run, watch and debug each step",
+    ]);
   rows.push(["`pnpm gen <generator>`", "Generate a feature, table, endpoint, page or screen"]);
   if (config.backend === "drizzle")
     rows.push(["`pnpm api <procedure> [json]`", "Call API procedures on a throwaway database"]);

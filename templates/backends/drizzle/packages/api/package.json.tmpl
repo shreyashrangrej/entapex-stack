@@ -8,7 +8,8 @@
   },
   "scripts": {
     "typecheck": "tsc --noEmit",
-    "test": "vitest run"
+    "test": "vitest run",
+    "test:ui": "vitest --ui"
   },
   "dependencies": {
     "@{{name}}/auth": "workspace:*",
@@ -20,6 +21,7 @@
   "devDependencies": {
     "@types/node": "^22",
     "typescript": "6.0.3",
+    "@vitest/ui": "5.1.2",
     "vitest": "5.1.2"
   }
 }
