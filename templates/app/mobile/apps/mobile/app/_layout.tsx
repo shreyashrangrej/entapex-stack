@@ -6,6 +6,7 @@ import { ThemeProvider } from "expo-router/react-navigation";
 import { StatusBar } from "expo-status-bar";
 import { useUniwind } from "uniwind";
 import { Providers } from "@/components/providers";
+import { ThemeToggle } from "@/components/theme-toggle";
 import { AuthProvider } from "@/lib/auth-provider";
 import { NAV_THEME } from "@/lib/theme";
 
@@ -20,7 +21,7 @@ export default function RootLayout() {
       <StatusBar style={mode === "dark" ? "light" : "dark"} />
       <AuthProvider>
         <Providers>
-          <Stack />
+          <Stack screenOptions={{ headerRight: () => <ThemeToggle /> }} />
         </Providers>
       </AuthProvider>
       <PortalHost />
