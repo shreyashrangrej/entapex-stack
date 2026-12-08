@@ -1,6 +1,7 @@
 import { KeyRoundIcon, LogOutIcon, type LucideIcon, MailIcon } from "lucide-react-native";
 import { useState } from "react";
 import { Image, View } from "react-native";
+import { Tiles } from "@/components/tiles";
 import { Button } from "@/components/ui/button";
 import { Icon } from "@/components/ui/icon";
 import { Text } from "@/components/ui/text";
@@ -44,10 +45,15 @@ export function Account({
       </View>
 
       <View className="overflow-hidden rounded-[20px] border border-border bg-card">
-        <View aria-hidden className="h-28 overflow-hidden bg-panel">
-          <View className="absolute -top-36 -right-20 size-80 rounded-full border border-white/10" />
-          <View className="absolute -top-14 right-2 size-40 rounded-full border border-white/15" />
-          <View className="absolute top-24 right-20 size-1.5 rounded-full bg-brand" />
+        <View className="h-30 overflow-hidden border-b border-panel-border bg-panel">
+          <Tiles
+            tiles={BANNER}
+            columns={8}
+            size={44}
+            gap={8}
+            radius={10}
+            className="absolute top-3 right-4"
+          />
         </View>
         <View className="-mt-12 gap-4 px-6 pb-6">
           {user.image ? (
@@ -94,6 +100,13 @@ export function Account({
     </View>
   );
 }
+
+// 8 × 2 tiles, read row by row.
+// biome-ignore format: keep the grid shape
+const BANNER = [
+  "line", "line hatch", "soft", "line", "accent plus up", "line", "line bars", "ink",
+  "soft plus", "line", "line tri", "ink down", "line", "soft", "line", "line hatch",
+];
 
 function Detail({
   icon,

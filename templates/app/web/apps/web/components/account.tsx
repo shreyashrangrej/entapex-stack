@@ -2,7 +2,9 @@
 
 import { CheckIcon, CopyIcon, KeyRoundIcon, LogOutIcon, MailIcon } from "lucide-react";
 import { type ReactNode, useState } from "react";
+import { OUTLINE } from "@/components/sign-in-form";
 import { ThemeToggle } from "@/components/theme-toggle";
+import { Tiles } from "@/components/tiles";
 import { Button } from "@/components/ui/button";
 import type { SessionUser } from "@/lib/session";
 import { stack } from "@/lib/stack";
@@ -22,7 +24,7 @@ export function Account({
   return (
     <div className="flex flex-1 flex-col">
       <header className="mx-auto flex w-full max-w-[1040px] flex-wrap items-center justify-between gap-4 px-4 py-5 sm:px-8">
-        <span className="font-heading text-xl font-bold tracking-tight">{stack.name}</span>
+        <span className="font-heading text-[21px] font-bold tracking-[-0.03em]">{stack.name}</span>
         <div className="flex items-center gap-3">
           <ThemeToggle />
           <span className="flex h-11 items-center gap-2.5 rounded-full border bg-card py-0 pr-1.5 pl-1.5 text-sm sm:pr-4 font-medium shadow-xs">
@@ -45,11 +47,13 @@ export function Account({
         </div>
 
         <section className="overflow-hidden rounded-[20px] border bg-card shadow-[0_1px_2px_rgb(11_11_16/4%),0_16px_40px_-16px_rgb(11_11_16/14%)]">
-          <div aria-hidden="true" className="relative h-30 overflow-hidden bg-panel">
-            <div className="absolute inset-0 bg-[radial-gradient(420px_at_80%_0%,var(--glow),transparent_70%)]" />
-            <div className="absolute inset-0 bg-dots" />
-            <div className="absolute -top-37.5 -right-20 size-85 rounded-full border border-white/9" />
-            <div className="absolute -top-15 right-2.5 size-40 rounded-full border border-white/13" />
+          <div className="relative h-30 overflow-hidden border-b border-panel-border bg-panel transition-colors duration-300">
+            <Tiles
+              tiles={BANNER}
+              radius={10}
+              hatchWidth={4}
+              className="absolute top-3 right-4 grid-cols-[repeat(8,44px)] gap-2"
+            />
           </div>
           <div className="relative -mt-12 flex flex-wrap items-end justify-between gap-5 px-7 pb-7">
             <div className="flex min-w-0 flex-col gap-4">
@@ -67,7 +71,7 @@ export function Account({
             </div>
             <Button
               variant="outline"
-              className="h-11 gap-2 bg-card px-4.5 shadow-xs dark:bg-card"
+              className={`h-11 gap-2 px-4.5 shadow-xs ${OUTLINE}`}
               disabled={pending}
               onClick={async () => {
                 setPending(true);
@@ -98,6 +102,13 @@ export function Account({
     </div>
   );
 }
+
+// 8 × 2 tiles, read row by row.
+// biome-ignore format: keep the grid shape
+const BANNER = [
+  "line", "line hatch", "soft", "line", "accent plus up", "line", "line bars", "ink",
+  "soft plus", "line", "line tri", "ink down", "line", "soft", "line", "line hatch",
+];
 
 function Avatar({ user, className }: { user: SessionUser; className: string }) {
   // "Ada Lovelace" → AL; with no name, the email's first letter.
@@ -156,8 +167,9 @@ function CopyButton({ text }: { text: string }) {
     <Button
       variant="ghost"
       size="icon-lg"
-      className="size-11 text-muted-foreground"
+      className="size-11 rounded-[10px] text-muted-foreground transition-colors duration-150 hover:bg-secondary hover:text-foreground dark:hover:bg-secondary"
       aria-label={copied ? "Copied" : "Copy user ID"}
+      title={copied ? "Copied" : "Copy user ID"}
       onClick={async () => {
         await navigator.clipboard.writeText(text);
         setCopied(true);

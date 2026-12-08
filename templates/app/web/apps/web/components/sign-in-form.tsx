@@ -88,7 +88,7 @@ export function SignInForm() {
         <div className="flex justify-between text-sm">
           <button
             type="button"
-            className="font-medium text-brand underline-offset-4 hover:underline"
+            className="font-medium text-brand underline-offset-3 hover:underline"
             onClick={() => {
               setStep("email");
               setError(null);
@@ -98,7 +98,7 @@ export function SignInForm() {
           </button>
           <button
             type="button"
-            className="font-medium text-brand underline-offset-4 hover:underline"
+            className="font-medium text-brand underline-offset-3 hover:underline"
             onClick={resend}
             disabled={pending}
           >
@@ -117,7 +117,7 @@ export function SignInForm() {
         variant="outline"
         disabled={pending}
         onClick={() => run(() => signIn.google())}
-        className="h-12 gap-3 bg-card text-[15px] shadow-xs dark:bg-card"
+        className={`h-12 gap-3 text-[15px] shadow-xs ${OUTLINE}`}
       >
         <GoogleIcon />
         Continue with Google
@@ -161,8 +161,12 @@ export function SignInForm() {
 
 const ICON = "pointer-events-none absolute top-1/2 left-4 size-4.5 -translate-y-1/2 text-faint";
 const FIELD =
-  "h-12 rounded-lg bg-card pl-11 text-[15px] shadow-xs focus-visible:border-brand focus-visible:ring-4 focus-visible:ring-brand/15 md:text-[15px] dark:bg-background";
-const PRIMARY = "h-12 gap-2 text-[15px] font-semibold";
+  "h-12 rounded-lg bg-card pl-11 text-[15px] shadow-xs transition-[border-color,box-shadow] duration-150 placeholder:text-[#6e6e7a] focus-visible:border-brand focus-visible:ring-4 focus-visible:ring-brand/14 md:text-[15px] dark:bg-[#0e0e12] dark:placeholder:text-[#85858f] dark:focus-visible:ring-brand/20";
+// Hover: the primary button fades a little and its arrow nudges right.
+const PRIMARY =
+  "h-12 gap-2 text-[15px] font-semibold transition-opacity duration-150 hover:bg-primary hover:opacity-88 [&_svg]:transition-transform [&_svg]:duration-200 hover:[&_svg]:translate-x-[3px]";
+export const OUTLINE =
+  "bg-card transition-[background-color,border-color] duration-150 hover:border-[#d4d4db] hover:bg-accent dark:border-border dark:bg-card dark:hover:border-[#34343d] dark:hover:bg-accent";
 
 function Heading({ title, children }: { title: string; children: ReactNode }) {
   return (

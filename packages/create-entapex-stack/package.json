@@ -1,6 +1,6 @@
 {
   "name": "create-entapex-stack",
-  "version": "0.2.2",
+  "version": "0.2.3",
   "description": "Alias for entapex-stack, so `pnpm create entapex-stack` works. Same CLI, same options.",
   "license": "MIT",
   "homepage": "https://stack.entapex.com",

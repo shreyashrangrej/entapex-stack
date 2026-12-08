@@ -58,7 +58,11 @@
       --color-success-soft: #e8f6ee;
       --color-success-foreground: #166534;
       --color-faint: #8a8a96;
-      --color-panel: #0e0d16;
+      --color-panel: #efeef7;
+      --color-panel-border: #e5e3f0;
+      --color-art-line: #d8d5ea;
+      --color-art-soft: #e0dcfb;
+      --color-art-ink: #0b0b10;
     }
 
     @variant dark {
@@ -101,7 +105,11 @@
       --color-success-soft: #0e2318;
       --color-success-foreground: #4ade80;
       --color-faint: #74747f;
-      --color-panel: #15131f;
+      --color-panel: #111017;
+      --color-panel-border: #26262e;
+      --color-art-line: #2a2936;
+      --color-art-soft: #211e3c;
+      --color-art-ink: #ededf2;
     }
   }
 }

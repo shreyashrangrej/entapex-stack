@@ -19,7 +19,10 @@
   --color-success-foreground: var(--success-foreground);
   --color-faint: var(--faint);
   --color-panel: var(--panel);
-  --color-glow: var(--glow);
+  --color-panel-border: var(--panel-border);
+  --color-art-line: var(--art-line);
+  --color-art-soft: var(--art-soft);
+  --color-art-ink: var(--art-ink);
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -99,8 +102,11 @@
   --success-soft: #e8f6ee;
   --success-foreground: #166534;
   --faint: #8a8a96;
-  --panel: #0e0d16;
-  --glow: rgb(91 76 240 / 55%);
+  --panel: #efeef7;
+  --panel-border: #e5e3f0;
+  --art-line: #d8d5ea;
+  --art-soft: #e0dcfb;
+  --art-ink: #0b0b10;
 }
 
 .dark {
@@ -143,8 +149,11 @@
   --success-soft: #0e2318;
   --success-foreground: #4ade80;
   --faint: #74747f;
-  --panel: #15131f;
-  --glow: rgb(143 133 255 / 30%);
+  --panel: #111017;
+  --panel-border: #26262e;
+  --art-line: #2a2936;
+  --art-soft: #211e3c;
+  --art-ink: #ededf2;
 }
 
 @layer base {
@@ -152,15 +161,17 @@
     @apply border-border outline-ring/50;
   }
   body {
-    @apply bg-background text-foreground;
+    @apply bg-background text-foreground transition-[background-color,color] duration-300;
   }
   html {
     @apply font-sans;
   }
 }
 
-/* The dotted texture on the dark showcase panel and the profile banner. */
-@utility bg-dots {
-  background-image: radial-gradient(rgb(255 255 255 / 11%) 1px, transparent 1.3px);
-  background-size: 22px 22px;
+/* Keyboard focus on links and buttons: a brand outline instead of the ring. Unlayered, so it
+   wins over the component classes. */
+:is(a, button):focus-visible {
+  outline: 2px solid var(--brand);
+  outline-offset: 2px;
+  --tw-ring-shadow: 0 0 #0000;
 }
