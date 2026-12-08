@@ -3,7 +3,7 @@
 version: 2
 secret:
   ignored_matches:
-    # packages/create-entapex-stack/src/env.ts: the anon key that every local `supabase start`
+    # packages/entapex-stack/src/env.ts: the anon key that every local `supabase start`
     # uses (iss "supabase-demo"). Supabase publishes it; it only works against a local instance.
     - name: Supabase local demo anon key
       match: bf1725a8f98bea37e88618702e725ba84bd8acdb2647c5e0ed638bfd685791cf

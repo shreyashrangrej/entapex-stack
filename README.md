@@ -29,7 +29,7 @@ and get a project with the generators, skills and plugins agents need to build, 
 <br>
 
 ```bash
-pnpm create entapex-stack@latest my-app
+pnpm dlx entapex-stack@latest my-app
 ```
 
 > [!NOTE]
@@ -74,7 +74,7 @@ Every project also gets Turborepo, pnpm, Biome, Vitest and Playwright.
 **1. Pick your stack**: on the site, or with flags.
 
 ```bash
-pnpm create entapex-stack@latest notes --platforms web,android --backend convex --yes
+pnpm dlx entapex-stack@latest notes --platforms web,android --backend convex --yes
 ```
 
 **2. Run it.** You get a Turborepo with only what you picked. It installs, passes its checks and
@@ -120,7 +120,7 @@ same workflows as skills.
 | `entapex-release`   | `release` · `changelog` · `monitor` · `rollback`                     |
 | `entapex-autopilot` | `run` · `triage` · `deps` · `audit`, plus GitHub Actions bots        |
 
-Add or remove them later, for example `pnpm create entapex-stack@latest plugins add android`.
+Add or remove them later, for example `pnpm dlx entapex-stack@latest plugins add android`.
 
 ### Autopilot
 
@@ -136,7 +136,7 @@ gets fixed automatically.
 
 At every level, agents stop and ask before dropping data, changing secrets or billing, or the first
 Play Store upload. Merges and deploys are held by GitHub, not by a prompt. Set it up with
-`pnpm create entapex-stack@latest connect github`.
+`pnpm dlx entapex-stack@latest connect github`.
 
 ## Quick start
 
@@ -144,14 +144,14 @@ Requires **Node 22+** and **pnpm 12+**. entapex-stack is pnpm only: projects ref
 and `bun`, so every developer and every agent uses the same lockfile.
 
 ```bash
-pnpm create entapex-stack@latest my-app
+pnpm dlx entapex-stack@latest my-app
 cd my-app
 pnpm dev     # every app: web on :3000, Expo QR code for Android
 pnpm check   # lint, type check, unit tests
 ```
 
-Later, inside the project: `pnpm create entapex-stack@latest doctor` checks what's missing, and
-`pnpm create entapex-stack@latest upgrade` brings it up to date with the latest templates, leaving
+Later, inside the project: `pnpm dlx entapex-stack@latest doctor` checks what's missing, and
+`pnpm dlx entapex-stack@latest upgrade` brings it up to date with the latest templates, leaving
 files you changed alone.
 
 See the [quick start](https://stack.entapex.com/docs/quick-start) and [every CLI option](https://stack.entapex.com/docs/cli-options).
@@ -162,14 +162,14 @@ See the [quick start](https://stack.entapex.com/docs/quick-start) and [every CLI
 pnpm install
 pnpm dev     # website, picker and docs on http://localhost:3000
 pnpm check   # Biome, type check and tests
-pnpm --filter create-entapex-stack test:e2e "web-convex-*"   # generate and test setups
+pnpm --filter entapex-stack test:e2e "web-convex-*"   # generate and test setups
 ```
 
 | Path                            | What it is                                                         |
 | ------------------------------- | ------------------------------------------------------------------ |
 | `apps/web`                      | Landing page, stack picker and docs (Next.js, Fumadocs, shadcn/ui) |
 | `packages/stack-config`         | Every option, default and rule, shared by the picker and the CLI   |
-| `packages/create-entapex-stack` | The CLI                                                            |
+| `packages/entapex-stack` | The CLI                                                            |
 | `templates`                     | The layers the CLI copies into new projects                        |
 | `plugins`                       | The Claude Code plugins and their marketplace                      |
 

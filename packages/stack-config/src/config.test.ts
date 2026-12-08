@@ -199,13 +199,13 @@ describe("question visibility", () => {
 describe("flags and URLs", () => {
   it("prints a full command", () => {
     expect(toCommand(DEFAULT_CONFIG)).toBe(
-      "pnpm create entapex-stack@latest my-app --platforms web,android --backend drizzle --db-host neon --auth better-auth --agents claude-code --hosting vercel --plugins web,android,git,test,release,autopilot,ponytail --autonomy gated --yes",
+      "pnpm dlx entapex-stack@latest my-app --platforms web,android --backend drizzle --db-host neon --auth better-auth --agents claude-code --hosting vercel --plugins web,android,git,test,release,autopilot,ponytail --autonomy gated --yes",
     );
   });
 
   it("prints a short command with only non-default flags", () => {
     expect(toCommand(DEFAULT_CONFIG, { minimal: true })).toBe(
-      "pnpm create entapex-stack@latest my-app --yes",
+      "pnpm dlx entapex-stack@latest my-app --yes",
     );
     const convex = normalizeConfig({
       name: "notes",
@@ -213,7 +213,7 @@ describe("flags and URLs", () => {
       agents: "claude-code,codex",
     });
     expect(toCommand(convex, { minimal: true })).toBe(
-      "pnpm create entapex-stack@latest notes --backend convex --agents claude-code,codex --yes",
+      "pnpm dlx entapex-stack@latest notes --backend convex --agents claude-code,codex --yes",
     );
   });
 

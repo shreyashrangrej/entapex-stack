@@ -48,7 +48,7 @@ pnpm dev        # website, stack picker and docs on http://localhost:3000
 | `pnpm check`                                   | Biome, type check and unit tests for everything                 |
 | `pnpm format`                                  | Formats and fixes lint issues with Biome                        |
 | `pnpm create-local <name> [flags]`             | Runs the CLI from source, in the folder you ran it from         |
-| `pnpm --filter create-entapex-stack test:e2e`  | Creates real projects, then installs, checks and builds each one |
+| `pnpm --filter entapex-stack test:e2e`  | Creates real projects, then installs, checks and builds each one |
 
 ## How the repo fits together
 
@@ -56,7 +56,7 @@ pnpm dev        # website, stack picker and docs on http://localhost:3000
 | ------------------------------- | ------------------------------------------------------------------ |
 | `apps/web`                      | Landing page, stack picker and docs (Next.js, Fumadocs, shadcn/ui) |
 | `packages/stack-config`         | Every option, default and rule                                     |
-| `packages/create-entapex-stack` | The CLI                                                            |
+| `packages/entapex-stack` | The CLI                                                            |
 | `templates`                     | The layers the CLI copies into new projects                        |
 | `plugins`                       | The Claude Code plugins, listed in `.claude-plugin/marketplace.json` |
 
@@ -82,7 +82,7 @@ A new project is built by copying layers in order. Later layers replace earlier 
 7. `agents/<agent>`: settings and hooks for each coding agent
 
 Files ending in `.tmpl` have `{{name}}` style tokens filled in, and `_gitignore` becomes
-`.gitignore`. The exact order is in `packages/create-entapex-stack/src/scaffold.ts`.
+`.gitignore`. The exact order is in `packages/entapex-stack/src/scaffold.ts`.
 
 Keep the shared seams intact: apps reach data and auth only through `lib/session` and
 `hooks/use-<feature>.ts`, so one screen works with any backend.
@@ -99,7 +99,7 @@ you can try a change in a fresh project before you open a pull request.
 2. **If you changed `templates/` or the CLI**, run the end-to-end test for the setups you touched:
 
    ```bash
-   pnpm --filter create-entapex-stack test:e2e "web-convex-*"
+   pnpm --filter entapex-stack test:e2e "web-convex-*"
    ```
 
    With no pattern it runs all 39 setups. CI does that for every pull request that touches the

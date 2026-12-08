@@ -37,7 +37,7 @@ import type { EvalResult, Outcome, Product, StageName, StageRun } from "./types.
 
 const REPO = fileURLToPath(new URL("../../", import.meta.url));
 const RESULTS = fileURLToPath(new URL("../results/", import.meta.url));
-const CLI = join(REPO, "packages/create-entapex-stack/dist/index.mjs");
+const CLI = join(REPO, "packages/entapex-stack/dist/index.mjs");
 
 /** Per-stage limits. Build does most of the work, so it gets most of the budget and time. */
 const STAGES: { stage: StageName; budgetUsd: number; minutes: number }[] = [
@@ -67,8 +67,8 @@ const { values, positionals } = parseArgs({
 const products = loadProducts();
 
 // Build the CLI so the run uses this checkout's templates, CLI and plugins.
-sh("pnpm", ["--filter", "create-entapex-stack", "build"], REPO);
-const { setups } = (await import(join(REPO, "packages/create-entapex-stack/dist/setups.mjs"))) as {
+sh("pnpm", ["--filter", "entapex-stack", "build"], REPO);
+const { setups } = (await import(join(REPO, "packages/entapex-stack/dist/setups.mjs"))) as {
   setups: () => Setup[];
 };
 const allSetups = setups();

@@ -9,7 +9,7 @@ import { envFiles } from "./env";
 import { LOCK_FILE } from "./lock";
 import { pnpmVersion, run } from "./run";
 
-const HELP = `Usage: pnpm create entapex-stack@latest doctor [--cwd <project>]
+const HELP = `Usage: pnpm dlx entapex-stack@latest doctor [--cwd <project>]
 
 Checks that this computer and the project are ready for pnpm dev: Node, pnpm, git, installed
 dependencies, the settings in each .env file, and the tools your stack needs (Docker for
@@ -100,7 +100,7 @@ export function projectFindings(dir: string): Finding[] {
       {
         level: "fail",
         message: `${dir} has no entapex.json`,
-        fix: "Run this inside a project made with pnpm create entapex-stack.",
+        fix: "Run this inside a project made with pnpm dlx entapex-stack.",
       },
     ];
   const manifest = JSON.parse(readFileSync(manifestFile, "utf8")) as {
@@ -130,8 +130,8 @@ export function projectFindings(dir: string): Finding[] {
   if (made && made !== pkg.version)
     findings.push({
       level: "warn",
-      message: `Made with create-entapex-stack ${made}; ${pkg.version} is out`,
-      fix: "See what changed: pnpm create entapex-stack@latest upgrade --dry-run",
+      message: `Made with entapex-stack ${made}; ${pkg.version} is out`,
+      fix: "See what changed: pnpm dlx entapex-stack@latest upgrade --dry-run",
     });
   if (!existsSync(join(dir, LOCK_FILE)))
     findings.push({

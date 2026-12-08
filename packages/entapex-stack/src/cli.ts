@@ -63,7 +63,7 @@ export async function main(argv: string[]): Promise<number> {
     console.error(
       `${pc.red("entapex-stack uses pnpm only")} (you ran ${agent.split(" ")[0]}).\n` +
         "Install pnpm (https://pnpm.io/installation), then run:\n\n" +
-        "  pnpm create entapex-stack@latest\n",
+        "  pnpm dlx entapex-stack@latest\n",
     );
     return 1;
   }

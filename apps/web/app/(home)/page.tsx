@@ -44,7 +44,7 @@ const STEPS = [
   {
     title: "Run one command",
     body: "A Turborepo with only what you picked. It installs, passes its checks and runs locally with no accounts.",
-    code: "pnpm create entapex-stack@latest",
+    code: "pnpm dlx entapex-stack@latest",
   },
   {
     title: "Describe the product",

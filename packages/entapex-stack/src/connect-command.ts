@@ -5,7 +5,7 @@ import { hasMobile, type StackConfig } from "@entapex/stack-config";
 import pc from "picocolors";
 import { run } from "./run";
 
-const HELP = `Usage: create-entapex-stack connect github [options]
+const HELP = `Usage: entapex-stack connect github [options]
 
 Sets up GitHub for an entapex-stack project, so CI runs and autopilot can work:
   - creates the repository (private by default) and pushes, unless "origin" exists
@@ -43,7 +43,7 @@ function deploySecrets(stack: StackConfig): string | false {
   return false;
 }
 
-/** `create-entapex-stack connect github`. */
+/** `entapex-stack connect github`. */
 export async function connectCommand(argv: string[]): Promise<number> {
   let values: {
     repo?: string;

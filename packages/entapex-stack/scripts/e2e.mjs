@@ -1,9 +1,9 @@
 // End-to-end test: creates real projects with the built CLI, then installs, checks and builds
 // each one. Slow (every project runs pnpm install), so it is not part of `pnpm test`.
 //
-//   pnpm --filter create-entapex-stack test:e2e                      every setup
-//   pnpm --filter create-entapex-stack test:e2e web-convex-clerk      one setup
-//   pnpm --filter create-entapex-stack test:e2e "android-*"           setups starting with android-
+//   pnpm --filter entapex-stack test:e2e                      every setup
+//   pnpm --filter entapex-stack test:e2e web-convex-clerk      one setup
+//   pnpm --filter entapex-stack test:e2e "android-*"           setups starting with android-
 //
 // E2E_JOBS sets how many projects are built at once (default 2). The setups come from
 // src/setups.ts: every platform, backend, Postgres host and auth combination.

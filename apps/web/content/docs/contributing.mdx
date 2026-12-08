@@ -22,7 +22,7 @@ entapex-stack/
 ├─ apps/
 │  └─ web/                 landing page, stack picker and docs (Next.js, Fumadocs, shadcn/ui)
 ├─ packages/
-│  ├─ create-entapex-stack/  the CLI (questions, flags, copying templates, install, git)
+│  ├─ entapex-stack/  the CLI (questions, flags, copying templates, install, git)
 │  ├─ stack-config/          every option, default and rule; shared by the picker and the CLI
 │  └─ tsconfig/              shared TypeScript settings
 ├─ templates/
@@ -49,7 +49,7 @@ Template files ending in `.tmpl` have `{{name}}` style tokens filled in; `_gitig
 | `pnpm format` | Formats and fixes lint issues with Biome |
 | `pnpm build` | Production build |
 | `pnpm create-local <name> [flags]` | Runs the CLI from source; the project is created in the folder you ran it from |
-| `pnpm --filter create-entapex-stack test:e2e` | Creates three real projects, installs, checks and builds each one |
+| `pnpm --filter entapex-stack test:e2e` | Creates three real projects, installs, checks and builds each one |
 
 ## Changing an option
 

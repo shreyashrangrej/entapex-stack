@@ -10,7 +10,7 @@ import { currentMarketplace } from "./plugins";
 import { run } from "./run";
 import { scaffold } from "./scaffold";
 
-const HELP = `Usage: pnpm create entapex-stack@latest upgrade [--dry-run] [--cwd <project>]
+const HELP = `Usage: pnpm dlx entapex-stack@latest upgrade [--dry-run] [--cwd <project>]
 
 Brings a project up to date with this version's templates. Run it inside the project, on a clean
 git tree so you can review the change.
@@ -94,14 +94,14 @@ export async function upgradeCommand(argv: string[]): Promise<number> {
       // Files you deleted are in `written` too, so they stay recorded and aren't added back.
       files: fingerprints(target, written),
     });
-    manifest.upgradedWith = `create-entapex-stack@${pkg.version}`;
+    manifest.upgradedWith = `entapex-stack@${pkg.version}`;
     manifest.stack = config;
     writeFileSync(manifestFile, `${JSON.stringify(manifest, null, 2)}\n`);
     // Same style as the rest of the project, so `pnpm check` passes.
     if (existsSync(biome)) await run(biome, ["format", "--write", "entapex.json", LOCK_FILE], dir);
 
     console.log(
-      `\n${pc.green("Upgraded")} to create-entapex-stack@${pkg.version}. Next: ${pc.cyan("pnpm install")}, then ${pc.cyan("pnpm check")}, and review ${pc.cyan("git diff")}.`,
+      `\n${pc.green("Upgraded")} to entapex-stack@${pkg.version}. Next: ${pc.cyan("pnpm install")}, then ${pc.cyan("pnpm check")}, and review ${pc.cyan("git diff")}.`,
     );
     return 0;
   } finally {
@@ -168,7 +168,7 @@ function print(plan: UpgradePlan, dryRun: boolean) {
   ];
   const total = plan.added.length + plan.updated.length + plan.removed.length;
   if (total === 0 && plan.kept.length === 0) {
-    console.log(`${pc.green("Up to date")} with create-entapex-stack@${pkg.version}.`);
+    console.log(`${pc.green("Up to date")} with entapex-stack@${pkg.version}.`);
     return;
   }
   for (const [title, files, color] of groups) {

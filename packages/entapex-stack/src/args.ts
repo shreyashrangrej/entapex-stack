@@ -71,7 +71,7 @@ export function parseCliArgs(argv: string[]): CliArgs {
 /** `--help` text, built from the shared question list so it never drifts. */
 export function usage(): string {
   const lines = [
-    "Usage: pnpm create entapex-stack@latest [name] [options]",
+    "Usage: pnpm dlx entapex-stack@latest [name] [options]",
     "",
     "Stack options (leave any out to be asked, or to get the default with --yes):",
   ];
@@ -94,19 +94,19 @@ export function usage(): string {
     "  -v, --version  Show the version",
     "",
     "Example:",
-    "  pnpm create entapex-stack@latest notes --platforms android --backend convex --yes",
+    "  pnpm dlx entapex-stack@latest notes --platforms android --backend convex --yes",
     "",
     "Change plugins in an existing project (run inside it):",
-    "  pnpm create entapex-stack@latest plugins [list | add <names> | remove <names>]",
+    "  pnpm dlx entapex-stack@latest plugins [list | add <names> | remove <names>]",
     "",
     "Set up GitHub for CI and autopilot (run inside the project):",
-    "  pnpm create entapex-stack@latest connect github [--public] [--dry-run]",
+    "  pnpm dlx entapex-stack@latest connect github [--public] [--dry-run]",
     "",
     "Check that the project and this computer are ready (run inside the project):",
-    "  pnpm create entapex-stack@latest doctor",
+    "  pnpm dlx entapex-stack@latest doctor",
     "",
     "Bring the project up to date with the latest templates (run inside the project):",
-    "  pnpm create entapex-stack@latest upgrade [--dry-run]",
+    "  pnpm dlx entapex-stack@latest upgrade [--dry-run]",
   );
   return lines.join("\n");
 }

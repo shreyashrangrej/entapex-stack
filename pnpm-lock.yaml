@@ -281,6 +281,12 @@ importers:
 
   packages/create-entapex-stack:
     dependencies:
+      entapex-stack:
+        specifier: workspace:*
+        version: link:../entapex-stack
+
+  packages/entapex-stack:
+    dependencies:
       '@clack/prompts':
         specifier: 1.9.0
         version: 1.9.0

@@ -1,7 +1,7 @@
 # entapex-stack: notes for coding agents
 
 entapex-stack is a Turborepo that ships the entapex-stack website (landing page, stack picker,
-docs), the shared option definitions, the `create-entapex-stack` CLI and the project templates.
+docs), the shared option definitions, the `entapex-stack` CLI and the project templates.
 Claude Code plugins join in a later phase.
 
 ## Rules
@@ -22,11 +22,11 @@ Claude Code plugins join in a later phase.
 | `apps/web/components/builder`   | The stack picker                                                                                                                                                                                                                             |
 | `packages/stack-config`         | Options (`options.ts`), rules (`config.ts`), questions (`questions.ts`), flags and URLs (`flags.ts`)                                                                                                                                         |
 | `packages/tsconfig`             | Shared TypeScript settings                                                                                                                                                                                                                   |
-| `packages/create-entapex-stack` | The CLI: `args.ts` (flags), `prompts.ts` (questions), `scaffold.ts` (layers), `generated.ts` (AGENTS.md, entapex.json, README), `skills.ts` (project skills)                                                                                 |
+| `packages/entapex-stack` | The CLI: `args.ts` (flags), `prompts.ts` (questions), `scaffold.ts` (layers), `generated.ts` (AGENTS.md, entapex.json, README), `skills.ts` (project skills)                                                                                 |
 | `templates/`                    | Files copied into new projects, in layers (order in `scaffold.ts`): `base`, `platforms`, `app`, `backends`, `generators`, `connect`, `auth-ui`, `stacks/<backend>/<auth>`, `hosting/<host>`, `plugin-release`, `agents`. Later layers overwrite; package.json and app.json merge |
 
 ## Before you finish
 
 Run `pnpm check` (Biome, type check, tests). It must pass. If you changed `templates/` or the CLI,
 also run the end-to-end test for the setups you touched, for example
-`pnpm --filter create-entapex-stack test:e2e "web-convex-*"` (no argument runs all of them; CI does).
+`pnpm --filter entapex-stack test:e2e "web-convex-*"` (no argument runs all of them; CI does).

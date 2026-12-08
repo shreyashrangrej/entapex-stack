@@ -23,14 +23,14 @@ import {
 import { run, tail } from "./run";
 import { upgradeCommand } from "./upgrade-command";
 
-const HELP = `Usage: create-entapex-stack plugins [list | add <names> | remove <names>] [--cwd <project>]
+const HELP = `Usage: entapex-stack plugins [list | add <names> | remove <names>] [--cwd <project>]
 
 Plugins: ${PLUGINS.join(", ")} (entapex itself is always installed).
 Run it in a project created with entapex-stack. It updates entapex.json, the Claude Code
 settings and the skills other agents read, installs the Claude Code plugins, then runs
 upgrade so the files that depend on plugins (workflows, deploys, AGENTS.md) follow.`;
 
-/** `create-entapex-stack plugins …`: list, add or remove plugins in an existing project. */
+/** `entapex-stack plugins …`: list, add or remove plugins in an existing project. */
 export async function pluginsCommand(argv: string[]): Promise<number> {
   let values: { cwd?: string; marketplace?: string; help?: boolean };
   let positionals: string[];

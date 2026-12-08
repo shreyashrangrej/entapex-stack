@@ -1,7 +1,7 @@
 {
   "name": "create-entapex-stack",
-  "version": "0.2.1",
-  "description": "Create an entapex-stack project: a Turborepo for web, Android and iOS apps, ready for coding agents.",
+  "version": "0.2.2",
+  "description": "Alias for entapex-stack, so `pnpm create entapex-stack` works. Same CLI, same options.",
   "license": "MIT",
   "homepage": "https://stack.entapex.com",
   "repository": {
@@ -9,51 +9,18 @@
     "url": "git+https://github.com/shreyashrangrej/entapex-stack.git",
     "directory": "packages/create-entapex-stack"
   },
-  "bugs": "https://github.com/shreyashrangrej/entapex-stack/issues",
-  "keywords": [
-    "create",
-    "turborepo",
-    "nextjs",
-    "expo",
-    "android",
-    "ios",
-    "coding-agents",
-    "claude-code",
-    "starter",
-    "monorepo"
-  ],
   "type": "module",
   "bin": {
-    "create-entapex-stack": "./dist/index.mjs"
+    "create-entapex-stack": "./index.mjs"
   },
   "files": [
-    "dist",
-    "templates",
-    "plugins",
-    "README.md",
-    "LICENSE"
+    "index.mjs",
+    "README.md"
   ],
   "engines": {
     "node": ">=22"
   },
-  "scripts": {
-    "build": "tsdown",
-    "typecheck": "tsc --noEmit",
-    "test": "vitest run",
-    "prepack": "node scripts/copy-templates.mjs",
-    "test:e2e": "pnpm build && node scripts/e2e.mjs",
-    "prepublishOnly": "pnpm build"
-  },
   "dependencies": {
-    "@clack/prompts": "1.9.0",
-    "picocolors": "1.1.1"
-  },
-  "devDependencies": {
-    "@entapex/stack-config": "workspace:*",
-    "@entapex/tsconfig": "workspace:*",
-    "@types/node": "^22",
-    "tsdown": "0.23.7",
-    "typescript": "7.0.2",
-    "vitest": "5.1.2"
+    "entapex-stack": "workspace:*"
   }
 }

@@ -7,7 +7,7 @@ import {
   type StackInput,
 } from "./config";
 
-export const CREATE_COMMAND = "pnpm create entapex-stack@latest";
+export const CREATE_COMMAND = "pnpm dlx entapex-stack@latest";
 
 type FlagField = Exclude<ConfigField, "name">;
 

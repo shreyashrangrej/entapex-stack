@@ -3,7 +3,7 @@
  * entapex workflow (a habit tracker, spec to verified in four commands).
  */
 const LINES: { kind: "cmd" | "prompt" | "ok" | "dim"; text: string }[] = [
-  { kind: "cmd", text: "pnpm create entapex-stack@latest habits --yes" },
+  { kind: "cmd", text: "pnpm dlx entapex-stack@latest habits --yes" },
   { kind: "ok", text: "Created a web + Android Turborepo · plugins installed" },
   { kind: "cmd", text: "cd habits && claude" },
   { kind: "prompt", text: "/entapex:spec a habit tracker with daily streaks" },

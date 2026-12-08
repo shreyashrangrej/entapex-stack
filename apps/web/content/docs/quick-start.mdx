@@ -17,14 +17,16 @@ The quickest way is to [build your stack](/#builder) on the home page and copy t
 With the defaults it looks like this:
 
 ```bash
-pnpm create entapex-stack@latest my-app --yes
+pnpm dlx entapex-stack@latest my-app --yes
 ```
+
+`pnpm create entapex-stack@latest my-app --yes` does the same thing.
 
 Leave out `--yes` and the CLI asks each question in turn. Pass flags to answer questions
 up front; any question you answer with a flag is skipped:
 
 ```bash
-pnpm create entapex-stack@latest notes --platforms android --backend convex --agents claude-code,codex --yes
+pnpm dlx entapex-stack@latest notes --platforms android --backend convex --agents claude-code,codex --yes
 ```
 
 See [CLI options](/docs/cli-options) for every flag.
@@ -50,9 +52,9 @@ pnpm --dir path/to/entapex-stack create-local my-app
 Run these inside a project:
 
 ```bash
-pnpm create entapex-stack@latest doctor             # what's ready, what's missing, how to fix it
-pnpm create entapex-stack@latest upgrade --dry-run  # what the latest templates would change
-pnpm create entapex-stack@latest upgrade            # apply it
+pnpm dlx entapex-stack@latest doctor             # what's ready, what's missing, how to fix it
+pnpm dlx entapex-stack@latest upgrade --dry-run  # what the latest templates would change
+pnpm dlx entapex-stack@latest upgrade            # apply it
 ```
 
 `doctor` checks Node, pnpm, git, installed dependencies, every setting in the `.env` files and the

@@ -7,7 +7,7 @@ Every option below has a flag, so agents and CI can create projects without answ
 Add `--yes` to accept the defaults for anything you leave out.
 
 ```bash
-pnpm create entapex-stack@latest <name> [flags] --yes
+pnpm dlx entapex-stack@latest <name> [flags] --yes
 ```
 
 Some questions depend on earlier answers. The CLI and the [stack picker](/#builder) apply the
@@ -22,10 +22,10 @@ Run these inside a project made with entapex-stack:
 
 | Command | What it does |
 | --- | --- |
-| `pnpm create entapex-stack@latest doctor` | Checks Node, pnpm, git, dependencies, `.env` settings and the tools your stack needs |
-| `pnpm create entapex-stack@latest upgrade [--dry-run]` | Brings the project up to date with the latest templates, leaving files you changed alone |
-| `pnpm create entapex-stack@latest plugins [list \| add \| remove]` | Changes which plugins the project uses |
-| `pnpm create entapex-stack@latest connect github [--public]` | Creates the GitHub repo and sets up CI and autopilot |
+| `pnpm dlx entapex-stack@latest doctor` | Checks Node, pnpm, git, dependencies, `.env` settings and the tools your stack needs |
+| `pnpm dlx entapex-stack@latest upgrade [--dry-run]` | Brings the project up to date with the latest templates, leaving files you changed alone |
+| `pnpm dlx entapex-stack@latest plugins [list \| add \| remove]` | Changes which plugins the project uses |
+| `pnpm dlx entapex-stack@latest connect github [--public]` | Creates the GitHub repo and sets up CI and autopilot |
 
 See [Keep a project healthy](/docs/quick-start#keep-a-project-healthy) for how `upgrade` decides
 what to change.

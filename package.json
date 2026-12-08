@@ -25,7 +25,7 @@
     "check": "biome check . && turbo run typecheck test",
     "eval": "pnpm --filter @entapex/evals eval",
     "eval:report": "pnpm --filter @entapex/evals report",
-    "create-local": "turbo run build --filter=create-entapex-stack --output-logs=errors-only && node packages/create-entapex-stack/dist/index.mjs --cwd \"$INIT_CWD\" --marketplace \"$PWD\""
+    "create-local": "turbo run build --filter=entapex-stack --output-logs=errors-only && node packages/entapex-stack/dist/index.mjs --cwd \"$INIT_CWD\" --marketplace \"$PWD\""
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.9",

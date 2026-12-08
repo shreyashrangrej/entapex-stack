@@ -362,7 +362,7 @@ export function exampleFile(file: EnvFile): string {
       return `${comment(notes.join("\n"))}\n${v.optional ? "# " : ""}${v.name}=${value}`;
     })
     .join("\n\n");
-  return `# Settings for ${file.dir}. Copy to .env (pnpm create entapex-stack already wrote one).\n\n${body}\n`;
+  return `# Settings for ${file.dir}. Copy to .env (pnpm dlx entapex-stack already wrote one).\n\n${body}\n`;
 }
 
 export function localFile(file: EnvFile): string {
@@ -373,7 +373,7 @@ export function localFile(file: EnvFile): string {
       return `${comment(`${v.about}.${where}`)}\n${line}`;
     })
     .join("\n\n");
-  return `# Written by create-entapex-stack. Not committed (see .gitignore).\n\n${body}\n`;
+  return `# Written by entapex-stack. Not committed (see .gitignore).\n\n${body}\n`;
 }
 
 /** Values the user still has to paste in, for the README's setup steps. */

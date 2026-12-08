@@ -18,11 +18,7 @@ export function generatedFiles(
 
   files.set(
     "entapex.json",
-    `${JSON.stringify(
-      { createdWith: `create-entapex-stack@${cliVersion}`, stack: config },
-      null,
-      2,
-    )}\n`,
+    `${JSON.stringify({ createdWith: `entapex-stack@${cliVersion}`, stack: config }, null, 2)}\n`,
   );
 
   const stackModule = stackTs(config);
@@ -55,7 +51,7 @@ function stackTs(config: StackConfig): string {
   const rows = stackSummary(config)
     .map(([label, value]) => `    [${JSON.stringify(label)}, ${JSON.stringify(value)}],`)
     .join("\n");
-  return `// Written by create-entapex-stack from entapex.json. Safe to edit.
+  return `// Written by entapex-stack from entapex.json. Safe to edit.
 export const stack = {
   name: ${JSON.stringify(config.name)},
   summary: [

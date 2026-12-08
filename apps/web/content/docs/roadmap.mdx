@@ -6,13 +6,13 @@ description: The phases entapex-stack is built in. Each one ends with something 
 | Phase | What ships | Look at | Test |
 | --- | --- | --- | --- |
 | **1. Foundation** ✅ | Monorepo, website, stack picker, docs, `@entapex/stack-config` | Home page, picker, these docs | `pnpm check`; change options and copy the command |
-| **2. CLI** ✅ | `create-entapex-stack` asks the questions, reads flags, creates the base project | A generated project folder | Run the CLI locally, then `pnpm install && pnpm dev` in the result |
+| **2. CLI** ✅ | `entapex-stack` asks the questions, reads flags, creates the base project | A generated project folder | Run the CLI locally, then `pnpm install && pnpm dev` in the result |
 | **3. Golden path** ✅ | Web (Next.js + shadcn/ui) + Android (Expo + shadcn-style components) + Hono server, Drizzle on Neon, Better Auth | The web app and the Android app running | Sign in on both |
 | **4. Agent-ready** ✅ | `AGENTS.md`, `turbo gen` generators, project skills, hooks | The generators and skills inside a project | Ask Claude Code to add a feature; `pnpm check` passes |
 | **5. Every option** ✅ | Layers for Supabase, Convex, Clerk, WorkOS, native auth, every agent; generators and skills for every backend | Any picker setup generates | CI builds every setup |
 | **6. Build plugins** ✅ | entapex, entapex-web, entapex-android; marketplace; plugin choice in the CLI; `plugins` command; skills for other agents | `/entapex:spec`, `plan`, `build`, `verify` | Run the flow in a fresh project |
 | **7. Autopilot** ✅ | entapex-git, -test, -release, -autopilot; GitHub Actions bots; tests and CI in every project; `connect github` | Pull requests opened and merged by agents | Label an issue `agent` and watch it ship |
 | **8. Evals** ✅ | Nightly agent runs and a scorecard page | The scorecard on this site | Re-run an eval |
-| **9. Launch** ✅ | npm publish, website deploy, `entapex upgrade` and `doctor` | The public site | `pnpm create entapex-stack@latest` from npm |
+| **9. Launch** ✅ | npm publish, website deploy, `entapex upgrade` and `doctor` | The public site | `pnpm dlx entapex-stack@latest` from npm |
 | **10. More targets** ✅ | iOS (the same Expo app), Cloudflare Workers, Docker | New options in the picker | CI builds iOS bundles, Workers (OpenNext) and Docker images |
 | **Next** | Desktop | | |

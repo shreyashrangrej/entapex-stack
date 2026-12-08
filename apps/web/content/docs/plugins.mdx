@@ -59,7 +59,7 @@ They follow the project's autonomy level, and come with GitHub Actions bots: see
 
 **Claude Code** installs them as real plugins from the entapex marketplace (this repo's
 `.claude-plugin/marketplace.json`). The project's `.claude/settings.json` lists the marketplace
-and the enabled plugins, and `pnpm create entapex-stack` installs them for the project when
+and the enabled plugins, and `pnpm dlx entapex-stack` installs them for the project when
 Claude Code is on your computer. Claude Code doesn't download a project's plugins on its own, so
 after cloning a project, run once:
 
@@ -80,9 +80,9 @@ copied into the folders they read: `entapex-spec`, `entapex-plan`, `entapex-buil
 Run in the project:
 
 ```bash
-pnpm create entapex-stack@latest plugins             # list
-pnpm create entapex-stack@latest plugins add android
-pnpm create entapex-stack@latest plugins remove ponytail
+pnpm dlx entapex-stack@latest plugins             # list
+pnpm dlx entapex-stack@latest plugins add android
+pnpm dlx entapex-stack@latest plugins remove ponytail
 ```
 
 It updates `entapex.json`, the Claude Code settings and the copied skills, then installs or
