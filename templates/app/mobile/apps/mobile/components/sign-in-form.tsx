@@ -1,7 +1,8 @@
-import { useState } from "react";
+import { ArrowRightIcon, KeyRoundIcon, MailIcon } from "lucide-react-native";
+import { type ReactNode, useState } from "react";
 import { View } from "react-native";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Icon } from "@/components/ui/icon";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Text } from "@/components/ui/text";
@@ -32,14 +33,16 @@ export function SignInForm() {
 
   if (step === "code") {
     return (
-      <Card>
-        <CardHeader>
-          <CardTitle>Check your email</CardTitle>
-          <CardDescription>Enter the code we sent to {email}.</CardDescription>
-        </CardHeader>
-        <CardContent className="gap-4">
-          <View className="gap-2">
-            <Label nativeID="code">Code</Label>
+      <View className="gap-7">
+        <Heading title="Check your email">
+          Enter the code we sent to <Text className="font-medium">{email}</Text>.
+        </Heading>
+        <View className="gap-2">
+          <Label nativeID="code">Code</Label>
+          <View className="justify-center">
+            <View className={ICON}>
+              <Icon as={KeyRoundIcon} className="size-4.5 text-faint" />
+            </View>
             <Input
               aria-labelledby="code"
               value={code}
@@ -48,61 +51,73 @@ export function SignInForm() {
               autoComplete="one-time-code"
               textContentType="oneTimeCode"
               maxLength={8}
+              className={`${FIELD} font-mono tracking-[4px]`}
               autoFocus
             />
           </View>
-          {signIn.codeHint ? <Text variant="muted">{signIn.codeHint}</Text> : null}
-          {notice ? <Text variant="muted">{notice}</Text> : null}
-          {error ? <Text className="text-destructive text-sm">{error}</Text> : null}
+        </View>
+        {signIn.codeHint ? <Text variant="muted">{signIn.codeHint}</Text> : null}
+        {notice ? <Text variant="muted">{notice}</Text> : null}
+        {error ? <Text className="text-destructive text-sm">{error}</Text> : null}
+        <Button
+          className={PRIMARY}
+          disabled={pending || code.trim().length === 0}
+          onPress={() => run(() => signIn.verifyCode(email, code.replace(/\s/g, "")))}
+        >
+          <Text className="text-[15px] font-semibold">{pending ? "Checking…" : "Continue"}</Text>
+          <Icon as={ArrowRightIcon} className="size-4 text-primary-foreground" />
+        </Button>
+        <View className="flex-row justify-between">
           <Button
-            disabled={pending || code.trim().length === 0}
-            onPress={() => run(() => signIn.verifyCode(email, code.replace(/\s/g, "")))}
+            variant="link"
+            className="px-0"
+            onPress={() => {
+              setStep("email");
+              setCode("");
+              setError(null);
+            }}
           >
-            <Text>{pending ? "Checking…" : "Continue"}</Text>
+            <Text className="text-brand">Use another email</Text>
           </Button>
-          <View className="flex-row justify-between">
-            <Button
-              variant="link"
-              onPress={() => {
-                setStep("email");
-                setCode("");
-                setError(null);
-              }}
-            >
-              <Text>Use another email</Text>
-            </Button>
-            <Button
-              variant="link"
-              disabled={pending}
-              onPress={async () => {
-                if (await run(() => signIn.sendCode(email))) setNotice("We sent a new code.");
-              }}
-            >
-              <Text>Send a new code</Text>
-            </Button>
-          </View>
-        </CardContent>
-      </Card>
+          <Button
+            variant="link"
+            className="px-0"
+            disabled={pending}
+            onPress={async () => {
+              if (await run(() => signIn.sendCode(email))) setNotice("We sent a new code.");
+            }}
+          >
+            <Text className="text-brand">Send a new code</Text>
+          </Button>
+        </View>
+      </View>
     );
   }
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>Sign in</CardTitle>
-        <CardDescription>New here? Signing in creates your account.</CardDescription>
-      </CardHeader>
-      <CardContent className="gap-4">
-        <Button variant="outline" disabled={pending} onPress={() => run(() => signIn.google())}>
-          <Text>Continue with Google</Text>
-        </Button>
-        <View className="flex-row items-center gap-3">
-          <View className="h-px flex-1 bg-border" />
-          <Text variant="muted">or</Text>
-          <View className="h-px flex-1 bg-border" />
-        </View>
-        <View className="gap-2">
-          <Label nativeID="email">Email</Label>
+    <View className="gap-7">
+      <Heading title="Welcome back">Sign in to your account to continue.</Heading>
+      <Button
+        variant="outline"
+        className="h-12 rounded-xl bg-card"
+        disabled={pending}
+        onPress={() => run(() => signIn.google())}
+      >
+        <Text className="text-[15px]">Continue with Google</Text>
+      </Button>
+      <View className="flex-row items-center gap-3.5">
+        <View className="h-px flex-1 bg-border" />
+        <Text className="text-xs font-medium tracking-widest text-muted-foreground uppercase">
+          or
+        </Text>
+        <View className="h-px flex-1 bg-border" />
+      </View>
+      <View className="gap-2">
+        <Label nativeID="email">Email</Label>
+        <View className="justify-center">
+          <View className={ICON}>
+            <Icon as={MailIcon} className="size-4.5 text-faint" />
+          </View>
           <Input
             aria-labelledby="email"
             value={email}
@@ -111,23 +126,49 @@ export function SignInForm() {
             autoCapitalize="none"
             autoComplete="email"
             keyboardType="email-address"
+            className={FIELD}
           />
         </View>
-        {error ? <Text className="text-destructive text-sm">{error}</Text> : null}
-        <Button
-          disabled={pending || email.trim().length === 0}
-          onPress={async () => {
-            const value = email.trim();
-            if (await run(() => signIn.sendCode(value))) {
-              setEmail(value);
-              setNotice(null);
-              setStep("code");
-            }
-          }}
-        >
-          <Text>{pending ? "Sending…" : "Continue with email"}</Text>
-        </Button>
-      </CardContent>
-    </Card>
+      </View>
+      {error ? <Text className="text-destructive text-sm">{error}</Text> : null}
+      <Button
+        className={PRIMARY}
+        disabled={pending || email.trim().length === 0}
+        onPress={async () => {
+          const value = email.trim();
+          if (await run(() => signIn.sendCode(value))) {
+            setEmail(value);
+            setNotice(null);
+            setStep("code");
+          }
+        }}
+      >
+        <Text className="text-[15px] font-semibold">
+          {pending ? "Sending…" : "Continue with email"}
+        </Text>
+        <Icon as={ArrowRightIcon} className="size-4 text-primary-foreground" />
+      </Button>
+      <Text variant="muted">New here? Signing in creates your account.</Text>
+    </View>
+  );
+}
+
+// Icon only sizes and colours itself, so a View places it inside the field.
+const ICON = "pointer-events-none absolute left-4 z-10";
+const FIELD = "h-12 rounded-xl bg-card pl-11 text-[15px] dark:bg-background";
+const PRIMARY = "h-12 flex-row gap-2 rounded-xl";
+
+function Heading({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <View className="gap-2.5">
+      <Text
+        role="heading"
+        aria-level={1}
+        className="font-heading text-[32px] leading-[38px] text-foreground"
+      >
+        {title}
+      </Text>
+      <Text className="text-[15px] leading-6 text-muted-foreground">{children}</Text>
+    </View>
   );
 }

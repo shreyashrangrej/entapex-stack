@@ -13,10 +13,10 @@ test("a new user can sign in with an email code and sign out", async ({ page }) 
   await page.getByLabel("Code").fill(await signInCode(email));
   await page.getByRole("button", { name: "Continue" }).click();
 
-  await expect(page.getByText("You're signed in")).toBeVisible();
-  await expect(page.getByText(email)).toBeVisible();
+  await expect(page.getByRole("button", { name: "Sign out" })).toBeVisible();
+  await expect(page.getByText(email).first()).toBeVisible();
   await page.reload();
-  await expect(page.getByText("You're signed in")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Sign out" })).toBeVisible();
 
   await page.getByRole("button", { name: "Sign out" }).click();
   await expect(page.getByRole("button", { name: "Continue with Google" })).toBeVisible();
@@ -30,5 +30,5 @@ test("a wrong code is refused", async ({ page }) => {
   await page.getByRole("button", { name: "Continue" }).click();
   // The form's own error; Next.js also has an empty, hidden role="alert" for route changes.
   await expect(page.getByRole("alert").filter({ hasText: /\S/ })).toBeVisible();
-  await expect(page.getByText("You're signed in")).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Sign out" })).toHaveCount(0);
 });

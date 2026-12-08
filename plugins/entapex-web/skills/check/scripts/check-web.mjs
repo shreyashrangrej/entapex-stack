@@ -76,7 +76,7 @@ for (const size of sizes) {
     await page.getByLabel("Code").fill(await signInCode(email));
     await page.getByRole("button", { name: "Continue", exact: true }).click();
     await page
-      .getByText("You're signed in")
+      .getByRole("button", { name: "Sign out" })
       .waitFor({ timeout: 20_000 })
       .then(() => console.log(`signed in as ${email}`))
       .catch(() => problems.push("sign-in: no account screen after 20s"));

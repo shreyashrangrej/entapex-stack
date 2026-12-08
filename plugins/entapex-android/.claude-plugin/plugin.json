@@ -1,7 +1,7 @@
 {
   "name": "entapex-android",
   "displayName": "entapex Android",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Android skills for entapex-stack projects: emulator and Maestro checks, EAS builds, Play Store releases and over-the-air updates.",
   "author": { "name": "entapex-stack contributors" },
   "homepage": "https://stack.entapex.com/docs/plugins",

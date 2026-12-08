@@ -1,3 +1,4 @@
+import { ThemeToggle } from "@/components/theme-toggle";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 
 /**
@@ -17,6 +18,9 @@ export function SetupNotice({
 }) {
   return (
     <main className="flex flex-1 items-center justify-center p-6">
+      <div className="fixed top-4 right-4">
+        <ThemeToggle />
+      </div>
       <Card className="w-full max-w-lg">
         <CardHeader>
           <CardTitle>Connect {service}</CardTitle>

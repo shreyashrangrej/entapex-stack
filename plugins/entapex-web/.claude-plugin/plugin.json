@@ -1,7 +1,7 @@
 {
   "name": "entapex-web",
   "displayName": "entapex web",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Web skills for entapex-stack projects: design rules for shadcn/ui pages, Playwright page checks with screenshots, and deploys to Vercel, Cloudflare Workers or Docker.",
   "author": { "name": "entapex-stack contributors" },
   "homepage": "https://stack.entapex.com/docs/plugins",

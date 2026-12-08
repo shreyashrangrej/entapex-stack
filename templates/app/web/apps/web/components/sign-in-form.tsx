@@ -1,15 +1,8 @@
 "use client";
 
-import { type FormEvent, useState } from "react";
+import { ArrowRightIcon, KeyRoundIcon, MailIcon } from "lucide-react";
+import { type FormEvent, type ReactNode, useState } from "react";
 import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useSignIn } from "@/lib/session";
@@ -58,17 +51,15 @@ export function SignInForm() {
 
   if (step === "code") {
     return (
-      <Card className="w-full max-w-sm">
-        <CardHeader>
-          <CardTitle>Check your email</CardTitle>
-          <CardDescription>
-            Enter the code we sent to <span className="font-medium text-foreground">{email}</span>.
-          </CardDescription>
-        </CardHeader>
-        <form onSubmit={verify}>
-          <CardContent className="flex flex-col gap-4">
-            <div className="flex flex-col gap-2">
-              <Label htmlFor="code">Code</Label>
+      <div className="flex w-full max-w-[380px] flex-col gap-7">
+        <Heading title="Check your email">
+          Enter the code we sent to <span className="font-medium text-foreground">{email}</span>.
+        </Heading>
+        <form onSubmit={verify} className="flex flex-col gap-4.5">
+          <div className="flex flex-col gap-2">
+            <Label htmlFor="code">Code</Label>
+            <div className="relative">
+              <KeyRoundIcon className={ICON} />
               <Input
                 id="code"
                 name="code"
@@ -76,73 +67,71 @@ export function SignInForm() {
                 autoComplete="one-time-code"
                 pattern="[0-9 ]*"
                 maxLength={8}
-                className="font-mono tracking-[0.3em]"
+                className={`${FIELD} font-mono tracking-[0.3em]`}
                 autoFocus
                 required
               />
             </div>
-            {signIn.codeHint && <p className="text-xs text-muted-foreground">{signIn.codeHint}</p>}
-            {notice && <p className="text-sm text-muted-foreground">{notice}</p>}
-            {error && (
-              <p role="alert" className="text-sm text-destructive">
-                {error}
-              </p>
-            )}
-          </CardContent>
-          <CardFooter className="mt-4 flex flex-col items-stretch gap-2">
-            <Button type="submit" disabled={pending}>
-              {pending ? "Checking…" : "Continue"}
-            </Button>
-            <div className="flex justify-between text-sm">
-              <button
-                type="button"
-                className="text-muted-foreground underline-offset-4 hover:underline"
-                onClick={() => {
-                  setStep("email");
-                  setError(null);
-                }}
-              >
-                Use another email
-              </button>
-              <button
-                type="button"
-                className="text-muted-foreground underline-offset-4 hover:underline"
-                onClick={resend}
-                disabled={pending}
-              >
-                Send a new code
-              </button>
-            </div>
-          </CardFooter>
+          </div>
+          {signIn.codeHint && <p className="text-xs text-muted-foreground">{signIn.codeHint}</p>}
+          {notice && <p className="text-sm text-muted-foreground">{notice}</p>}
+          {error && (
+            <p role="alert" className="text-sm text-destructive">
+              {error}
+            </p>
+          )}
+          <Button type="submit" disabled={pending} className={PRIMARY}>
+            {pending ? "Checking…" : "Continue"}
+            <ArrowRightIcon />
+          </Button>
         </form>
-      </Card>
+        <div className="flex justify-between text-sm">
+          <button
+            type="button"
+            className="font-medium text-brand underline-offset-4 hover:underline"
+            onClick={() => {
+              setStep("email");
+              setError(null);
+            }}
+          >
+            Use another email
+          </button>
+          <button
+            type="button"
+            className="font-medium text-brand underline-offset-4 hover:underline"
+            onClick={resend}
+            disabled={pending}
+          >
+            Send a new code
+          </button>
+        </div>
+      </div>
     );
   }
 
   return (
-    <Card className="w-full max-w-sm">
-      <CardHeader>
-        <CardTitle>Sign in</CardTitle>
-        <CardDescription>New here? Signing in creates your account.</CardDescription>
-      </CardHeader>
-      <CardContent className="flex flex-col gap-4">
-        <Button
-          type="button"
-          variant="outline"
-          disabled={pending}
-          onClick={() => run(() => signIn.google())}
-        >
-          <GoogleIcon />
-          Continue with Google
-        </Button>
-        <div className="flex items-center gap-3 text-xs text-muted-foreground">
-          <span className="h-px flex-1 bg-border" />
-          or
-          <span className="h-px flex-1 bg-border" />
-        </div>
-        <form onSubmit={sendCode} className="flex flex-col gap-3">
-          <div className="flex flex-col gap-2">
-            <Label htmlFor="email">Email</Label>
+    <div className="flex w-full max-w-[380px] flex-col gap-7">
+      <Heading title="Welcome back">Sign in to your account to continue.</Heading>
+      <Button
+        type="button"
+        variant="outline"
+        disabled={pending}
+        onClick={() => run(() => signIn.google())}
+        className="h-12 gap-3 bg-card text-[15px] shadow-xs dark:bg-card"
+      >
+        <GoogleIcon />
+        Continue with Google
+      </Button>
+      <div className="flex items-center gap-3.5 text-xs font-medium tracking-widest text-muted-foreground uppercase">
+        <span className="h-px flex-1 bg-border" />
+        or
+        <span className="h-px flex-1 bg-border" />
+      </div>
+      <form onSubmit={sendCode} className="flex flex-col gap-4.5">
+        <div className="flex flex-col gap-2">
+          <Label htmlFor="email">Email</Label>
+          <div className="relative">
+            <MailIcon className={ICON} />
             <Input
               id="email"
               name="email"
@@ -150,26 +139,45 @@ export function SignInForm() {
               autoComplete="email"
               placeholder="you@example.com"
               defaultValue={email}
+              className={FIELD}
               required
             />
           </div>
-          <Button type="submit" disabled={pending}>
-            {pending ? "Sending…" : "Continue with email"}
-          </Button>
-        </form>
+        </div>
         {error && (
           <p role="alert" className="text-sm text-destructive">
             {error}
           </p>
         )}
-      </CardContent>
-    </Card>
+        <Button type="submit" disabled={pending} className={PRIMARY}>
+          {pending ? "Sending…" : "Continue with email"}
+          <ArrowRightIcon />
+        </Button>
+      </form>
+      <p className="text-sm text-muted-foreground">New here? Signing in creates your account.</p>
+    </div>
+  );
+}
+
+const ICON = "pointer-events-none absolute top-1/2 left-4 size-4.5 -translate-y-1/2 text-faint";
+const FIELD =
+  "h-12 rounded-lg bg-card pl-11 text-[15px] shadow-xs focus-visible:border-brand focus-visible:ring-4 focus-visible:ring-brand/15 md:text-[15px] dark:bg-background";
+const PRIMARY = "h-12 gap-2 text-[15px] font-semibold";
+
+function Heading({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <div className="flex flex-col gap-2.5">
+      <h1 className="font-heading text-[34px] leading-[1.1] font-semibold tracking-tight">
+        {title}
+      </h1>
+      <p className="text-[15px] leading-relaxed text-muted-foreground">{children}</p>
+    </div>
   );
 }
 
 function GoogleIcon() {
   return (
-    <svg viewBox="0 0 24 24" aria-hidden="true" className="size-4">
+    <svg viewBox="0 0 24 24" aria-hidden="true" className="size-4.5">
       <path
         fill="#4285F4"
         d="M23.5 12.27c0-.85-.08-1.67-.22-2.45H12v4.64h6.45a5.52 5.52 0 0 1-2.4 3.62v3h3.88c2.27-2.09 3.57-5.17 3.57-8.81Z"

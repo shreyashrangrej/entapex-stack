@@ -38,7 +38,7 @@ appId: host.exp.exponent # Expo Go; a development build uses its own package nam
 - tapOn: "Code"
 - inputText: "424242" # the test code: start pnpm dev with AUTH_TEST_OTP=424242
 - tapOn: "Continue"
-- assertVisible: "You're signed in"
+- assertVisible: "Sign out"
 - tapOn: "Notes" # then the feature you're checking
 - takeScreenshot: .entapex/screenshots/android-notes
 ```

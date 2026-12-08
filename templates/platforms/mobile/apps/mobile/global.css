@@ -4,36 +4,39 @@
 @import "tw-animate-css";
 
 @theme {
-  --radius: 10px;
+  --radius: 12px;
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
   --radius-xl: calc(var(--radius) + 4px);
 
   --spacing-hairline: hairlineWidth();
+
+  /* Headings use Space Grotesk, loaded in app/_layout.tsx. */
+  --font-heading: "SpaceGrotesk_600SemiBold";
 }
 
 @layer theme {
   :root {
     @variant light {
-      --color-background: oklch(1 0 0);
-      --color-foreground: oklch(0.145 0 0);
-      --color-card: oklch(1 0 0);
-      --color-card-foreground: oklch(0.145 0 0);
-      --color-popover: oklch(1 0 0);
-      --color-popover-foreground: oklch(0.145 0 0);
-      --color-primary: oklch(0.205 0 0);
-      --color-primary-foreground: oklch(0.985 0 0);
-      --color-secondary: oklch(0.97 0 0);
-      --color-secondary-foreground: oklch(0.205 0 0);
-      --color-muted: oklch(0.97 0 0);
-      --color-muted-foreground: oklch(0.556 0 0);
-      --color-accent: oklch(0.97 0 0);
-      --color-accent-foreground: oklch(0.205 0 0);
+      --color-background: #f7f7f8;
+      --color-foreground: #0b0b10;
+      --color-card: #ffffff;
+      --color-card-foreground: #0b0b10;
+      --color-popover: #ffffff;
+      --color-popover-foreground: #0b0b10;
+      --color-primary: #0b0b10;
+      --color-primary-foreground: #ffffff;
+      --color-secondary: #f1f1f4;
+      --color-secondary-foreground: #0b0b10;
+      --color-muted: #f1f1f4;
+      --color-muted-foreground: #5e5e6b;
+      --color-accent: #f4f4f6;
+      --color-accent-foreground: #0b0b10;
       --color-destructive: oklch(0.577 0.245 27.325);
-      --color-border: oklch(0.922 0 0);
-      --color-input: oklch(0.922 0 0);
-      --color-ring: oklch(0.708 0 0);
+      --color-border: #e4e4e9;
+      --color-input: #e4e4e9;
+      --color-ring: #5b4cf0;
       --color-chart-1: oklch(0.646 0.222 41.116);
       --color-chart-2: oklch(0.6 0.118 184.704);
       --color-chart-3: oklch(0.398 0.07 227.392);
@@ -47,27 +50,36 @@
       --color-sidebar-accent-foreground: oklch(0.205 0 0);
       --color-sidebar-border: oklch(0.922 0 0);
       --color-sidebar-ring: oklch(0.708 0 0);
+      --color-brand: #5b4cf0;
+      --color-brand-foreground: #ffffff;
+      --color-brand-soft: #efedfe;
+      --color-brand-soft-foreground: #4535d6;
+      --color-success: #16a34a;
+      --color-success-soft: #e8f6ee;
+      --color-success-foreground: #166534;
+      --color-faint: #8a8a96;
+      --color-panel: #0e0d16;
     }
 
     @variant dark {
-      --color-background: oklch(0.145 0 0);
-      --color-foreground: oklch(0.985 0 0);
-      --color-card: oklch(0.205 0 0);
-      --color-card-foreground: oklch(0.985 0 0);
-      --color-popover: oklch(0.205 0 0);
-      --color-popover-foreground: oklch(0.985 0 0);
-      --color-primary: oklch(0.922 0 0);
-      --color-primary-foreground: oklch(0.205 0 0);
-      --color-secondary: oklch(0.269 0 0);
-      --color-secondary-foreground: oklch(0.985 0 0);
-      --color-muted: oklch(0.269 0 0);
-      --color-muted-foreground: oklch(0.708 0 0);
-      --color-accent: oklch(0.269 0 0);
-      --color-accent-foreground: oklch(0.985 0 0);
+      --color-background: #0a0a0d;
+      --color-foreground: #ededf2;
+      --color-card: #121217;
+      --color-card-foreground: #ededf2;
+      --color-popover: #121217;
+      --color-popover-foreground: #ededf2;
+      --color-primary: #ededf2;
+      --color-primary-foreground: #0a0a0d;
+      --color-secondary: #1a1a21;
+      --color-secondary-foreground: #ededf2;
+      --color-muted: #1a1a21;
+      --color-muted-foreground: #9b9ba8;
+      --color-accent: #18181e;
+      --color-accent-foreground: #ededf2;
       --color-destructive: oklch(0.704 0.191 22.216);
-      --color-border: oklch(1 0 0 / 10%);
-      --color-input: oklch(1 0 0 / 15%);
-      --color-ring: oklch(0.556 0 0);
+      --color-border: #26262e;
+      --color-input: #26262e;
+      --color-ring: #8f85ff;
       --color-chart-1: oklch(0.488 0.243 264.376);
       --color-chart-2: oklch(0.696 0.17 162.48);
       --color-chart-3: oklch(0.769 0.188 70.08);
@@ -81,6 +93,15 @@
       --color-sidebar-accent-foreground: oklch(0.985 0 0);
       --color-sidebar-border: oklch(1 0 0 / 10%);
       --color-sidebar-ring: oklch(0.556 0 0);
+      --color-brand: #8f85ff;
+      --color-brand-foreground: #0a0a0d;
+      --color-brand-soft: #1e1b3a;
+      --color-brand-soft-foreground: #c4bfff;
+      --color-success: #22c55e;
+      --color-success-soft: #0e2318;
+      --color-success-foreground: #4ade80;
+      --color-faint: #74747f;
+      --color-panel: #15131f;
     }
   }
 }
