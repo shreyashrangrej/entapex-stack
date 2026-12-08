@@ -5,8 +5,8 @@ import { ThemeSwitch } from "fumadocs-ui/layouts/shared/slots/theme-switch";
 import { ArrowRight, Search } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { Logo } from "@/components/logo";
-import { appName, githubUrl } from "@/lib/shared";
+import { Wordmark } from "@/components/wordmark";
+import { githubUrl } from "@/lib/shared";
 import { cn } from "@/lib/utils";
 
 const LINKS = [
@@ -40,9 +40,8 @@ export function SiteHeader() {
       )}
     >
       <div className="mx-auto flex h-16 w-full max-w-[1400px] items-center gap-6 px-5 sm:px-6">
-        <Link href="/" className="flex shrink-0 items-center gap-2 font-semibold tracking-tight">
-          <Logo className="size-5" />
-          {appName}
+        <Link href="/" className="flex shrink-0 items-center">
+          <Wordmark />
         </Link>
 
         <nav aria-label="Main" className="hidden items-center gap-1 md:flex">

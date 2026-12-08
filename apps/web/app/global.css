@@ -10,6 +10,11 @@ html {
   scrollbar-gutter: stable;
 }
 
+/* Use the whole screen for the docs, so the sidebar sits at the left edge on wide screens. */
+#nd-docs-layout {
+  --fd-layout-width: 100vw;
+}
+
 html > body[data-scroll-locked] {
   margin-right: 0px !important;
   --removed-body-scroll-bar-size: 0px !important;
@@ -17,6 +22,7 @@ html > body[data-scroll-locked] {
 
 @theme inline {
   --font-heading: var(--font-sans);
+  --font-display: var(--font-display);
   --font-sans: var(--font-sans);
   --font-mono: var(--font-mono);
   --color-brand: var(--brand);
