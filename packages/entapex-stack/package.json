@@ -1,6 +1,6 @@
 {
   "name": "entapex-stack",
-  "version": "0.2.3",
+  "version": "0.3.0",
   "description": "Create an entapex-stack project: a Turborepo for web, Android and iOS apps, ready for coding agents.",
   "license": "MIT",
   "homepage": "https://stack.entapex.com",
