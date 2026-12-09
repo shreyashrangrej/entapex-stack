@@ -165,6 +165,32 @@ describe("scaffold", () => {
     expect(await web.read("AGENTS.md")).not.toContain("apps/mobile");
   });
 
+  it("creates only the apps, with no server or sign-in, without a backend", async () => {
+    const { files, has, read } = await generate({ name: "plain", backend: "none" });
+    expect(has("apps/web/app/page.tsx")).toBe(true);
+    expect(has("apps/web/e2e/home.spec.ts")).toBe(true);
+    expect(has("apps/mobile/app/index.tsx")).toBe(true);
+    expect(has("apps/mobile/.maestro/smoke.yaml")).toBe(true);
+    for (const path of ["apps/server", "turbo", "apps/web/.env", "apps/mobile/.env"])
+      expect(has(path), path).toBe(false);
+    expect(files.filter((f) => /session|sign-in|auth/.test(f))).toEqual([]);
+    expect(await read("apps/web/app/layout.tsx")).not.toContain("AuthProvider");
+    expect(await read("apps/web/playwright.config.ts")).not.toContain("AUTH_TEST_OTP");
+    expect(JSON.parse(await read("package.json")).scripts.gen).toBeUndefined();
+    expect(await read("apps/web/lib/stack.ts")).toContain('["Auth", "No sign-in"]');
+    const readme = await read("README.md");
+    expect(readme).not.toContain("## Sign-in");
+    expect(readme).not.toContain("apps/server");
+    const agents = await read("AGENTS.md");
+    expect(agents).toContain("There is no backend");
+    expect(agents).not.toContain("pnpm gen");
+    expect(files.filter((f) => f.startsWith(".claude/skills/"))).toEqual([
+      ".claude/skills/add-page/SKILL.md",
+      ".claude/skills/add-screen/SKILL.md",
+    ]);
+    expect(await read(".claude/skills/add-page/SKILL.md")).not.toContain("useSession");
+  });
+
   it("connects every backend to every auth provider it offers", async () => {
     for (const backend of ["drizzle", "supabase", "convex"] as const) {
       for (const auth of authOptionsFor(backend)) {

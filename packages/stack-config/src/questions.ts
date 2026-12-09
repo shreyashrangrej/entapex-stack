@@ -56,7 +56,7 @@ export const QUESTIONS: Question[] = [
   {
     field: "backend",
     title: "Backend and database",
-    hint: "Always lives in apps/server",
+    hint: "Lives in apps/server. None leaves out the server, the database and sign-in",
     kind: "single",
     choices: [
       {
@@ -66,6 +66,7 @@ export const QUESTIONS: Question[] = [
       },
       { id: "supabase", label: "Supabase", description: "Postgres, auth and storage as a service" },
       { id: "convex", label: "Convex", description: "Reactive backend where data updates live" },
+      { id: "none", label: "None", description: "Just the apps: no server, database or sign-in" },
     ],
   },
   {
@@ -242,6 +243,7 @@ export function getQuestion(field: ConfigField): Question {
 /** Whether a question is asked at all for this config. */
 export function isQuestionVisible(field: ConfigField, config: StackConfig): boolean {
   if (field === "dbHost") return config.backend === "drizzle";
+  if (field === "auth") return config.backend !== "none";
   if (field === "hosting") return needsHosting(config);
   if (field === "autonomy") return hasAutopilot(config);
   return true;
@@ -342,6 +344,7 @@ export function selectChoice(
   } else if (field === "backend") {
     next.backend = choiceId;
     const keepAuth =
+      config.auth !== null &&
       config.auth !== defaultAuthFor(config.backend) &&
       authOptionsFor(choiceId as StackConfig["backend"]).includes(config.auth);
     next.auth = keepAuth ? config.auth : undefined;
@@ -372,7 +375,7 @@ export function stackSummary(config: StackConfig): [string, string][] {
         ? `Drizzle + Postgres on ${labelOf("dbHost", config.dbHost ?? "neon")}`
         : labelOf("backend", config.backend),
     ],
-    ["Auth", labelOf("auth", config.auth)],
+    ["Auth", config.auth ? labelOf("auth", config.auth) : "No sign-in"],
     ["Coding agents", list("agents", config.agents)],
     ["Hosting", config.hosting ? labelOf("hosting", config.hosting) : "Nothing to host"],
     [

@@ -41,21 +41,22 @@ function run(cmd, args, cwd, log) {
 
 /** The steps for one setup. Each is [command, args, expectFailure?]. */
 function steps({ name, config }) {
-  // A generated feature must pass the same checks as the sample one, on every backend.
-  const list = [
-    ["pnpm", ["check"]],
-    [
-      "pnpm",
+  const list = [["pnpm", ["check"]]];
+  // A generated feature must pass the same checks, on every backend (no backend has no generators).
+  if (config.backend !== "none")
+    list.push(
       [
-        "gen",
-        "feature",
-        "--args",
-        "notes",
-        "title:text,body:text?,pinned:boolean,due:timestamp,count:integer?",
+        "pnpm",
+        [
+          "gen",
+          "feature",
+          "--args",
+          "notes",
+          "title:text,body:text?,pinned:boolean,due:timestamp,count:integer?",
+        ],
       ],
-    ],
-    ["pnpm", ["check"]],
-  ];
+      ["pnpm", ["check"]],
+    );
   if (config.backend === "drizzle") {
     // pnpm api needs no running services here, so check the API really works.
     list.push(

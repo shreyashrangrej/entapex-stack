@@ -1,4 +1,4 @@
-import { hasMobile, type StackConfig, stackSummary } from "@entapex/stack-config";
+import { hasMobile, labelOf, type StackConfig, stackSummary } from "@entapex/stack-config";
 import { envFiles, exampleFile, localFile, missingValues } from "./env";
 import { deploySection, hostingFiles } from "./hosting";
 import { pluginDirsFor, type Source, vendorDirs } from "./plugins";
@@ -61,16 +61,13 @@ ${rows}
 `;
 }
 
-const AUTH_LABEL: Record<StackConfig["auth"], string> = {
-  "better-auth": "Better Auth",
-  clerk: "Clerk",
-  workos: "WorkOS",
-  "supabase-auth": "Supabase Auth",
-  "convex-auth": "Convex Auth",
-};
+/** "Better Auth", "Clerk", …: only asked for stacks with a backend, which always have auth. */
+function authLabel(config: StackConfig): string {
+  return labelOf("auth", config.auth ?? "");
+}
 
 function serverLine(config: StackConfig): string {
-  const auth = AUTH_LABEL[config.auth];
+  const auth = authLabel(config);
   if (config.backend === "drizzle")
     return `Hono API server on http://localhost:4000: tRPC at /api/trpc, sign-in with ${auth}${config.auth === "better-auth" ? " at /api/auth" : ""}`;
   if (config.backend === "supabase")
@@ -87,14 +84,14 @@ function mapRows(config: StackConfig): [string, string][] {
     ]);
   if (hasMobile(config))
     rows.push(["`apps/mobile`", `Expo (React Native) app for ${mobileNames(config)}`]);
-  rows.push(["`apps/server`", serverLine(config)]);
+  if (config.backend !== "none") rows.push(["`apps/server`", serverLine(config)]);
   if (config.backend === "drizzle") {
     rows.push(
       [
         "`packages/db`",
         "Drizzle schema (`src/schema`), migrations (`drizzle/`), Postgres or local PGlite",
       ],
-      ["`packages/auth`", `${AUTH_LABEL[config.auth]} on the server: who is calling the API`],
+      ["`packages/auth`", `${authLabel(config)} on the server: who is calling the API`],
       ["`packages/api`", "tRPC routers. Apps import only the `AppRouter` type"],
     );
   }
@@ -129,7 +126,7 @@ function appSeams(config: StackConfig): string {
     .join(" and ");
   return `Screens in ${apps} never talk to the auth provider or the backend directly. They use:
 
-- \`useSession()\` from \`lib/session\`: the signed-in user and \`signOut\` (${AUTH_LABEL[config.auth]}).
+- \`useSession()\` from \`lib/session\`: the signed-in user and \`signOut\` (${authLabel(config)}).
 - \`useSignIn()\` from \`lib/session\`: what the sign-in form calls (email code, Google). The form
   itself is \`components/sign-in-form.tsx\`; the signed-in screen is \`components/account.tsx\`.
 - a data hook per feature in \`hooks/\`, like \`useNotes()\` in \`hooks/use-notes.ts\`.
@@ -139,6 +136,13 @@ function appSeams(config: StackConfig): string {
 function howItWorks(config: StackConfig): string {
   const screens = `${config.platforms.includes("web") ? "   - web: `apps/web/app/<name>/page.tsx`\n" : ""}${hasMobile(config) ? `   - ${mobileNames(config)}: \`apps/mobile/app/<name>.tsx\`\n` : ""}`;
   const name = config.name;
+  if (config.backend === "none")
+    return `
+## How to build
+
+There is no backend: no server, database or sign-in. Everything runs in the apps. Pages and
+screens live in:
+${screens}`;
   if (config.backend === "drizzle")
     return `
 ## How a feature flows
@@ -251,14 +255,15 @@ function commands(config: StackConfig): [string, string][] {
     ["`pnpm format`", "Format and fix lint issues with Biome"],
     ["`pnpm build`", "Production build"],
   ];
-  if (config.backend !== "supabase")
+  if (config.backend === "drizzle" || config.backend === "convex")
     rows.push(["`pnpm test:ui`", "Unit tests in Vitest's browser UI, rerun as you save"]);
   if (config.platforms.includes("web"))
     rows.push([
       "`pnpm e2e:ui`",
       "Browser tests in Playwright's UI: run, watch and debug each step",
     ]);
-  rows.push(["`pnpm gen <generator>`", "Generate a feature, table, endpoint, page or screen"]);
+  if (config.backend !== "none")
+    rows.push(["`pnpm gen <generator>`", "Generate a feature, table, endpoint, page or screen"]);
   if (config.backend === "drizzle")
     rows.push(["`pnpm api <procedure> [json]`", "Call API procedures on a throwaway database"]);
   if (config.backend === "convex")
@@ -278,18 +283,27 @@ function commands(config: StackConfig): [string, string][] {
 
 function toolsSection(config: StackConfig): string {
   const dirs = skillsDirs(config);
+  const backend = config.backend !== "none";
   const skills = [
-    ["add-feature", "a whole feature: table, API and screens"],
-    ["add-table", "new tables, columns and migrations"],
-    ["add-endpoint", "API procedures"],
+    ...(backend
+      ? [
+          ["add-feature", "a whole feature: table, API and screens"],
+          ["add-table", "new tables, columns and migrations"],
+          ["add-endpoint", "API procedures"],
+        ]
+      : []),
     ...(config.platforms.includes("web") ? [["add-page", "web pages"]] : []),
     ...(hasMobile(config) ? [["add-screen", `${mobileNames(config)} screens`]] : []),
-    [
-      "test-api",
-      config.backend === "supabase"
-        ? "proving row-level security keeps data private"
-        : "proving a change works by calling the API with `pnpm api`",
-    ],
+    ...(backend
+      ? [
+          [
+            "test-api",
+            config.backend === "supabase"
+              ? "proving row-level security keeps data private"
+              : "proving a change works by calling the API with `pnpm api`",
+          ],
+        ]
+      : []),
   ];
   const hookFiles = (
     [
@@ -308,7 +322,7 @@ Hooks in ${hookFiles.join(", ")} run \`scripts/agent-hooks.mjs\`: edits to gener
 you finish, with any errors sent back to you.
 `
     : "";
-  return `
+  const generators = `
 ## Generators
 
 Start new code from a generator so it matches the rest of the project:
@@ -320,7 +334,8 @@ pnpm gen table|endpoint|page|screen --args <name> "<fields>"
 
 Fields look like \`title:text,body:text?,pinned:boolean\` (types: text, integer, boolean, timestamp).
 
-${proveIt(config)}
+${proveIt(config)}`;
+  return `${backend ? generators : ""}
 ## Skills
 
 Step-by-step recipes live in ${dirs.map((d) => `\`${d}/\``).join(" and ")}${dirs.length > 1 ? " (the same files; change them together)" : ""}. Read the matching one before you start:
@@ -495,6 +510,7 @@ ${signInSection(config)}${setupSection(config)}${databaseSection(config)}${deplo
 /** How sign-in works for the chosen provider: where codes show up, and turning on Google. */
 function signInSection(config: StackConfig): string {
   const { auth, backend } = config;
+  if (!auth) return "";
   const server =
     backend === "convex"
       ? "`apps/server/.env` (`pnpm dev` copies it into Convex)"
@@ -553,6 +569,7 @@ ${steps.map((step, i) => `${i + 1}. ${step}`).join("\n")}
 }
 
 function databaseSection(config: StackConfig): string {
+  if (config.backend === "none") return "";
   if (config.backend === "drizzle")
     return `
 ## Database

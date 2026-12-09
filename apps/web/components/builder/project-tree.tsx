@@ -1,6 +1,6 @@
 import { hasMobile, labelOf, type StackConfig } from "@entapex/stack-config";
 
-const SERVER: Record<StackConfig["backend"], string> = {
+const SERVER: Partial<Record<StackConfig["backend"], string>> = {
   drizzle: "Hono + tRPC API",
   supabase: "migrations, policies",
   convex: "Convex functions",
@@ -10,6 +10,7 @@ const PACKAGES: Record<StackConfig["backend"], string[]> = {
   drizzle: ["api", "auth", "db", "tsconfig"],
   supabase: ["api", "db", "tsconfig"],
   convex: ["tsconfig"],
+  none: ["tsconfig"],
 };
 
 const AGENT_FILES: Record<string, string> = {
@@ -25,7 +26,8 @@ function entries(config: StackConfig): [string, string][] {
   const rows: [string, string][] = [];
   if (has("web")) rows.push(["apps/web", "Next.js + shadcn/ui"]);
   if (hasMobile(config)) rows.push(["apps/mobile", "Expo + RN Reusables"]);
-  rows.push(["apps/server", SERVER[config.backend]]);
+  const server = SERVER[config.backend];
+  if (server) rows.push(["apps/server", server]);
   rows.push(["packages/", PACKAGES[config.backend].join(", ")]);
 
   if (config.agents.includes("claude-code"))

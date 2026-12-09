@@ -8,7 +8,8 @@ export const PLATFORMS = ["web", "android", "ios"] as const;
 export const MOBILE_PLATFORMS = ["android", "ios"] as const;
 export const SOON_PLATFORMS = ["desktop"] as const;
 
-export const BACKENDS = ["drizzle", "supabase", "convex"] as const;
+/** "none": only the apps, with no server, database or sign-in. */
+export const BACKENDS = ["drizzle", "supabase", "convex", "none"] as const;
 
 export const DB_HOSTS = ["neon", "supabase"] as const;
 

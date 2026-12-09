@@ -1,6 +1,7 @@
 import type { ConfigField } from "@entapex/stack-config";
 import {
   Bot,
+  CircleOff,
   FlaskConical,
   Globe,
   type LucideIcon,
@@ -41,7 +42,7 @@ type Mark = SimpleIcon | LucideIcon | "entapex" | { letter: string };
  */
 const MARKS: Partial<Record<ConfigField, Record<string, Mark>>> = {
   platforms: { web: Globe, android: siAndroid, ios: siApple, desktop: Monitor },
-  backend: { drizzle: siDrizzle, supabase: siSupabase, convex: siConvex },
+  backend: { drizzle: siDrizzle, supabase: siSupabase, convex: siConvex, none: CircleOff },
   dbHost: { neon: siNeon, supabase: siSupabase },
   auth: {
     "better-auth": siBetterauth,

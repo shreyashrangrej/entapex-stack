@@ -2,7 +2,7 @@ import { existsSync } from "node:fs";
 import { copyFile, mkdir, readdir, readFile, writeFile } from "node:fs/promises";
 import { dirname, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
-import { hasMobile, type StackConfig } from "@entapex/stack-config";
+import { type AuthProvider, hasMobile, type StackConfig } from "@entapex/stack-config";
 import { generatedFiles } from "./generated";
 import { hostedApps } from "./hosting";
 import {
@@ -43,6 +43,7 @@ export function findTemplatesDir(): string {
  *   base                       the monorepo
  *   platforms/<app>            a bare Next.js (web) or Expo (mobile) app
  *   platforms/<android|ios>    that platform's part of the Expo app's app.json and scripts
+ *   (the layers from app/ to stacks/ only apply with a backend; without one, the apps stay bare)
  *   app/<app>                  the app: a sign-in form (Google or an email code), then an account
  *                              screen, written against lib/session (who is signed in)
  *   backends/<backend>         apps/server, the shared packages and the generators' backend part
@@ -68,18 +69,21 @@ export function layersFor(config: StackConfig): string[] {
   const layers = ["base", ...apps.map((a) => `platforms/${a}`)];
   // Each mobile platform's own app.json section and `expo start` script.
   layers.push(...platforms.filter((p) => p !== "web").map((p) => `platforms/${p}`));
-  layers.push(...apps.map((a) => `app/${a}`));
-  layers.push(`backends/${backend}`, "generators");
-  layers.push(...apps.map((a) => `connect/${backend}/${a}`));
-  layers.push(...apps.map((a) => `auth-ui/${auth}/${a}`));
-  if (platforms.includes("web") && TESTABLE_CODES.includes(auth)) layers.push("e2e/web");
-  // Clerk and WorkOS keep users outside your database, and share that setup.
-  if (backend === "drizzle" && EXTERNAL_USERS.includes(auth)) {
-    layers.push("stacks/drizzle/_external/server");
-    layers.push(...apps.map((a) => `stacks/drizzle/_external/${a}`));
+  // Without a backend there is no auth: the plain apps from platforms/ are the whole project.
+  if (auth) {
+    layers.push(...apps.map((a) => `app/${a}`));
+    layers.push(`backends/${backend}`, "generators");
+    layers.push(...apps.map((a) => `connect/${backend}/${a}`));
+    layers.push(...apps.map((a) => `auth-ui/${auth}/${a}`));
+    if (platforms.includes("web") && TESTABLE_CODES.includes(auth)) layers.push("e2e/web");
+    // Clerk and WorkOS keep users outside your database, and share that setup.
+    if (backend === "drizzle" && EXTERNAL_USERS.includes(auth)) {
+      layers.push("stacks/drizzle/_external/server");
+      layers.push(...apps.map((a) => `stacks/drizzle/_external/${a}`));
+    }
+    layers.push(`stacks/${backend}/${auth}/server`);
+    layers.push(...apps.map((a) => `stacks/${backend}/${auth}/${a}`));
   }
-  layers.push(`stacks/${backend}/${auth}/server`);
-  layers.push(...apps.map((a) => `stacks/${backend}/${auth}/${a}`));
   // entapex-web's page checks run Playwright from the project.
   if (config.plugins.includes("web")) layers.push("plugin-web");
   // Hosting: what runs the web app and the Drizzle API server on the picked host.
@@ -110,18 +114,14 @@ const HOOK_AGENTS: readonly StackConfig["agents"][number][] = [
 ];
 
 /** Providers that keep users in their own service, not in your database. */
-const EXTERNAL_USERS: readonly StackConfig["auth"][] = ["clerk", "workos"];
+const EXTERNAL_USERS: readonly AuthProvider[] = ["clerk", "workos"];
 
 /**
  * Providers whose sign-in codes a browser test can get without an account: Better Auth and Convex
  * Auth accept a fixed test code outside production, and local Supabase keeps emails in its inbox.
  * Clerk and WorkOS send codes from their own services.
  */
-const TESTABLE_CODES: readonly StackConfig["auth"][] = [
-  "better-auth",
-  "supabase-auth",
-  "convex-auth",
-];
+const TESTABLE_CODES: readonly AuthProvider[] = ["better-auth", "supabase-auth", "convex-auth"];
 
 const TOKEN = /\{\{(\w+)\}\}/g;
 

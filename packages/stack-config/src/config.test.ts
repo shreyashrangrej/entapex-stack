@@ -58,6 +58,20 @@ describe("backend, Postgres host and auth", () => {
     expect(normalizeConfig({ backend: "convex" }).auth).toBe("convex-auth");
   });
 
+  it("has no auth without a backend, and ignores an auth flag with a warning", () => {
+    const config = normalizeConfig({ backend: "none" });
+    expect(config.auth).toBeNull();
+    expect(config.dbHost).toBeNull();
+    expect(isQuestionVisible("auth", config)).toBe(false);
+    expect(stackSummary(config)).toContainEqual(["Auth", "No sign-in"]);
+    const { problems } = resolveConfig({ backend: "none", auth: "clerk" });
+    expect(problems).toEqual([
+      { field: "auth", level: "warning", message: "Sign-in needs a backend. Ignored." },
+    ]);
+    expect(toCommand(config)).toContain("--backend none");
+    expect(toCommand(config)).not.toContain("--auth");
+  });
+
   it("refuses Better Auth with the Supabase backend and points to Drizzle", () => {
     expect(errors({ backend: "supabase", auth: "better-auth" })[0]?.message).toContain(
       "--backend drizzle --db-host supabase",
@@ -130,6 +144,12 @@ describe("selectChoice", () => {
     const { config } = selectChoice(DEFAULT_CONFIG, "backend", "supabase");
     expect(config.auth).toBe("supabase-auth");
     expect(config.dbHost).toBeNull();
+  });
+
+  it("drops auth for no backend and brings the default back with one", () => {
+    const none = selectChoice(DEFAULT_CONFIG, "backend", "none").config;
+    expect(none.auth).toBeNull();
+    expect(selectChoice(none, "backend", "convex").config.auth).toBe("convex-auth");
   });
 
   it("keeps a portable auth provider the user picked", () => {
@@ -269,9 +289,9 @@ describe("stackSummary", () => {
 describe("allSetups", () => {
   it("lists every platform, backend, host and auth combination once", () => {
     const setups = allSetups();
-    // 4 platform sets × (Drizzle: 2 hosts × 3 auth + Supabase: 3 + Convex: 4)
-    expect(setups).toHaveLength(52);
-    expect(new Set(setups.map((s) => s.name)).size).toBe(52);
+    // 4 platform sets × (Drizzle: 2 hosts × 3 auth + Supabase: 3 + Convex: 4 + no backend: 1)
+    expect(setups).toHaveLength(56);
+    expect(new Set(setups.map((s) => s.name)).size).toBe(56);
     for (const setup of setups) expect(resolveConfig(setup).problems).toEqual([]);
   });
 });

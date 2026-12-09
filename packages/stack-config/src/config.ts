@@ -31,7 +31,8 @@ export const stackConfigSchema = z.object({
   platforms: z.array(z.enum(PLATFORMS)).min(1),
   backend: z.enum(BACKENDS),
   dbHost: z.enum(DB_HOSTS).nullable(),
-  auth: z.enum(AUTH_PROVIDERS),
+  /** null without a backend: there is nothing to sign in to. */
+  auth: z.enum(AUTH_PROVIDERS).nullable(),
   agents: z.array(z.enum(AGENTS)).min(1),
   hosting: z.enum(HOSTING).nullable(),
   plugins: z.array(z.enum(PLUGINS)),
@@ -65,13 +66,15 @@ export const DEFAULT_CONFIG: StackConfig = {
 // ---------- rules ----------
 
 export function authOptionsFor(backend: Backend): AuthProvider[] {
+  if (backend === "none") return [];
   const native = NATIVE_AUTH[backend];
   const unsupported = UNSUPPORTED_AUTH[backend] ?? [];
   const portable = PORTABLE_AUTH.filter((a) => !unsupported.includes(a));
   return native ? [...portable, native] : portable;
 }
 
-export function defaultAuthFor(backend: Backend): AuthProvider {
+export function defaultAuthFor(backend: Backend): AuthProvider | null {
+  if (backend === "none") return null;
   return NATIVE_AUTH[backend] ?? "better-auth";
 }
 
@@ -202,7 +205,9 @@ export function resolveConfig(input: StackInput = {}): {
 
   // auth: portable providers always, native ones only with their backend
   let auth = defaultAuthFor(backend);
-  if (given("auth")) {
+  if (backend === "none") {
+    if (given("auth")) warn("auth", "Sign-in needs a backend. Ignored.");
+  } else if (given("auth")) {
     const a = String(input.auth);
     if (!(AUTH_PROVIDERS as readonly string[]).includes(a))
       error("auth", `Unknown auth provider "${a}". Use: ${authOptionsFor(backend).join(", ")}.`);
@@ -243,7 +248,10 @@ export function resolveConfig(input: StackInput = {}): {
       else hosting = h as Hosting;
     }
   } else if (given("hosting")) {
-    warn("hosting", "Nothing to host: Android-only projects on Supabase or Convex skip hosting.");
+    warn(
+      "hosting",
+      "Nothing to host: phone-only projects without the Drizzle API server skip hosting.",
+    );
   }
 
   // plugins
@@ -311,7 +319,9 @@ export function allSetups(): StackConfig[] {
     for (const backend of BACKENDS) {
       const hosts = backend === "drizzle" ? DB_HOSTS : [undefined];
       for (const dbHost of hosts) {
-        for (const auth of authOptionsFor(backend)) {
+        // No backend has no auth: one project per platform set.
+        const auths = backend === "none" ? [undefined] : authOptionsFor(backend);
+        for (const auth of auths) {
           const name = [platforms.join("-"), backend, dbHost, auth].filter(Boolean).join("-");
           setups.push(normalizeConfig({ name, platforms, backend, dbHost, auth }));
         }

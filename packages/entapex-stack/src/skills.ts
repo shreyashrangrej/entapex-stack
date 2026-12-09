@@ -3,6 +3,7 @@ import { hasMobile, type StackConfig } from "@entapex/stack-config";
 /**
  * Project skills: short, step-by-step recipes an agent loads when a task matches. Every
  * backend gets the same six skills; their steps follow that backend's files and commands.
+ * Without a backend, only add-page and add-screen.
  */
 export function skillFiles(config: StackConfig): Map<string, string> {
   const files = new Map<string, string>();
@@ -17,12 +18,16 @@ export function skillFiles(config: StackConfig): Map<string, string> {
   };
 
   const skills = new Map<string, string>();
-  skills.set("add-feature", addFeature(ctx));
-  skills.set("add-table", addTable(ctx));
-  skills.set("add-endpoint", addEndpoint(ctx));
+  // Without a backend there is no data to add, only pages and screens.
+  const backend = ctx.backend !== "none";
+  if (backend) {
+    skills.set("add-feature", addFeature(ctx));
+    skills.set("add-table", addTable(ctx));
+    skills.set("add-endpoint", addEndpoint(ctx));
+  }
   if (ctx.web) skills.set("add-page", addPage(ctx));
   if (ctx.mobile) skills.set("add-screen", addScreen(ctx));
-  skills.set("test-api", testApi(ctx));
+  if (backend) skills.set("test-api", testApi(ctx));
   for (const dir of skillsDirs(config))
     for (const [name, content] of skills) files.set(`${dir}/${name}/SKILL.md`, content);
   return files;
@@ -358,6 +363,21 @@ function dataHook({ backend }: Ctx): string {
 }
 
 function addPage(ctx: Ctx): string {
+  if (ctx.backend === "none")
+    return skill(
+      "add-page",
+      "Add a page to the Next.js web app (apps/web). Use for new web screens, forms, or lists.",
+      `
+# Add a web page
+
+- Routes are folders in \`apps/web/app\` (App Router): \`app/<name>/page.tsx\`. Interactive pages
+  start with \`"use client"\`.
+- The project has no backend, so keep state in the page (\`useState\`) or the browser.
+- Build the UI from \`@/components/ui\` (shadcn/ui). Add components with
+  \`pnpm dlx shadcn@latest add <name>\` inside \`apps/web\`.
+- Link the page from \`app/page.tsx\` or another page.
+`,
+    );
   return skill(
     "add-page",
     "Add a page to the Next.js web app (apps/web). Use for new web screens, forms, or lists.",
@@ -387,6 +407,23 @@ It writes \`apps/web/hooks/use-<name>.ts\` (the data, through ${dataHook(ctx)}) 
 }
 
 function addScreen(ctx: Ctx): string {
+  const check = `pnpm --filter ${ctx.scope}/mobile exec expo export --platform ${ctx.expoPlatform} --output-dir /tmp/expo-check`;
+  if (ctx.backend === "none")
+    return skill(
+      "add-screen",
+      "Add a screen to the Expo phone app (apps/mobile). Use for new mobile screens, forms, or lists.",
+      `
+# Add a phone app screen
+
+- Screens are files in \`apps/mobile/app\` (Expo Router): \`app/<name>.tsx\`. Set the header with
+  \`<Stack.Screen options={{ title: "…" }} />\`.
+- The project has no backend, so keep state in the screen (\`useState\`) or on the device.
+- Style with Tailwind classes (\`className\`, via Uniwind) and the React Native Reusables components
+  in \`@/components/ui\`. Text must be inside \`<Text>\` from \`@/components/ui/text\`.
+- Navigate with \`<Link href="/name" asChild><Button>…</Button></Link>\` or \`useRouter()\`.
+- Check that it bundles: \`${check}\`.
+`,
+    );
   return skill(
     "add-screen",
     "Add a screen to the Expo phone app (apps/mobile). Use for new mobile screens, forms, or lists.",
@@ -411,7 +448,7 @@ It writes \`apps/mobile/hooks/use-<name>.ts\` (the data, through ${dataHook(ctx)
 - Style with Tailwind classes (\`className\`, via Uniwind) and the React Native Reusables components
   in \`@/components/ui\`. Text must be inside \`<Text>\` from \`@/components/ui/text\`.
 - Navigate with \`<Link href="/name" asChild><Button>…</Button></Link>\` or \`useRouter()\`.
-- Check that it bundles: \`pnpm --filter ${ctx.scope}/mobile exec expo export --platform ${ctx.expoPlatform} --output-dir /tmp/expo-check\`.
+- Check that it bundles: \`${check}\`.
 `,
   );
 }

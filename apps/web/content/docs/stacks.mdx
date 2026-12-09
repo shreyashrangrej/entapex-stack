@@ -4,8 +4,8 @@ description: What each backend and auth provider sets up, what runs without acco
 ---
 
 Every combination the picker offers is generated, type checked and built in CI on every change:
-4 platform sets (web, Android, iOS, web + Android) × 13 backend and auth pairs, 52 projects, plus
-one project per hosting choice that also builds for that host.
+4 platform sets (web, Android, iOS, web + Android) × 14 backend and auth choices (13 pairs plus no
+backend), 56 projects, plus one project per hosting choice that also builds for that host.
 
 ## How the apps are wired
 
@@ -36,6 +36,10 @@ own part (table, API) next to it.
 | Who sees what | Every query filters by `ctx.user.id` | Row-level security policies | Every function checks `requireUserId(ctx)` |
 | `pnpm dev` without accounts | Yes: local PGlite database | Needs Docker for local Supabase | Yes: local Convex deployment |
 | `pnpm api` (call the API as test users) | Yes, on a throwaway database | Test the policies with SQL (see the `test-api` skill) | Yes, against your local deployment |
+
+With **None**, there is no `apps/server`, no database and no sign-in: the apps open on a plain
+home page that shows your stack, and the project skills cover only pages and screens. There are no
+`pnpm gen` generators, since they write tables and APIs.
 
 ## Auth providers
 
