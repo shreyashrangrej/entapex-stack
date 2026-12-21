@@ -2,7 +2,7 @@ import { hasMobile, labelOf, type StackConfig, stackSummary } from "@entapex/sta
 import { envFiles, exampleFile, localFile, missingValues } from "./env";
 import { deploySection, hostingFiles } from "./hosting";
 import { pluginDirsFor, type Source, vendorDirs } from "./plugins";
-import { skillFiles, skillsDirs } from "./skills";
+import { skillFiles, skillsDirs, webPages } from "./skills";
 import { autopilotWorkflows } from "./workflows";
 
 /** Files whose content depends on the answers, written after the template layers. */
@@ -116,6 +116,13 @@ function mobileNames(config: StackConfig): string {
     .join(" and ");
 }
 
+/** What people see after signing in. The phone app has the account screen in every layout. */
+function signedInScreen(config: StackConfig): string {
+  if (config.layout !== "dashboard") return "`components/account.tsx`";
+  return `the
+  dashboard in \`apps/web/app/(dashboard)\`${hasMobile(config) ? ", and `components/account.tsx` on phones" : ""}`;
+}
+
 /** Where the signed-in user and the data come from in the apps. Same files for every stack. */
 function appSeams(config: StackConfig): string {
   const apps = [
@@ -128,13 +135,17 @@ function appSeams(config: StackConfig): string {
 
 - \`useSession()\` from \`lib/session\`: the signed-in user and \`signOut\` (${authLabel(config)}).
 - \`useSignIn()\` from \`lib/session\`: what the sign-in form calls (email code, Google). The form
-  itself is \`components/sign-in-form.tsx\`; the signed-in screen is \`components/account.tsx\`.
+  itself is \`components/sign-in-form.tsx\`; the signed-in screen is ${signedInScreen(config)}.
 - a data hook per feature in \`hooks/\`, like \`useNotes()\` in \`hooks/use-notes.ts\`.
 `;
 }
 
 function howItWorks(config: StackConfig): string {
-  const screens = `${config.platforms.includes("web") ? "   - web: `apps/web/app/<name>/page.tsx`\n" : ""}${hasMobile(config) ? `   - ${mobileNames(config)}: \`apps/mobile/app/<name>.tsx\`\n` : ""}`;
+  const nav =
+    config.layout === "dashboard"
+      ? ", listed in `apps/web/lib/navigation.ts` (the sidebar and the Ctrl+K menu)"
+      : "";
+  const screens = `${config.layout ? `   - web: \`${webPages(config).pages}/<name>/page.tsx\`${nav}\n` : ""}${hasMobile(config) ? `   - ${mobileNames(config)}: \`apps/mobile/app/<name>.tsx\`\n` : ""}`;
   const name = config.name;
   if (config.backend === "none")
     return `

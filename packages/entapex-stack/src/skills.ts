@@ -15,6 +15,7 @@ export function skillFiles(config: StackConfig): Map<string, string> {
     expoPlatform: config.platforms.includes("android") ? "android" : "ios",
     backend: config.backend,
     auth: config.auth,
+    ...webPages(config),
   };
 
   const skills = new Map<string, string>();
@@ -55,6 +56,21 @@ interface Ctx {
   expoPlatform: "android" | "ios";
   backend: StackConfig["backend"];
   auth: StackConfig["auth"];
+  /** Folder of the web app's pages. */
+  pages: string;
+  /** Where a new web page gets its link. */
+  webLinks: string;
+}
+
+/** Where web pages live and get linked from, which depends on the web layout. */
+export function webPages(config: Pick<StackConfig, "layout" | "backend">) {
+  if (config.layout === "dashboard")
+    return { pages: "apps/web/app/(dashboard)", webLinks: "apps/web/lib/navigation.ts" };
+  return {
+    pages: "apps/web/app",
+    webLinks:
+      config.backend === "none" ? "apps/web/app/page.tsx" : "apps/web/components/account.tsx",
+  };
 }
 
 const FIELDS = `Fields are \`name:type\` pairs separated by commas. Types: \`text\`, \`integer\`, \`boolean\`,
@@ -118,7 +134,7 @@ adapt the generated code to what the user asked for.
    This writes ${generatedParts(ctx)}${apps ? `, a data hook in each app's \`hooks/\`, and ${apps}` : ""}.
 3. **Adapt the code** to the request: validation rules, labels and empty states on the screens,
    extra queries (for example filtering or sorting). ${changeTable}
-4. **Link it** so people can reach it:${web ? "\n   - web: add a link to `/<name>` in `apps/web/components/account.tsx`" : ""}${mobile ? '\n   - phone app: add a `<Link href="/<name>" asChild>` button in `apps/mobile/components/account.tsx`' : ""}
+4. **Link it** so people can reach it:${web ? `\n   - web: add a link to \`/<name>\` in \`${ctx.webLinks}\`` : ""}${mobile ? '\n   - phone app: add a `<Link href="/<name>" asChild>` button in `apps/mobile/components/account.tsx`' : ""}
 5. **Check:** run \`pnpm check\` and fix everything it reports.
 6. **Prove it works** with the \`test-api\` skill.
 7. **Tell the user** what you added and how to try it.
@@ -362,6 +378,14 @@ function dataHook({ backend }: Ctx): string {
   return "`useQuery` and `useMutation` from `convex/react`";
 }
 
+function dashboardNotes(ctx: Ctx): string {
+  if (!ctx.pages.endsWith("(dashboard)")) return "";
+  return `
+- Pages in \`(dashboard)\` get the sidebar from its \`layout.tsx\`. Wrap each one in
+  \`DashboardPage\` (\`components/dashboard-page.tsx\`), which sets the title and the buttons beside
+  it. Use the colors in \`app/globals.css\`, and spacing instead of borders and cards.`;
+}
+
 function addPage(ctx: Ctx): string {
   if (ctx.backend === "none")
     return skill(
@@ -370,12 +394,12 @@ function addPage(ctx: Ctx): string {
       `
 # Add a web page
 
-- Routes are folders in \`apps/web/app\` (App Router): \`app/<name>/page.tsx\`. Interactive pages
+- Routes are folders in \`${ctx.pages}\` (App Router): \`<name>/page.tsx\`. Interactive pages
   start with \`"use client"\`.
 - The project has no backend, so keep state in the page (\`useState\`) or the browser.
 - Build the UI from \`@/components/ui\` (shadcn/ui). Add components with
   \`pnpm dlx shadcn@latest add <name>\` inside \`apps/web\`.
-- Link the page from \`app/page.tsx\` or another page.
+- Link the page from \`${ctx.webLinks}\` or another page.${dashboardNotes(ctx)}
 `,
     );
   return skill(
@@ -391,17 +415,21 @@ pnpm gen page --args <name> "<fields>"
 \`\`\`
 
 It writes \`apps/web/hooks/use-<name>.ts\` (the data, through ${dataHook(ctx)}) and
-\`apps/web/app/<name>/page.tsx\`: a signed-in page that lists items and has a form to add them.
+\`${ctx.pages}/<name>/page.tsx\`: a signed-in page that lists items and has a form to add them.
 
 ## By hand
 
-- Routes are folders in \`apps/web/app\` (App Router). Interactive pages start with \`"use client"\`.
+- Routes are folders in \`${ctx.pages}\` (App Router). Interactive pages start with \`"use client"\`.
 - Get the signed-in user with \`useSession()\` from \`@/lib/session\`. Send signed-out people to
   the sign-in form on \`/\` with \`window.location.replace("/")\`.
 - Get data from a hook in \`@/hooks\`, never from the backend directly.
 - Build the UI from \`@/components/ui\` (shadcn/ui). Add components with
   \`pnpm dlx shadcn@latest add <name>\` inside \`apps/web\`.
-- Link the page from \`components/account.tsx\` or another page.
+- Link the page from \`${ctx.webLinks}\` or another page.${dashboardNotes(ctx)}${
+      ctx.pages.endsWith("(dashboard)")
+        ? "\n- Dashboard pages already run, hidden, while the session loads: only load data once there is a `user`."
+        : ""
+    }
 `,
   );
 }

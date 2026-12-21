@@ -43,9 +43,13 @@ export function findTemplatesDir(): string {
  *   base                       the monorepo
  *   platforms/<app>            a bare Next.js (web) or Expo (mobile) app
  *   platforms/<android|ios>    that platform's part of the Expo app's app.json and scripts
+ *   theme/web                  the light/dark switch and the tile mosaic (not in the plain blank app)
  *   (the layers from app/ to stacks/ only apply with a backend; without one, the apps stay bare)
- *   app/<app>                  the app: a sign-in form (Google or an email code), then an account
- *                              screen, written against lib/session (who is signed in)
+ *   app/<app>                  the app: a sign-in form (Google or an email code), and on phones the
+ *                              account screen, written against lib/session (who is signed in)
+ *   layout/<layout>/<kind>     the web app's pages: blank (one page) or dashboard (a sidebar).
+ *                              <kind> is plain, or signed-in with a backend; dashboard/shared has
+ *                              what both kinds use
  *   backends/<backend>         apps/server, the shared packages and the generators' backend part
  *   generators                 `pnpm gen`: the shared generator code (pages, screens, names)
  *   connect/<backend>/<app>    the backend's data client
@@ -69,6 +73,7 @@ export function layersFor(config: StackConfig): string[] {
   const layers = ["base", ...apps.map((a) => `platforms/${a}`)];
   // Each mobile platform's own app.json section and `expo start` script.
   layers.push(...platforms.filter((p) => p !== "web").map((p) => `platforms/${p}`));
+  if (config.layout && (auth || config.layout === "dashboard")) layers.push("theme/web");
   // Without a backend there is no auth: the plain apps from platforms/ are the whole project.
   if (auth) {
     layers.push(...apps.map((a) => `app/${a}`));
@@ -84,6 +89,8 @@ export function layersFor(config: StackConfig): string[] {
     layers.push(`stacks/${backend}/${auth}/server`);
     layers.push(...apps.map((a) => `stacks/${backend}/${auth}/${a}`));
   }
+  if (config.layout === "dashboard") layers.push("layout/dashboard/shared");
+  if (config.layout) layers.push(`layout/${config.layout}/${auth ? "signed-in" : "plain"}`);
   // entapex-web's page checks run Playwright from the project.
   if (config.plugins.includes("web")) layers.push("plugin-web");
   // Hosting: what runs the web app and the Drizzle API server on the picked host.

@@ -54,6 +54,20 @@ export const QUESTIONS: Question[] = [
     ],
   },
   {
+    field: "layout",
+    title: "Web layout",
+    hint: "What the web app opens on",
+    kind: "single",
+    choices: [
+      { id: "blank", label: "Blank", description: "One simple page to build from" },
+      {
+        id: "dashboard",
+        label: "Dashboard",
+        description: "Sidebar, search and settings, with blank pages to fill",
+      },
+    ],
+  },
+  {
     field: "backend",
     title: "Backend and database",
     hint: "Lives in apps/server. None leaves out the server, the database and sign-in",
@@ -242,6 +256,7 @@ export function getQuestion(field: ConfigField): Question {
 
 /** Whether a question is asked at all for this config. */
 export function isQuestionVisible(field: ConfigField, config: StackConfig): boolean {
+  if (field === "layout") return config.platforms.includes("web");
   if (field === "dbHost") return config.backend === "drizzle";
   if (field === "auth") return config.backend !== "none";
   if (field === "hosting") return needsHosting(config);
@@ -369,6 +384,9 @@ export function stackSummary(config: StackConfig): [string, string][] {
     ids.map((id) => labelOf(field, id)).join(", ");
   return [
     ["Platforms", list("platforms", config.platforms)],
+    ...(config.layout
+      ? [["Web layout", labelOf("layout", config.layout)] satisfies [string, string]]
+      : []),
     [
       "Backend",
       config.backend === "drizzle"

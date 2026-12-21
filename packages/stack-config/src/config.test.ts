@@ -45,6 +45,26 @@ describe("platforms", () => {
   });
 });
 
+describe("layout", () => {
+  it("is blank unless the dashboard is picked", () => {
+    expect(normalizeConfig({}).layout).toBe("blank");
+    expect(normalizeConfig({ layout: "dashboard", backend: "none" }).layout).toBe("dashboard");
+    expect(errors({ layout: "admin" })[0]?.message).toBe(
+      'Unknown layout "admin". Use: blank, dashboard.',
+    );
+  });
+
+  it("only applies to the web app", () => {
+    const { config, problems } = resolveConfig({ platforms: "android", layout: "dashboard" });
+    expect(config.layout).toBeNull();
+    expect(problems[0]?.level).toBe("warning");
+    expect(isQuestionVisible("layout", config)).toBe(false);
+    expect(toCommand(config)).not.toContain("--layout");
+    // Adding the web app back brings the default layout.
+    expect(selectChoice(config, "platforms", "web").config.layout).toBe("blank");
+  });
+});
+
 describe("backend, Postgres host and auth", () => {
   it("asks for a Postgres host only with Drizzle", () => {
     expect(normalizeConfig({ backend: "drizzle" }).dbHost).toBe("neon");
@@ -219,7 +239,7 @@ describe("question visibility", () => {
 describe("flags and URLs", () => {
   it("prints a full command", () => {
     expect(toCommand(DEFAULT_CONFIG)).toBe(
-      "pnpm dlx entapex-stack@latest my-app --platforms web,android --backend drizzle --db-host neon --auth better-auth --agents claude-code --hosting vercel --plugins web,android,git,test,release,autopilot,ponytail --autonomy gated --yes",
+      "pnpm dlx entapex-stack@latest my-app --platforms web,android --layout blank --backend drizzle --db-host neon --auth better-auth --agents claude-code --hosting vercel --plugins web,android,git,test,release,autopilot,ponytail --autonomy gated --yes",
     );
   });
 
@@ -242,6 +262,7 @@ describe("flags and URLs", () => {
       DEFAULT_CONFIG,
       normalizeConfig({ platforms: "android", backend: "convex", plugins: "none" }),
       normalizeConfig({ backend: "supabase", auth: "workos", agents: "cursor,gemini" }),
+      normalizeConfig({ layout: "dashboard", backend: "none" }),
       normalizeConfig({
         name: "shop",
         dbHost: "supabase",
@@ -263,6 +284,7 @@ describe("stackSummary", () => {
   it("describes the default stack", () => {
     expect(stackSummary(DEFAULT_CONFIG)).toEqual([
       ["Platforms", "Web, Android"],
+      ["Web layout", "Blank"],
       ["Backend", "Drizzle + Postgres on Neon"],
       ["Auth", "Better Auth"],
       ["Coding agents", "Claude Code"],

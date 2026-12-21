@@ -1,28 +1,11 @@
-"use client";
-
 import { CheckIcon } from "lucide-react";
-import { Account } from "@/components/account";
 import { SignInForm } from "@/components/sign-in-form";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { Tiles } from "@/components/tiles";
-import { useSession } from "@/lib/session";
 import { stack } from "@/lib/stack";
 
-/** The whole app so far: sign in, then see your account. Build your product from here. */
-export default function Home() {
-  const { user, isPending, signOut } = useSession();
-
-  if (isPending) {
-    return (
-      <main className="flex flex-1 items-center justify-center">
-        <p className="text-sm text-muted-foreground" aria-live="polite">
-          Loading…
-        </p>
-      </main>
-    );
-  }
-  if (user) return <Account user={user} onSignOut={signOut} />;
-
+/** What signed-out visitors see: the sign-in form, and a panel beside it on wide screens. */
+export function SignInScreen() {
   return (
     <div className="flex flex-1 gap-4 p-4">
       <section className="flex min-w-0 flex-[1_1_480px] flex-col px-2 py-2 sm:px-6">

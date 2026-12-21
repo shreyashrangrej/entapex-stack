@@ -1,0 +1,76 @@
+/* The dashboard uses the app's own colors from app/globals.css, the same as the sign-in page. Here
+   they only get their places: a tinted frame, and a sheet with the content. */
+html:has([data-slot="sidebar-wrapper"]) {
+  --sidebar: var(--panel);
+  --sidebar-foreground: var(--foreground);
+  --sidebar-accent: var(--secondary);
+  --sidebar-accent-foreground: var(--foreground);
+
+  /* On large monitors everything grows together, because sizes are in rem: 16px up to a 1440px
+     window, about 18px at 1920 and 20px at 2560. It starts from the reader's own font size. */
+  font-size: clamp(100%, 62.5% + 0.42vw, 125%);
+}
+
+/* In light, the sheet and the current page are white. */
+html:not(.dark):has([data-slot="sidebar-wrapper"]) {
+  --background: var(--card);
+  --sidebar-accent: var(--card);
+}
+
+/* The search field of the Ctrl+K menu has no box of its own. */
+[data-slot="command-input-wrapper"] [data-slot="input-group"] {
+  border: 0;
+  background: transparent;
+}
+
+/* Motion. The sheet and new rows rise into place, and a new theme spreads out from the button that
+   chose it. */
+@media (prefers-reduced-motion: no-preference) {
+  html:has([data-slot="sidebar-wrapper"]) {
+    --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  .rise {
+    animation: rise 0.7s var(--ease) both;
+  }
+  .sheet {
+    animation: sheet 0.6s var(--ease) both;
+  }
+  [data-slot="sidebar-gap"],
+  [data-slot="sidebar-container"] {
+    transition-duration: 0.4s;
+    transition-timing-function: var(--ease);
+  }
+  ::view-transition-old(root) {
+    animation: none;
+  }
+  ::view-transition-new(root) {
+    animation: spread 0.7s cubic-bezier(0.6, 0, 0.2, 1);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation: none;
+  }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(1.5rem);
+  }
+}
+@keyframes sheet {
+  from {
+    opacity: 0;
+    transform: translateY(2.5rem);
+  }
+}
+@keyframes spread {
+  from {
+    clip-path: circle(0 at var(--x, 50%) var(--y, 50%));
+  }
+  to {
+    clip-path: circle(150vmax at var(--x, 50%) var(--y, 50%));
+  }
+}

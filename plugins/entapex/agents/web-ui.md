@@ -16,5 +16,6 @@ You build web pages in `apps/web` (Next.js App Router, Tailwind, shadcn/ui).
 - With the entapex-web plugin, follow its `design` skill for layout, spacing, states and
   accessibility.
 - Every list has loading, empty and error states. Every form disables its button while it saves.
-- Link new pages from somewhere people can reach (`components/account-actions.tsx` or a page).
+- Link new pages from somewhere people can reach (`lib/navigation.ts` in dashboard projects, otherwise
+  `components/account.tsx` or a page).
 - Finish with `pnpm check` passing.

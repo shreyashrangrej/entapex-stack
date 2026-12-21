@@ -68,10 +68,35 @@ const hookImport = (n: Names) =>
 
 // ---------- apps/web ----------
 
-export function pageFile(n: Names, fields: Field[]): string {
+export function pageFile(n: Names, fields: Field[], dashboard: boolean): string {
   const p = parts(fields);
   const l = logic(n, p);
   const t = n.camel;
+  const field = dashboard
+    ? '\n              className="h-11 rounded-full border-transparent bg-muted px-5 dark:bg-muted"'
+    : "";
+  const saved = `${t}.isLoading ? "Loading…" : <>{${t}.items?.length ?? 0} saved</>`;
+  // Dashboard pages use the page's full width; the others are one card in the middle.
+  const [open, close] = dashboard
+    ? [
+        `<DashboardPage title="${n.title}" description={${saved}}>
+      <div className="flex max-w-4xl flex-1 flex-col gap-6">`,
+        "</div>\n    </DashboardPage>",
+      ]
+    : [
+        `<main className="mx-auto flex w-full max-w-xl flex-1 flex-col gap-6 px-6 py-16">
+      <Card>
+        <CardHeader>
+          <CardTitle>${n.title}</CardTitle>
+          <CardDescription>
+            {${saved}}
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="flex flex-col gap-4">`,
+        `</CardContent>
+      </Card>
+    </main>`,
+      ];
   const inputs = p.formFields
     .map(
       (f) => `            <Input
@@ -79,7 +104,7 @@ export function pageFile(n: Names, fields: Field[]): string {
               placeholder="${f.label}${f.optional ? " (optional)" : ""}"${f.type === "integer" ? '\n              type="number"' : ""}
               value={${f.name}}
               onChange={(event) => ${setter(f)}(event.target.value)}
-              maxLength={500}
+              maxLength={500}${field}
             />`,
     )
     .join("\n");
@@ -96,9 +121,8 @@ export function pageFile(n: Names, fields: Field[]): string {
 
 import { Trash2 } from "lucide-react";
 import { type FormEvent, useEffect${p.formFields.length ? ", useState" : ""} } from "react";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-${p.toggles.length ? 'import { Checkbox } from "@/components/ui/checkbox";\n' : ""}${p.formFields.length ? 'import { Input } from "@/components/ui/input";\n' : ""}${hookImport(n)}
+${dashboard ? 'import { DashboardPage } from "@/components/dashboard-page";\n' : ""}import { Button } from "@/components/ui/button";
+${dashboard ? "" : 'import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";\n'}${p.toggles.length ? 'import { Checkbox } from "@/components/ui/checkbox";\n' : ""}${p.formFields.length ? 'import { Input } from "@/components/ui/input";\n' : ""}${hookImport(n)}
 
 export default function ${n.pascal}Page() {
 ${l.data}
@@ -117,24 +141,16 @@ ${l.state}
   if (!user) return null;
 
   return (
-    <main className="mx-auto flex w-full max-w-xl flex-1 flex-col gap-6 px-6 py-16">
-      <Card>
-        <CardHeader>
-          <CardTitle>${n.title}</CardTitle>
-          <CardDescription>
-            {${t}.isLoading ? "Loading…" : <>{${t}.items?.length ?? 0} saved</>}
-          </CardDescription>
-        </CardHeader>
-        <CardContent className="flex flex-col gap-4">
+    ${open}
           <form onSubmit={onAdd} className="flex flex-col gap-2 sm:flex-row">
 ${inputs}
-            <Button type="submit" disabled={${t}.isAdding}>
+            <Button type="submit"${dashboard ? ' className="h-11 rounded-full px-6 transition duration-200 active:scale-95"' : ""} disabled={${t}.isAdding}>
               Add
             </Button>
           </form>
-          <ul className="flex flex-col divide-y">
+          <ul className="flex flex-col ${dashboard ? "gap-1" : "divide-y"}">
             {${t}.items?.map((item) => (
-              <li key={item.id} className="flex items-center gap-3 py-2">
+              <li key={item.id} className="flex items-center gap-3 ${dashboard ? "rise -mx-3 min-h-13 rounded-xl px-3 transition-colors hover:bg-muted" : "py-2"}">
 ${toggles}
                 <div className="flex min-w-0 flex-1 flex-col">
                   <span className="truncate text-sm">{${l.primary}}</span>
@@ -151,14 +167,12 @@ ${l.secondary ? `                  <span className="truncate text-xs text-muted-
               </li>
             ))}
             {${t}.items?.length === 0 && (
-              <li className="py-6 text-center text-sm text-muted-foreground">
+              <li className="${dashboard ? "py-2" : "py-6 text-center text-sm"} text-muted-foreground">
                 Nothing yet. Add the first one above.
               </li>
             )}
           </ul>
-        </CardContent>
-      </Card>
-    </main>
+        ${close}
   );
 }
 `;

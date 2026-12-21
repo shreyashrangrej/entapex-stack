@@ -53,6 +53,8 @@ function generate(parts: Part[], answers: PlopTypes.Answers, root: string): stri
   };
   const { n } = ctx;
   const web = ctx.exists("apps/web");
+  // With the dashboard layout, pages go inside it, so they get its sidebar.
+  const dashboard = ctx.exists("apps/web/app/(dashboard)");
   const android = ctx.exists("apps/mobile");
 
   if (parts.includes("table")) backend.table(ctx);
@@ -60,7 +62,10 @@ function generate(parts: Part[], answers: PlopTypes.Answers, root: string): stri
   if (parts.includes("page")) {
     if (web) {
       ctx.write(`apps/web/hooks/use-${n.kebab}.ts`, backend.hook(ctx));
-      ctx.write(`apps/web/app/${n.kebab}/page.tsx`, pageFile(n, ctx.fields));
+      ctx.write(
+        `apps/web/app/${dashboard ? "(dashboard)/" : ""}${n.kebab}/page.tsx`,
+        pageFile(n, ctx.fields, dashboard),
+      );
     } else ctx.notes.push("No apps/web, so no web page.");
   }
   if (parts.includes("screen")) {
@@ -79,7 +84,11 @@ function generate(parts: Part[], answers: PlopTypes.Answers, root: string): stri
 
   const tryIt = parts.includes("endpoint") ? backend.tryIt(ctx) : null;
   const next = [
-    parts.includes("page") && web && `link /${n.kebab} from the web app`,
+    parts.includes("page") &&
+      web &&
+      (dashboard
+        ? `add /${n.kebab} to the sidebar in apps/web/lib/navigation.ts`
+        : `link /${n.kebab} from the web app`),
     parts.includes("screen") && android && `link /${n.kebab} from the phone app`,
     "run pnpm check",
     tryIt && `try it with ${tryIt}`,

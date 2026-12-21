@@ -24,7 +24,11 @@ const AGENT_FILES: Record<string, string> = {
 function entries(config: StackConfig): [string, string][] {
   const has = (p: string) => (config.platforms as string[]).includes(p);
   const rows: [string, string][] = [];
-  if (has("web")) rows.push(["apps/web", "Next.js + shadcn/ui"]);
+  if (has("web"))
+    rows.push([
+      "apps/web",
+      `Next.js + shadcn/ui${config.layout === "dashboard" ? ", dashboard" : ""}`,
+    ]);
   if (hasMobile(config)) rows.push(["apps/mobile", "Expo + RN Reusables"]);
   const server = SERVER[config.backend];
   if (server) rows.push(["apps/server", server]);

@@ -14,6 +14,7 @@ type FlagField = Exclude<ConfigField, "name">;
 /** Config field → CLI flag name (without the leading dashes). Also used as URL query keys. */
 export const FLAG_NAMES: Record<FlagField, string> = {
   platforms: "platforms",
+  layout: "layout",
   backend: "backend",
   dbHost: "db-host",
   auth: "auth",

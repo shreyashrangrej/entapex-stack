@@ -51,12 +51,13 @@ pnpm dlx entapex-stack@latest my-app
 
 ## Pick your stack
 
-Choose on [the website](https://stack.entapex.com/#builder), or answer the CLI's questions. **52 setups**, and CI builds and tests every one of them.
+Choose on [the website](https://stack.entapex.com/#builder), or answer the CLI's questions. **56 setups**, and CI builds and tests every one of them.
 
 | Question         | Options                                                                                    |
 | ---------------- | ------------------------------------------------------------------------------------------ |
 | **Platforms**    | Web (Next.js + shadcn/ui) · Android and iOS (one Expo app + React Native Reusables)        |
-| **Backend**      | Drizzle + Postgres (Hono + tRPC, on Neon or Supabase) · Supabase · Convex                  |
+| **Web layout**   | Blank · Dashboard (sidebar, search, settings and blank pages)                              |
+| **Backend**      | Drizzle + Postgres (Hono + tRPC, on Neon or Supabase) · Supabase · Convex · None           |
 | **Auth**         | Better Auth · Clerk · WorkOS · Supabase Auth · Convex Auth                                 |
 | **Coding agents**| Claude Code · Codex · Cursor · Gemini CLI · GitHub Copilot · OpenCode                      |
 | **Hosting**      | Vercel · Cloudflare Workers · Docker                                                       |

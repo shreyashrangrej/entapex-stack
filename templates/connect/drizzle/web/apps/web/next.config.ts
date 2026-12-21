@@ -6,6 +6,8 @@ const apiUrl = process.env.API_URL ?? "http://localhost:4000";
 const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
+  // Away from the bottom left, where an app often has its own controls.
+  devIndicators: { position: "bottom-right" },
   turbopack: {
     rules: {
       "*.css": {

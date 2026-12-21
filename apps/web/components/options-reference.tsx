@@ -1,6 +1,7 @@
 import { FLAG_NAMES, QUESTIONS } from "@entapex/stack-config";
 
 const WHEN: Record<string, string> = {
+  layout: "Only with a web app.",
   dbHost: "Only with the Drizzle + Postgres backend.",
   hosting:
     "Skipped when there is nothing to host (phone apps only, without the Drizzle API server).",

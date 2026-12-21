@@ -11,6 +11,8 @@ import {
   DB_HOSTS,
   HOSTING,
   type Hosting,
+  LAYOUTS,
+  type Layout,
   MOBILE_PLATFORMS,
   NATIVE_AUTH,
   PLATFORMS,
@@ -29,6 +31,8 @@ export const PROJECT_NAME_PATTERN = /^[a-z0-9][a-z0-9-]*$/;
 export const stackConfigSchema = z.object({
   name: z.string().max(214).regex(PROJECT_NAME_PATTERN),
   platforms: z.array(z.enum(PLATFORMS)).min(1),
+  /** null without a web app: the layouts are for the web. */
+  layout: z.enum(LAYOUTS).nullable(),
   backend: z.enum(BACKENDS),
   dbHost: z.enum(DB_HOSTS).nullable(),
   /** null without a backend: there is nothing to sign in to. */
@@ -54,6 +58,7 @@ export interface Problem {
 export const DEFAULT_CONFIG: StackConfig = {
   name: "my-app",
   platforms: ["web", "android"],
+  layout: "blank",
   backend: "drizzle",
   dbHost: "neon",
   auth: "better-auth",
@@ -182,6 +187,19 @@ export function resolveConfig(input: StackInput = {}): {
     else if (!picked.length) error("platforms", "Pick at least one platform.");
   }
 
+  // layout: only with a web app
+  let layout: StackConfig["layout"] = null;
+  if (platforms.includes("web")) {
+    layout = DEFAULT_CONFIG.layout;
+    if (given("layout")) {
+      const l = String(input.layout);
+      if ((LAYOUTS as readonly string[]).includes(l)) layout = l as Layout;
+      else error("layout", `Unknown layout "${l}". Use: ${LAYOUTS.join(", ")}.`);
+    }
+  } else if (given("layout")) {
+    warn("layout", "A layout only applies to the web app. Ignored.");
+  }
+
   // backend
   let backend: Backend = DEFAULT_CONFIG.backend;
   if (given("backend")) {
@@ -290,6 +308,7 @@ export function resolveConfig(input: StackInput = {}): {
   const config = stackConfigSchema.parse({
     name,
     platforms,
+    layout,
     backend,
     dbHost,
     auth,
@@ -309,7 +328,8 @@ export function normalizeConfig(input: StackInput = {}): StackConfig {
 /**
  * Every distinct project the templates can produce: each platform set, backend, Postgres host
  * and auth provider. Agents, plugins and hosting don't change the app code, so they keep their
- * defaults. CI builds every one of these.
+ * defaults. CI builds every one of these, and the dashboard layout on a few of them (setups.ts in
+ * the CLI).
  */
 export function allSetups(): StackConfig[] {
   // iOS uses the same Expo app as Android, so one iOS-only set covers its app config and bundle.

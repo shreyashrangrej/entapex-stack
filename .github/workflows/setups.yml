@@ -1,7 +1,7 @@
 name: Setups
 
 # Creates every project the CLI can make (each platform, backend, Postgres host and auth
-# provider, plus one with every coding agent), then installs, checks and builds it.
+# provider, plus the dashboard layout and one with every coding agent), then installs, checks and builds it.
 # The list comes from packages/entapex-stack/src/setups.ts.
 
 on:

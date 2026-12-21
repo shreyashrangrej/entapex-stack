@@ -8,6 +8,9 @@ export const PLATFORMS = ["web", "android", "ios"] as const;
 export const MOBILE_PLATFORMS = ["android", "ios"] as const;
 export const SOON_PLATFORMS = ["desktop"] as const;
 
+/** What the web app opens on: a single account page, or a dashboard with a sidebar. */
+export const LAYOUTS = ["blank", "dashboard"] as const;
+
 /** "none": only the apps, with no server, database or sign-in. */
 export const BACKENDS = ["drizzle", "supabase", "convex", "none"] as const;
 
@@ -42,6 +45,7 @@ export const AUTONOMY_LEVELS = ["assisted", "gated", "full"] as const;
 
 export type Platform = (typeof PLATFORMS)[number];
 export type SoonPlatform = (typeof SOON_PLATFORMS)[number];
+export type Layout = (typeof LAYOUTS)[number];
 export type Backend = (typeof BACKENDS)[number];
 export type DbHost = (typeof DB_HOSTS)[number];
 export type AuthProvider = (typeof AUTH_PROVIDERS)[number];

@@ -5,7 +5,8 @@ description: What each backend and auth provider sets up, what runs without acco
 
 Every combination the picker offers is generated, type checked and built in CI on every change:
 4 platform sets (web, Android, iOS, web + Android) × 14 backend and auth choices (13 pairs plus no
-backend), 56 projects, plus one project per hosting choice that also builds for that host.
+backend), 56 projects, plus the dashboard layout with each backend and one project per hosting
+choice that also builds for that host.
 
 ## How the apps are wired
 
@@ -14,6 +15,12 @@ email**, which sends a one-time code. New emails get an account on their first s
 is no separate sign-up. Signed in, you see your account page: your name, email and user ID, and a
 sign-out button. Light and dark themes follow the device, and a switch in the header flips them.
 Everything else is yours to build.
+
+With `--layout dashboard`, the web app opens on a blank dashboard after sign-in instead: a sidebar
+that folds to icons (a slide-in menu on phones), a Ctrl+K menu that finds any page, settings for
+your account and theme, and blank pages to fill. Pages in `apps/web/app/(dashboard)` get that frame,
+and `apps/web/lib/navigation.ts` lists what the sidebar shows. It uses the same colors as the sign-in
+page, from `app/globals.css`. The phone app is the same in both layouts.
 
 Pages and screens never talk to the backend or the auth provider directly. They use two seams,
 so the same form and the features you add work in every combination:
@@ -38,7 +45,7 @@ own part (table, API) next to it.
 | `pnpm api` (call the API as test users) | Yes, on a throwaway database | Test the policies with SQL (see the `test-api` skill) | Yes, against your local deployment |
 
 With **None**, there is no `apps/server`, no database and no sign-in: the apps open on a plain
-home page that shows your stack, and the project skills cover only pages and screens. There are no
+home page that shows your stack (or on the dashboard, without an account), and the project skills cover only pages and screens. There are no
 `pnpm gen` generators, since they write tables and APIs.
 
 ## Auth providers

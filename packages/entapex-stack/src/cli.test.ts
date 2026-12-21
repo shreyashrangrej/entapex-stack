@@ -52,6 +52,7 @@ describe("parseCliArgs", () => {
   it("lists every stack flag in --help", () => {
     for (const flag of [
       "--platforms",
+      "--layout",
       "--backend",
       "--db-host",
       "--auth",
@@ -70,6 +71,7 @@ describe("layersFor", () => {
     expect(layersFor(normalizeConfig({ platforms: "web" }))).toEqual([
       "base",
       "platforms/web",
+      "theme/web",
       "app/web",
       "backends/drizzle",
       "generators",
@@ -78,6 +80,7 @@ describe("layersFor", () => {
       "e2e/web",
       "stacks/drizzle/better-auth/server",
       "stacks/drizzle/better-auth/web",
+      "layout/blank/signed-in",
       "plugin-web",
       "hosting/vercel/_root",
       "hosting/vercel/web",
@@ -174,6 +177,7 @@ describe("scaffold", () => {
     for (const path of ["apps/server", "turbo", "apps/web/.env", "apps/mobile/.env"])
       expect(has(path), path).toBe(false);
     expect(files.filter((f) => /session|sign-in|auth/.test(f))).toEqual([]);
+    expect(files.filter((f) => /\(dashboard\)|theme-toggle/.test(f))).toEqual([]);
     expect(await read("apps/web/app/layout.tsx")).not.toContain("AuthProvider");
     expect(await read("apps/web/playwright.config.ts")).not.toContain("AUTH_TEST_OTP");
     expect(JSON.parse(await read("package.json")).scripts.gen).toBeUndefined();
@@ -189,6 +193,43 @@ describe("scaffold", () => {
       ".claude/skills/add-screen/SKILL.md",
     ]);
     expect(await read(".claude/skills/add-page/SKILL.md")).not.toContain("useSession");
+  });
+
+  it("puts a dashboard with a sidebar behind sign-in", async () => {
+    const { has, read } = await generate({ name: "dash", layout: "dashboard" });
+    const app = "apps/web/app/(dashboard)";
+    for (const path of [
+      "layout.tsx",
+      "page.tsx",
+      "settings/page.tsx",
+      "settings/appearance/page.tsx",
+    ])
+      expect(has(`${app}/${path}`), path).toBe(true);
+    // Two pages for "/" would not build.
+    expect(has("apps/web/app/page.tsx")).toBe(false);
+    expect(has("apps/web/components/account.tsx")).toBe(false);
+    expect(await read(`${app}/layout.tsx`)).toContain("<SignedIn>");
+    // The layout adds to the app's packages; it must not replace them.
+    const { dependencies } = JSON.parse(await read("apps/web/package.json"));
+    expect(dependencies).toMatchObject({ cmdk: expect.any(String), next: expect.any(String) });
+    expect(await read("AGENTS.md")).toContain("apps/web/app/(dashboard)/<name>/page.tsx");
+    for (const skill of ["add-page", "add-feature"])
+      expect(await read(`.claude/skills/${skill}/SKILL.md`)).toContain("lib/navigation.ts");
+    // The phone app doesn't change.
+    expect(has("apps/mobile/components/account.tsx")).toBe(true);
+  });
+
+  it("makes a dashboard without sign-in when there is no backend", async () => {
+    const { files, has, read } = await generate({
+      name: "dash",
+      layout: "dashboard",
+      backend: "none",
+    });
+    expect(has("apps/web/app/(dashboard)/settings/page.tsx")).toBe(true);
+    expect(has("apps/web/app/page.tsx")).toBe(false);
+    expect(has("apps/web/components/theme-toggle.tsx")).toBe(true);
+    for (const file of files.filter((f) => /^apps\/web\/.*\.tsx?$/.test(f)))
+      expect(await read(file), file).not.toMatch(/lib\/session|sign-in-screen/);
   });
 
   it("connects every backend to every auth provider it offers", async () => {

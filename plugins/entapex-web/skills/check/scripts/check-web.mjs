@@ -75,11 +75,12 @@ for (const size of sizes) {
     await page.getByLabel("Code").waitFor({ timeout: 20_000 });
     await page.getByLabel("Code").fill(await signInCode(email));
     await page.getByRole("button", { name: "Continue", exact: true }).click();
+    // The form goes away once signed in, whatever the app shows next.
     await page
-      .getByRole("button", { name: "Sign out" })
-      .waitFor({ timeout: 20_000 })
+      .getByLabel("Code")
+      .waitFor({ state: "hidden", timeout: 20_000 })
       .then(() => console.log(`signed in as ${email}`))
-      .catch(() => problems.push("sign-in: no account screen after 20s"));
+      .catch(() => problems.push("sign-in: still on the code form after 20s"));
   }
 
   for (const path of paths) {

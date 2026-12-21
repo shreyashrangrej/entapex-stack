@@ -6,9 +6,9 @@ import { OUTLINE } from "@/components/sign-in-form";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { Tiles } from "@/components/tiles";
 import { Button } from "@/components/ui/button";
+import { UserAvatar } from "@/components/user-avatar";
 import type { SessionUser } from "@/lib/session";
 import { stack } from "@/lib/stack";
-import { cn } from "@/lib/utils";
 
 /** The signed-in screen: who you are, and a way out. Build your app from here. */
 export function Account({
@@ -28,7 +28,7 @@ export function Account({
         <div className="flex items-center gap-3">
           <ThemeToggle />
           <span className="flex h-11 items-center gap-2.5 rounded-full border bg-card py-0 pr-1.5 pl-1.5 text-sm sm:pr-4 font-medium shadow-xs">
-            <Avatar user={user} className="size-8 text-xs" />
+            <UserAvatar user={user} className="size-8 text-xs" />
             <span className="hidden max-w-40 truncate sm:inline">{user.name ?? user.email}</span>
           </span>
         </div>
@@ -57,7 +57,7 @@ export function Account({
           </div>
           <div className="relative -mt-12 flex flex-wrap items-end justify-between gap-5 px-7 pb-7">
             <div className="flex min-w-0 flex-col gap-4">
-              <Avatar user={user} className="size-24 border-4 border-card text-[32px]" />
+              <UserAvatar user={user} className="size-24 border-4 border-card text-[32px]" />
               <div className="flex min-w-0 flex-col gap-1">
                 {user.name && (
                   <p className="truncate font-heading text-[26px] leading-tight font-semibold tracking-tight">
@@ -109,34 +109,6 @@ const BANNER = [
   "line", "line hatch", "soft", "line", "accent plus up", "line", "line bars", "ink",
   "soft plus", "line", "line tri", "ink down", "line", "soft", "line", "line hatch",
 ];
-
-function Avatar({ user, className }: { user: SessionUser; className: string }) {
-  // "Ada Lovelace" → AL; with no name, the email's first letter.
-  const initials = user.name
-    ? user.name
-        .split(/\s+/)
-        .filter(Boolean)
-        .slice(0, 2)
-        .map((part) => part[0]?.toUpperCase())
-        .join("")
-    : (user.email?.[0]?.toUpperCase() ?? "");
-
-  return user.image ? (
-    // A remote avatar from the auth provider; next/image would need each host allowed.
-    // biome-ignore lint/performance/noImgElement: see above
-    <img src={user.image} alt="" className={cn("shrink-0 rounded-full object-cover", className)} />
-  ) : (
-    <span
-      aria-hidden="true"
-      className={cn(
-        "flex shrink-0 items-center justify-center rounded-full bg-brand font-heading font-semibold text-brand-foreground",
-        className,
-      )}
-    >
-      {initials || "?"}
-    </span>
-  );
-}
 
 function Detail({
   icon,

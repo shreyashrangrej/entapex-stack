@@ -4,11 +4,13 @@ import {
   CircleOff,
   FlaskConical,
   Globe,
+  LayoutDashboard,
   type LucideIcon,
   Monitor,
   Rocket,
   Scissors,
   Sparkles,
+  Square,
 } from "lucide-react";
 import {
   type SimpleIcon,
@@ -42,6 +44,7 @@ type Mark = SimpleIcon | LucideIcon | "entapex" | { letter: string };
  */
 const MARKS: Partial<Record<ConfigField, Record<string, Mark>>> = {
   platforms: { web: Globe, android: siAndroid, ios: siApple, desktop: Monitor },
+  layout: { blank: Square, dashboard: LayoutDashboard },
   backend: { drizzle: siDrizzle, supabase: siSupabase, convex: siConvex, none: CircleOff },
   dbHost: { neon: siNeon, supabase: siSupabase },
   auth: {
