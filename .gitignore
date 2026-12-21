@@ -4,6 +4,7 @@ node_modules
 .source
 dist
 coverage
+!plugins/entapex-test/skills/coverage
 next-env.d.ts
 *.tsbuildinfo
 .env

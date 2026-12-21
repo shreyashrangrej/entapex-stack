@@ -1,7 +1,7 @@
 {
   "name": "entapex-test",
   "displayName": "entapex test",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Tests for entapex-stack projects: unit tests for changed code on every backend, browser and Maestro end-to-end tests, coverage, and quarantining flaky tests.",
   "author": { "name": "entapex-stack contributors" },
   "homepage": "https://stack.entapex.com/docs/plugins",
