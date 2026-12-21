@@ -1,0 +1,160 @@
+---
+title: Skills and commands
+description: Every plugin, skill, slash command, subagent and terminal command an entapex-stack project uses.
+---
+
+The complete list. For how plugins install, see [Plugins](/docs/plugins). For how agents use the
+skills, see [Working with agents](/docs/agents).
+
+## Plugins
+
+| Plugin | Installed | What it adds |
+| --- | --- | --- |
+| `entapex` | Always | The build workflow: spec, plan, build, verify, review, and six subagents |
+| `entapex-web` | Web projects | Design rules, page checks in a real browser, deploys |
+| `entapex-android` | Android projects | Emulator checks, EAS builds, Google Play releases, over-the-air updates |
+| `entapex-git` | By default | Pull requests: open, review, fix, merge |
+| `entapex-test` | By default | Unit tests, end-to-end tests, coverage, flaky tests |
+| `entapex-release` | By default | Versions, changelogs, releases, monitoring, rollback |
+| `entapex-autopilot` | By default | Issue to release, triage, dependency and security updates. Needs git, test and release |
+| `ponytail` | By default | Keeps changes small. A community plugin from [its own marketplace](https://github.com/DietrichGebert/ponytail) |
+
+Every plugin except `entapex` is optional: pick them with [`--plugins`](/docs/cli-options), or
+[change them later](/docs/plugins#changing-plugins-later).
+
+## Slash commands
+
+Each plugin skill is also a slash command in Claude Code. The agent can start a skill on its own
+when a task matches, except those marked **Only when you run it**. `<…>` is required, `[…]` is
+optional.
+
+In Codex, Cursor, Gemini CLI, OpenCode and Copilot, the entapex commands are skills with a dash
+instead of a colon: `/entapex:spec` is `entapex-spec`, and `/entapex-web:check` is
+`entapex-web-check`. Ask for them by name. ponytail installs in Claude Code only.
+
+### entapex
+
+| Command | What it does |
+| --- | --- |
+| `/entapex:spec <idea or #issue>` | Turns an idea or a GitHub issue into a spec with testable acceptance criteria |
+| `/entapex:plan <slug>` | Turns the spec into ordered tasks, each with an owner and a done check |
+| `/entapex:build <slug>` | Builds the plan task by task through subagents, keeping `pnpm check` green |
+| `/entapex:verify <slug>` | Checks every acceptance criterion with evidence, and loops back to fix failures |
+| `/entapex:review [slug]` | Reviews the changes against the spec and the project's rules, and fixes clear problems |
+
+### entapex-web
+
+| Command | What it does |
+| --- | --- |
+| `/entapex-web:design` | Design rules for shadcn/ui pages: layout, spacing, type, states, forms, accessibility |
+| `/entapex-web:check [paths]` | Opens pages in a real browser, signs in when needed, and reports console errors, failed requests and screenshots |
+| `/entapex-web:deploy [preview\|production]` | Deploys to Vercel, Cloudflare Workers or Docker. **Only when you run it** |
+
+### entapex-android
+
+| Command | What it does |
+| --- | --- |
+| `/entapex-android:check [flow]` | Bundles the app, runs it on an emulator or phone, and drives it with Maestro flows |
+| `/entapex-android:build [preview\|production]` | Builds with EAS: a preview APK or a Google Play bundle. **Only when you run it** |
+| `/entapex-android:release [internal\|alpha\|beta\|production]` | Sends a production build to a Google Play track. **Only when you run it** |
+| `/entapex-android:ota [channel]` | Ships a JavaScript-only fix without a store release. **Only when you run it** |
+
+### entapex-git
+
+| Command | What it does |
+| --- | --- |
+| `/entapex-git:pr [slug]` | Opens a pull request with a summary, the acceptance criteria with evidence, and the linked issue |
+| `/entapex-git:review <PR>` | Reviews a pull request and posts the findings on GitHub |
+| `/entapex-git:fix <PR>` | Fixes what reviewers asked for, pushes, and replies to each comment |
+| `/entapex-git:ci-fix <PR>` | Finds why checks failed, fixes the cause and pushes, for at most three rounds |
+| `/entapex-git:merge <PR>` | Merges when required checks pass and the autonomy level allows it |
+
+### entapex-test
+
+| Command | What it does |
+| --- | --- |
+| `/entapex-test:test [path or slug]` | Writes and runs unit tests for new or changed code |
+| `/entapex-test:e2e [feature]` | Writes and runs end-to-end tests: Playwright for web, Maestro for Android |
+| `/entapex-test:coverage [package]` | Measures what the unit tests reach, and tests the important code they miss |
+| `/entapex-test:flaky <test>` | Confirms whether a test is flaky, then fixes the cause or quarantines it with an issue |
+
+### entapex-release
+
+| Command | What it does |
+| --- | --- |
+| `/entapex-release:release [major\|minor\|patch]` | Picks the version, writes the changelog and publishes a GitHub release, which deploys the apps |
+| `/entapex-release:changelog` | Writes the changelog entry for everything merged since the last release |
+| `/entapex-release:monitor [version]` | Checks deploys, the live site, logs and crash reports after a release |
+| `/entapex-release:rollback [version]` | Puts the previous version back and reverts the change. **Only when you run it** |
+
+### entapex-autopilot
+
+| Command | What it does |
+| --- | --- |
+| `/entapex-autopilot:run <issue>` | Carries an issue from spec to release, stopping at your [autonomy level's](/docs/autopilot#autonomy-levels) gates |
+| `/entapex-autopilot:triage` | Labels new issues, asks for what's missing, closes duplicates |
+| `/entapex-autopilot:deps` | Updates dependencies: minor ones together, each major one on its own |
+| `/entapex-autopilot:audit` | Finds and fixes known security problems in dependencies and the project's setup |
+
+### ponytail
+
+| Command | What it does |
+| --- | --- |
+| `/ponytail [lite\|full\|ultra\|off]` | Sets how strongly the agent prefers the smallest change |
+| `/ponytail-review` | Reviews a change for bugs, security, load, tests, speed and unneeded code |
+| `/ponytail-audit` | The same review for the whole project |
+| `/ponytail-debt` | Lists the shortcuts marked with `shortcut:` comments |
+| `/ponytail-gain` | Shows ponytail's benchmark results |
+| `/ponytail-task-to-pr <task>` | Turns a task into a pull request and reviews it until nothing is left. **Only when you run it** |
+| `/ponytail-help` | Quick reference |
+
+ponytail is released separately, so its own
+[repository](https://github.com/DietrichGebert/ponytail) has the latest list.
+
+## Project skills
+
+Written into every project, with steps that follow its backend. They aren't part of a plugin: in
+Claude Code, run them as `/add-feature` and so on, or let the agent pick them.
+
+| Skill | What it does | When it's there |
+| --- | --- | --- |
+| `add-feature` | Adds a whole feature: table, API and screens | With a backend |
+| `add-table` | Adds or changes a table | With a backend |
+| `add-endpoint` | Adds or changes API procedures, queries or functions | With a backend |
+| `add-page` | Adds a page to the web app | Web projects |
+| `add-screen` | Adds a screen to the phone app | Android and iOS projects |
+| `test-api` | Proves API changes work, and that other users can't see the data | With a backend |
+
+## Subagents
+
+Part of the `entapex` plugin. The workflow commands hand work to them.
+
+| Subagent | What it does |
+| --- | --- |
+| `planner` | Writes or improves a feature's spec and plan |
+| `backend` | Builds tables, migrations, the API and the apps' data hooks |
+| `web-ui` | Builds pages in the Next.js app |
+| `mobile-ui` | Builds screens in the Expo app |
+| `qa` | Checks a feature against its acceptance criteria and collects evidence |
+| `reviewer` | Reviews a change and lists problems by severity. Doesn't edit files |
+
+## Terminal commands
+
+Run these in the project:
+
+| Command | What it does | When it's there |
+| --- | --- | --- |
+| `pnpm dev` | Runs every app | Always |
+| `pnpm check` | Lint, type check and unit tests | Always |
+| `pnpm format` | Formats and fixes lint issues with Biome | Always |
+| `pnpm build` | Production build | Always |
+| `pnpm test` | Unit tests only | Always |
+| `pnpm test:ui` | Unit tests in Vitest's browser UI | Drizzle and Convex |
+| `pnpm e2e` | Playwright browser tests | Web projects |
+| `pnpm e2e:ui` | Browser tests in Playwright's UI | Web projects |
+| `pnpm gen <feature\|table\|endpoint\|page\|screen>` | [Generates code](/docs/agents#generators) | With a backend |
+| `pnpm api <procedure> [json]` | [Calls the API](/docs/agents#calling-the-api) as a test user | Drizzle and Convex |
+| `pnpm agents:install` | Installs the Claude Code plugins, once per clone | With Claude Code |
+
+The CLI's own commands (`doctor`, `upgrade`, `plugins` and `connect github`) are under
+[CLI options](/docs/cli-options#commands-for-an-existing-project).

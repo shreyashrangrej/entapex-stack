@@ -7,6 +7,7 @@
     "stacks",
     "agents",
     "plugins",
+    "skills-and-commands",
     "autopilot",
     "ship-a-feature",
     "evals",

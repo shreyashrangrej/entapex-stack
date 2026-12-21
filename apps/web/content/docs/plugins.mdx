@@ -23,37 +23,15 @@ Six subagents do the work: `planner`, `backend`, `web-ui`, `mobile-ui`, `qa` and
 `backend` agent reads `entapex.json`, so it writes Drizzle, Supabase or Convex code to match the
 project.
 
-## entapex-web
+## The other plugins
 
-| Command | What it does |
-| --- | --- |
-| `/entapex-web:design` | Design rules for shadcn/ui pages: layout, theme tokens, loading, empty and error states, accessibility |
-| `/entapex-web:check [paths]` | Opens pages in Chromium with Playwright, signs up a test user if needed, and reports console errors, failed requests and screenshots |
-| `/entapex-web:deploy` | Preview or production deploys to Vercel, Cloudflare Workers or Docker (production only with your yes) |
+`entapex-web` and `entapex-android` check, build and deploy each app. `entapex-git`,
+`entapex-test`, `entapex-release` and `entapex-autopilot` take a change from pull request to
+release. They follow the project's autonomy level, and come with GitHub Actions bots: see
+[Autopilot](/docs/autopilot). **ponytail**, a community plugin that keeps changes small, installs
+from its own marketplace (`DietrichGebert/ponytail`).
 
-## entapex-android
-
-| Command | What it does |
-| --- | --- |
-| `/entapex-android:check` | Bundles the app, runs it on an emulator or phone, drives it with Maestro flows |
-| `/entapex-android:build` | EAS builds: a preview APK or a Play Store bundle |
-| `/entapex-android:release` | Uploads to a Google Play track |
-| `/entapex-android:ota` | Over-the-air updates for JavaScript-only fixes |
-
-## Autopilot plugins
-
-| Plugin | Commands |
-| --- | --- |
-| entapex-git | `/entapex-git:pr`, `review`, `fix` (answer review comments), `ci-fix`, `merge` |
-| entapex-test | `/entapex-test:test` (unit tests for your backend), `e2e` (Playwright, Maestro), `coverage`, `flaky` |
-| entapex-release | `/entapex-release:release`, `changelog`, `monitor`, `rollback` |
-| entapex-autopilot | `/entapex-autopilot:run <issue>` (issue to release), `triage`, `deps`, `audit` |
-
-They follow the project's autonomy level, and come with GitHub Actions bots: see
-[Autopilot](/docs/autopilot).
-
-**ponytail**, a community plugin that keeps changes small, installs from its own marketplace
-(`DietrichGebert/ponytail`).
+[Skills and commands](/docs/skills-and-commands) lists every plugin with all its commands.
 
 ## How they install
 
